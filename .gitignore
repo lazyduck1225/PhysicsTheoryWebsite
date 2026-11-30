@@ -6,3 +6,6 @@ coverage/
 .DS_Store
 .env
 .env.*
+
+# 기준 자료 파일은 저장소에 올리지 않는다 (용량·번역본 저작권). bash sources/download.sh로 다시 받음
+sources/files/
