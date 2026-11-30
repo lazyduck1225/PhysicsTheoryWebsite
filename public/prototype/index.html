@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 문장으로 읽는 특수상대성이론</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃 아이디어: 한 문장이 곧 목차. 형광펜으로 단어를 긋듯 조각을 고르면 아래에 그 조각의 질문이 열린다. */
+:root {
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --ink: #121a26;
+  --muted: #586374;
+  --line: #d3d9e2;
+  --mark: #ffd84a;
+  --mark-ink: #121a26;
+  --accent: #1f4fd8;
+  --accent-soft: #e6ecfb;
+  --font-display: "Noto Serif KR", "Apple SD Gothic Neo", "Malgun Gothic", serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f141c;
+    --surface: #171e29;
+    --ink: #e8edf3;
+    --muted: #94a1b3;
+    --line: #2b3545;
+    --mark: #e3bd35;
+    --mark-ink: #141a24;
+    --accent: #86a8ff;
+    --accent-soft: #1d2940;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f141c;
+  --surface: #171e29;
+  --ink: #e8edf3;
+  --muted: #94a1b3;
+  --line: #2b3545;
+  --mark: #e3bd35;
+  --mark-ink: #141a24;
+  --accent: #86a8ff;
+  --accent-soft: #1d2940;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 20px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+.eyebrow {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+/* 1단계: 한 문장 */
+.sentence {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(26px, 5.2vw, 40px);
+  line-height: 1.75;
+  margin: 12px 0 0;
+  word-break: keep-all;
+}
+.chunk {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0 3px;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 3px;
+  text-decoration: underline dotted var(--muted);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+  transition: background-color .15s;
+}
+.chunk:hover { background: var(--accent-soft); }
+.chunk[aria-pressed="true"] {
+  background: var(--mark);
+  color: var(--mark-ink);
+  text-decoration-color: transparent;
+}
+.chunk:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hint { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+
+/* 2단계: 세 문장 */
+.three {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.three li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.three .tag {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.three li.result .tag { color: var(--ink); }
+
+/* 3단계: 조각 패널 */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--mark);
+  border-radius: 6px;
+  padding: 24px 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.panel .piece {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0;
+}
+.panel h2 {
+  font-family: var(--font-display);
+  font-size: clamp(21px, 3.6vw, 26px);
+  line-height: 1.45;
+}
+.clash { display: flex; flex-direction: column; gap: 10px; }
+.clash-head { margin: 0; font-size: 14px; color: var(--muted); }
+.clash-head b { color: var(--accent); font-weight: 600; margin-right: 6px; }
+.clash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.clash-cell {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 15px;
+}
+.clash-cell.rel { background: var(--accent-soft); border-color: var(--accent); }
+.clash-cell p { margin: 0; }
+.clash .k { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+.clash-cell.rel .k { color: var(--accent); }
+.clash-diff { margin: 0; font-size: 15px; }
+.clash-diff .k { display: inline; margin-right: 6px; }
+.answer { display: flex; flex-direction: column; gap: 10px; max-width: 62ch; }
+.answer p { margin: 0; }
+.term {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  font-size: 15px;
+}
+.term dt { font-weight: 600; display: inline; }
+.term dd { display: inline; margin: 0; }
+.term .k { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 2px; }
+.take { display: grid; gap: 8px; padding: 14px; border-radius: 6px; background: var(--mark); color: var(--mark-ink); font-size: 15px; }
+.take p { margin: 0; }
+.take .k { display: block; font-size: 12px; font-weight: 600; opacity: .75; }
+.take .later { padding-top: 8px; border-top: 1px solid rgba(0,0,0,.18); }
+.reveal { display: flex; flex-direction: column; gap: 12px; }
+.cmp { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cmp th, .cmp td { padding: 9px 10px; border: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+.cmp thead th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--bg); }
+.cmp tbody th { font-weight: 600; }
+.cmp td { font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmp tr.hl td, .cmp tr.hl th { background: var(--accent-soft); }
+.goto { margin: 0; font-size: 14px; color: var(--muted); }
+
+/* 실험 공통 */
+.lab {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lab h3 { font-size: 15px; font-weight: 600; }
+.formula.ko { font-family: var(--font-body); }
+.lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.row { display: grid; gap: 4px; }
+.row .cap { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.row .val { font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.track { position: relative; height: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; }
+.fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .12s linear; }
+.fill.alt { background: var(--mark); }
+.ghost {
+  position: absolute; top: -4px; bottom: -4px; left: 0;
+  border-right: 2px dashed var(--muted);
+  transition: width .12s linear;
+}
+.ghost-note { font-size: 13px; color: var(--muted); margin: 0; }
+.slider { display: grid; gap: 4px; font-size: 14px; }
+.slider input[type="range"] { width: 100%; accent-color: var(--accent); }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choices button, .presets button {
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.choices button:hover, .presets button:hover { border-color: var(--accent); }
+.choices button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.feedback { margin: 0; font-size: 15px; }
+.feedback b { font-weight: 600; }
+[hidden] { display: none !important; }
+
+/* 수식 읽기 */
+.formula {
+  font-family: var(--font-num);
+  font-size: clamp(18px, 3.4vw, 23px);
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--bg);
+  border-radius: 5px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.steps { width: 100%; border-collapse: collapse; font-size: 14px; }
+.steps td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.steps td.sym { font-family: var(--font-num); white-space: nowrap; }
+.steps td.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; padding-right: 0; }
+.steps tr:last-child td { border-bottom: 0; font-weight: 600; }
+.steps-wrap { overflow-x: auto; }
+.readout { margin: 0; font-size: 15px; }
+.readout b { font-family: var(--font-num); font-weight: 500; background: var(--mark); color: var(--mark-ink); padding: 1px 5px; border-radius: 3px; }
+
+/* 지도 */
+.map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.map li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 14px;
+  color: var(--muted);
+  display: flex; gap: 8px; align-items: baseline;
+}
+.map li .n { font-family: var(--font-num); font-size: 12px; }
+.map li.on { color: var(--ink); border-color: var(--ink); box-shadow: inset 4px 0 0 var(--mark); font-weight: 600; }
+.foot { font-size: 13px; color: var(--muted); margin: 0; max-width: 62ch; }
+
+
+/* v6 추가: 장면(SVG), 시점 전환, 조각 이동 */
+.scene { width: 100%; height: auto; display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; }
+.scene text { font-family: var(--font-body); font-size: 13px; fill: var(--muted); }
+.scene .ttl { fill: var(--ink); font-weight: 600; }
+.sc-ground { stroke: var(--line); stroke-width: 2; }
+.sc-box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.sc-car { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.sc-mirror { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.sc-path { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.sc-dot { fill: var(--mark); stroke: var(--ink); stroke-width: 1.5; }
+.sc-ghost { opacity: .28; }
+.sc-tunnel { fill: var(--line); }
+.sc-portal { stroke: var(--ink); stroke-width: 4; }
+.sc-train { fill: var(--accent); opacity: .85; }
+.sc-curve { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.sc-axis { stroke: var(--muted); stroke-width: 1; }
+.sc-limit { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+.status { margin: 0; font-size: 15px; min-height: 1.7em; }
+.status b { background: var(--mark); color: var(--mark-ink); padding: 1px 5px; border-radius: 3px; font-weight: 600; }
+.why { margin: 0; padding: 12px 14px; border-left: 4px solid var(--accent); background: var(--accent-soft); font-size: 15px; border-radius: 0 5px 5px 0; }
+.why .k { display: block; font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 2px; }
+.box { padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font-size: 15px; display: grid; gap: 6px; }
+.box p { margin: 0; }
+.box .k { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+.nav { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.nav button { font: inherit; font-size: 14px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.nav button:hover { border-color: var(--accent); }
+.nav .next { margin-left: auto; font-weight: 600; }
+
+@media (max-width: 480px) {
+  .three li { grid-template-columns: 1fr; gap: 2px; }
+  .panel { padding: 20px 16px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill, .ghost, .chunk { transition: none; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header>
+    <p class="eyebrow">특수상대성이론 · 한 문장에서 시작하기</p>
+    <p class="sentence" id="sentence" aria-label="특수상대성이론을 한 문장으로"></p>
+    <p class="hint">문장은 다섯 조각으로 나뉘어 있어요. 앞에서부터 순서대로 누르면, 앞 조각이 다음 조각의 이유가 돼요.</p>
+  </header>
+
+  <section aria-labelledby="three-label">
+    <p class="label" id="three-label">세 문장으로 풀면</p>
+    <ol class="three">
+      <li><span class="tag">전제 1</span><span>흔들림 없이 일정하게 움직이는 사람들에게는 물리 법칙이 모두 똑같다.</span></li>
+      <li><span class="tag">전제 2</span><span>빛의 속도는 서 있는 사람이 재도, 달리는 사람이 재도 똑같다.</span></li>
+      <li class="result"><span class="tag">결론</span><span>그러면 서로 다르게 움직이는 사람들의 시간과 공간은 같을 수 없다.</span></li>
+    </ol>
+  </section>
+
+  <section class="panel" id="panel" aria-live="polite"></section>
+
+  <section aria-labelledby="map-label">
+    <p class="label" id="map-label">이 조각을 더 깊이 다루는 챕터 (제작 예정)</p>
+    <ol class="map" id="map"></ol>
+  </section>
+
+  <p class="foot">프로토타입이에요. 설명 문장은 아직 물리 전공자의 감수를 받지 않았어요. 실험 속 숫자는 특수상대성이론의 공식으로 계산해요.</p>
+</main>
+
+<script>
+(function () {
+  var C_KMS = 299792; // 빛의 속도, 초속 km (299,792.458에서 반올림)
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  // "모른다"의 세 종류를 구분해서 알려 준다
+  var LTYPES = ["뒤 챕터에서 다뤄요", "이 이론이 출발점으로 둔 사실이에요", "물리학도 아직 답을 몰라요"];
+
+  var chapters = [
+    "광속 불변", "동시성", "시간 지연", "길이 수축",
+    "시공간 다이어그램", "쌍둥이 역설", "E = mc²"
+  ];
+
+  // 문장은 그대로 두고 개념 단위 다섯 조각으로 나눈다
+  var chunks = [
+    {
+      text: "빛의 속도는 서 있는 사람이 재도, 달리는 사람이 재도",
+      name: "속도는 누가 재느냐에 달렸다",
+      q: "속도를 ‘누가’ 재는지가 왜 중요해요?",
+      intuit: "속도는 물체에 붙어 있는 숫자 하나예요. 누가 재든 같아요.",
+      rel: "속도는 재는 사람에 따라 달라져요. 그래서 누가 쟀는지부터 정해요.",
+      diff: "여기서는 직관이 틀린 게 아니라 다듬어져요. 상대성이론 이전, 갈릴레이 때부터 알던 사실이에요.",
+      sim: "speed",
+      a: [
+        "속도에는 늘 ‘누가 쟀는지’가 붙어요. 시속 300 km 기차 안에서 시속 5 km로 걷는 사람은, 옆자리 승객이 재면 시속 5 km이고 땅에 선 사람이 재면 시속 305 km예요. 둘 다 맞아요.",
+        "문장 속 ‘서 있는 사람’과 ‘달리는 사람’이 바로 이 두 사람이에요. 그런데 문장은 빛에 대해서만큼은 두 사람이 같은 값을 잰다고 말해요. 그 이야기가 다음 조각이에요."
+      ],
+      box: {
+        k: "잠깐, 빛의 속도라는 값",
+        p: [
+          "빛은 1초에 약 30만 km를 가요. 1초에 지구를 일곱 바퀴 반 도는 빠르기예요. 물리학에서는 이 값을 c라고 써요. 그리고 어떤 물체도 이 속도를 넘지 못해요.",
+          "여기서 질문 두 개는 서로 달라요. <b>왜 하필 30만 km인지</b>는 물리학도 몰라요. 원주율처럼 계산으로 나오는 값이 아니라, 자연을 재서 알아낸 값이에요. 반면 <b>왜 넘을 수 없는지</b>는 이 이론이 설명해요. 마지막 조각에서 실마리를 보여 줄게요."
+        ]
+      },
+      know: "속도는 간 거리를 걸린 시간으로 나눈 값이고, 누가 재느냐에 따라 달라져요. 일상에서는 두 속도를 더해서 바꿔 계산해요.",
+      later: [
+        [2, "빛의 속도가 왜 하필 초속 약 30만 km인지."],
+        [0, "왜 아무것도 빛보다 빨라질 수 없는지. 마지막 조각에서 실마리를 보고, E = mc² 챕터에서 다뤄요."]
+      ],
+      term: ["관찰자", "속도, 시간, 길이를 재는 사람이에요. 기차 안 승객과 땅에 선 사람은 서로 다른 관찰자예요. 이 사이트에서 ‘누가 재느냐’라고 할 때의 ‘누가’예요."],
+      ch: [1]
+    },
+    {
+      text: "똑같다.",
+      name: "빛만은 예외다",
+      q: "공은 달리면서 던지면 더 빨라지는데, 빛은 왜 안 그래요?",
+      intuit: "달리면서 던지면 내 속도가 더해져요. 빛도 달리면서 쏘면 더 빨라질 거예요.",
+      rel: "빛은 쏘는 사람과 재는 사람이 어떻게 움직이든 초속 약 30만 km로 재져요.",
+      diff: "앞 조각의 덧셈이 빛에서만 통하지 않아요. 이 문장에서 가장 이상하게 들리는 부분이에요.",
+      sim: "light",
+      a: [
+        "왜 그런지는 이 이론도 설명하지 않아요. 재 보니 그랬어요. 1887년 마이컬슨과 몰리의 실험 이후 여러 방법으로 다시 쟀지만 결과는 늘 같았어요. 아인슈타인은 이걸 설명하려 하지 않고 출발점(전제 2)으로 삼았어요.",
+        "소리와 헷갈리기 쉬워요. 소리도 공기 속에서는 늘 초속 약 340 m지만, 소리 쪽으로 달려가면서 재면 그만큼 더 빠르게 재져요. 빛은 빛 쪽으로 달려가면서 재도 똑같아요. ‘값이 늘 같다’와 ‘누가 재도 같다’는 다른 말이에요."
+      ],
+      know: "공에는 던지는 사람의 속도가 얹히지만, 빛에는 얹히지 않아요. 누가 재도 초속 약 30만 km예요.",
+      later: [
+        [1, "왜 빛만 그런지. 이 이론은 이걸 설명하지 않고 출발점으로 삼아요."]
+      ],
+      term: ["광속 불변", "빛의 속도는 재는 사람이 어떻게 움직이든 같다는 사실이에요. ‘광속’은 빛의 속도, ‘불변’은 변하지 않는다는 뜻이에요."],
+      ch: [1]
+    },
+    {
+      text: "이걸 받아들이면, 서로 다르게 움직이는 사람들의 시간과",
+      name: "그러면 시간이 어긋난다",
+      q: "빛의 속도 이야기가 왜 갑자기 시간 이야기가 돼요?",
+      intuit: "시간은 우주 어디서나 똑같이 흘러요. 빛이 어떻든 시간과는 상관없어요.",
+      rel: "빛의 속도가 누구에게나 같으면, 서로 움직이는 두 사람의 시계는 같은 빠르기로 갈 수 없어요.",
+      diff: "시간이 모두에게 하나냐, 사람마다 하나씩이냐예요.",
+      sim: "clock",
+      a: [
+        "빛시계는 빛이 두 거울 사이를 한 번 오갈 때마다 ‘똑딱’ 하는 시계예요. 기차 안에서 보면 빛은 곧장 위아래로 오가요.",
+        "땅에서 보면 빛이 오가는 사이 기차가 앞으로 가요. 그래서 빛은 비스듬히, 더 먼 길을 가요. 길은 더 긴데 빛의 속도는 같아야 하니(조각 2), 한 번 똑딱하는 데 시간이 더 걸려요. 땅에서 보면 기차 시계가 느리게 가요.",
+        "빛시계만 그런 게 아니에요. 기차 안의 손목시계도, 심장 박동도 똑같이 느려요. 만약 빛시계만 느리다면, 승객은 두 시계를 비교해서 ‘내가 움직이고 있구나’를 알아챌 수 있어요. 전제 1은 그게 불가능하다고 말해요. 그래서 시계 하나가 아니라 시간 자체가 느려졌다고 말해요."
+      ],
+      why: {
+        k: "둘 다 상대가 느리다고 보는데, 둘 다 맞아요 · 근거는 전제 1",
+        p: "위 장면에서 ‘기차 승객 입장’을 눌러 보세요. 승객에게는 땅의 시계가 비스듬히 움직이니, 이번엔 땅 시계가 느려요. 전제 1(일정하게 움직이는 사람들에게 물리 법칙은 똑같다)에 따르면 땅의 사람과 승객 중 누가 ‘진짜로 멈춰 있는지’ 가릴 실험은 없어요. 그러니 두 입장은 똑같이 정당하고, 둘 다 같은 빛시계 논리로 ‘움직이는 쪽 시계가 느리다’고 결론 내려요."
+      },
+      a2: [
+        "‘이걸 받아들이면’은 증명이 아니라는 뜻이에요. 조각 2의 사실을 출발점에 놓고 따라가면 이 결론이 나와요. 그리고 이 예측은 실험으로 거듭 확인됐어요. 하늘에서 빛에 가까운 속도로 쏟아지는 뮤온이라는 입자는, 멈춰 있을 때보다 훨씬 오래 살아남아 땅까지 도착해요."
+      ],
+      know: "빛의 속도가 누구에게나 같으면, 나에 대해 움직이는 시계는 느리게 가요. 어느 쪽에서 봐도 느린 건 ‘상대 쪽’이에요.",
+      later: [
+        [0, "둘 다 상대가 느리다는데 왜 모순이 아닌지 끝까지 따지는 건 동시성(2챕터)과 쌍둥이 역설(6챕터)에서 다뤄요."],
+        [0, "기차가 속도를 바꾸거나 중력이 있으면 이야기가 달라져요. 이 사이트의 특수상대성이론은 일정한 속도로 움직이는 경우만 다뤄요."]
+      ],
+      term: ["시간 지연", "나에 대해 움직이는 시계가 내 시계보다 느리게 가는 현상이에요. 시계가 고장 나는 게 아니라, 그쪽의 모든 일이 같은 비율로 느려져요."],
+      ch: [2, 3, 6]
+    },
+    {
+      text: "공간은",
+      name: "그러면 길이도 어긋난다",
+      q: "움직이면 물체가 진짜로 찌그러져요?",
+      intuit: "100 m짜리 기차는 누가 재도 100 m예요. 길이는 물건에 붙어 있는 값이에요.",
+      rel: "나에 대해 움직이는 기차를 재면 100 m보다 짧게 나와요.",
+      diff: "길이도 속도처럼 ‘누가 쟀는지’를 붙여야 하는 값이 돼요.",
+      sim: "tunnel",
+      a: [
+        "찌그러지는 게 아니에요. 누르는 힘도 없고 부서지지도 않아요. 움직이는 물체의 길이를 재면 짧게 나올 뿐이에요. 승객이 기차 안에서 자로 재면 기차는 여전히 100 m예요.",
+        "짧아지는 건 움직이는 방향뿐이에요. 높이와 폭은 그대로예요.",
+        "시간이 어긋나면 길이도 따라 어긋나요. 땅에서 보면 승객의 시계는 느리게 가요. 그래서 승객의 시계로는 터널을 지나는 데 시간이 덜 걸려요. 승객도 터널이 같은 빠르기로 지나간다고 보니까, 더 짧은 시간에 지나간 터널은 더 짧을 수밖에 없어요."
+      ],
+      know: "움직이는 물체는 움직이는 방향으로 짧게 재져요. 얼마나 짧아지는지는 시간이 느려지는 비율과 같은 숫자가 정해요.",
+      later: [
+        [0, "땅에서는 기차가 터널 안에 쏙 들어가는데, 승객에게는 터널이 기차보다 짧아요. 이 둘이 왜 모순이 아닌지는 동시성(2챕터)에서 다뤄요."]
+      ],
+      term: ["길이 수축", "나에 대해 움직이는 물체가 움직이는 방향으로 짧게 재지는 현상이에요. 물체가 눌리는 게 아니라 ‘재면’ 짧게 나와요."],
+      ch: [2, 4]
+    },
+    {
+      text: "같을 수 없다.",
+      name: "얼마나 달라지나, γ",
+      q: "얼마나 달라져요? 그런데 왜 평소엔 못 느껴요?",
+      intuit: "속도를 두 배로 올리면 차이도 두 배쯤 커질 거예요.",
+      rel: "빛 속도에 가까워질수록 가파르게 치솟아요. 빛의 60%에서 1.25배, 80%에서 약 1.67배, 90%에서 약 2.29배예요.",
+      diff: "일정하게 늘어나느냐, 끝으로 갈수록 치솟느냐예요.",
+      sim: "gamma",
+      a: [
+        "γ(감마)라는 숫자 하나가 두 가지를 함께 정해요. 땅의 시계가 γ초 갈 때 기차 시계는 1초 가요. 땅에서 잰 기차 길이는 원래 길이를 γ로 나눈 값이에요. 조각 3의 빛시계에서 피타고라스로 나온 바로 그 배율이에요.",
+        "일상 속도에서 γ는 1과 거의 같아요. 시속 300 km KTX를 10초 타면 땅의 시계와 약 0.0000000000004초 어긋나요. 못 느꼈던 건 차이가 없어서가 아니라 너무 작아서예요.",
+        "그래프 오른쪽 끝을 보세요. 속도가 빛 속도와 같아지면 √ 안이 0이 되고, 0으로는 나눌 수 없어요. γ가 끝없이 커지는 이 벽이 ‘왜 빛보다 빨라질 수 없는가’의 실마리예요."
+      ],
+      know: "γ가 차이의 크기를 정해요. 일상 속도에서는 거의 1이고, 빛 속도에 가까울수록 치솟아요.",
+      later: [
+        [0, "속도가 빛에 가까워질수록 왜 더 밀기 어려워지는지, 그래서 왜 질량 있는 물체는 빛 속도에 닿지 못하는지. E = mc² 챕터에서 다뤄요."]
+      ],
+      term: ["감마(γ)", "시간과 길이가 얼마나 달라지는지 알려 주는 배율이에요. 멈춰 있으면 1이고, 빛 속도에 가까워질수록 커져요. 그리스 문자이고 ‘감마’라고 읽어요."],
+      ch: [3, 4, 5]
+    }
+  ];
+
+  var sentenceEl = document.getElementById("sentence");
+  var panelEl = document.getElementById("panel");
+  var mapEl = document.getElementById("map");
+  var anim = null;
+
+  function fmt(n) { return Math.round(n).toLocaleString("ko-KR"); }
+  function gammaOf(beta) { return 1 / Math.sqrt(1 - beta * beta); }
+  function el(id) { return document.getElementById(id); }
+  function stopAnim() { if (anim) { cancelAnimationFrame(anim); anim = null; } }
+  function svgEl(tag, attrs, parent) {
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function reduceMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  // 문장 조각 버튼
+  chunks.forEach(function (c, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chunk";
+    b.id = "chunk-" + i;
+    b.textContent = c.text;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () { select(i); });
+    sentenceEl.appendChild(b);
+    sentenceEl.appendChild(document.createTextNode(" "));
+  });
+
+  // 챕터 지도
+  chapters.forEach(function (name, i) {
+    var li = document.createElement("li");
+    li.id = "map-" + (i + 1);
+    li.innerHTML = '<span class="n">' + (i + 1) + "</span><span>" + name + "</span>";
+    mapEl.appendChild(li);
+  });
+
+  /* ---------- 예측 먼저: 고르기 전엔 실험을 숨긴다 ---------- */
+  function predictHTML(id, prompt, opts) {
+    return '' +
+      '<div class="lab">' +
+        '<h3>먼저 예상해 보세요</h3>' +
+        '<p class="feedback">' + prompt + '</p>' +
+        '<div class="choices" id="' + id + '-choices">' +
+          opts.map(function (o) {
+            return '<button type="button" data-k="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>';
+          }).join("") +
+        '</div>' +
+        '<p class="feedback" id="' + id + '-fb" hidden></p>' +
+      '</div>';
+  }
+  function predictInit(id, msgs, onReveal) {
+    var box = el(id + "-choices");
+    var btns = box.querySelectorAll("button");
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(btns, function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        var fb = el(id + "-fb");
+        fb.innerHTML = msgs[b.getAttribute("data-k")];
+        fb.hidden = false;
+        var rv = el(id + "-reveal");
+        var first = rv.hidden;
+        rv.hidden = false;
+        if (first && onReveal) onReveal();
+      });
+    });
+  }
+
+  function select(i) {
+    stopAnim();
+    var c = chunks[i];
+    chunks.forEach(function (_, j) {
+      el("chunk-" + j).setAttribute("aria-pressed", j === i ? "true" : "false");
+    });
+    chapters.forEach(function (_, j) {
+      el("map-" + (j + 1)).classList.toggle("on", c.ch.indexOf(j + 1) !== -1);
+    });
+
+    var html = "";
+    html += '<p class="piece">조각 ' + (i + 1) + " / " + chunks.length + " · " + c.name + " · “" + c.text + "”</p>";
+    html += "<h2>" + c.q + "</h2>";
+    html += '<div class="clash">' +
+      '<p class="clash-head"><b>직관과 부딪히는 지점</b> 왼쪽처럼 생각했다면 정상이에요.</p>' +
+      '<div class="clash-grid">' +
+        '<div class="clash-cell"><span class="k">일상의 직관</span><p>' + c.intuit + "</p></div>" +
+        '<div class="clash-cell rel"><span class="k">상대성이론</span><p>' + c.rel + "</p></div>" +
+      "</div>" +
+      '<p class="clash-diff"><span class="k">차이</span> ' + c.diff + "</p>" +
+    "</div>";
+    html += SIMS[c.sim].html();
+    html += '<div class="answer">' + c.a.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div>";
+    if (c.why) html += '<p class="why"><span class="k">' + c.why.k + "</span>" + c.why.p + "</p>";
+    if (c.a2) html += '<div class="answer">' + c.a2.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div>";
+    if (c.box) html += '<div class="box"><span class="k">' + c.box.k + "</span>" + c.box.p.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div>";
+    html += '<div class="take">' +
+      '<p><span class="k">여기서 가져갈 것</span>' + c.know + "</p>" +
+      c.later.map(function (l) {
+        return '<p class="later"><span class="k">아직 몰라도 되는 것 · ' + LTYPES[l[0]] + "</span>" + l[1] + "</p>";
+      }).join("") +
+    "</div>";
+    html += '<dl class="term"><span class="k">이 조각에서 새로 나온 말</span><dt>' + c.term[0] + "</dt> <dd>— " + c.term[1] + "</dd></dl>";
+    html += '<div class="nav">' +
+      (i > 0 ? '<button type="button" id="nav-prev">← ' + chunks[i - 1].name + "</button>" : "") +
+      (i < chunks.length - 1 ? '<button type="button" class="next" id="nav-next">다음 조각: ' + chunks[i + 1].name + " →</button>" : "") +
+    "</div>";
+    panelEl.innerHTML = html;
+
+    if (el("nav-prev")) el("nav-prev").addEventListener("click", function () { select(i - 1); panelEl.scrollIntoView({ block: "start" }); });
+    if (el("nav-next")) el("nav-next").addEventListener("click", function () { select(i + 1); panelEl.scrollIntoView({ block: "start" }); });
+    SIMS[c.sim].init();
+  }
+
+  var SIMS = {};
+
+  /* ---------- 조각 1: 속도와 속도 더하기 ---------- */
+  SIMS.speed = {
+    html: function () {
+      return '' +
+        predictHTML("sp", "시속 300 km로 달리는 기차 안에서, 앞쪽으로 시속 5 km로 걸어요. 땅에 선 사람이 재면 이 사람의 속도는 얼마일까요?",
+          [["5", "시속 5 km"], ["295", "시속 295 km"], ["305", "시속 305 km"]]) +
+        '<div class="lab" id="sp-reveal" hidden>' +
+          '<h3>속도를 계산하는 법</h3>' +
+          '<p class="formula ko">속도 = 간 거리 ÷ 걸린 시간</p>' +
+          '<p class="ghost-note">100 km를 2시간에 가면 100 ÷ 2 = 시속 50 km예요. 속도를 잰다는 건 거리와 시간을 각각 재서 나누는 거예요. 이 사실은 조각 3에서 다시 써요.</p>' +
+          '<h3>재는 사람이 바뀔 때</h3>' +
+          '<p class="formula ko">땅에서 잰 속도 = 기차 속도 + 기차 안에서 잰 속도</p>' +
+          '<label class="slider" for="sp-train">기차 속도 <span class="val" id="sp-train-out"></span>' +
+            '<input type="range" id="sp-train" min="0" max="300" step="10" value="300"></label>' +
+          '<label class="slider" for="sp-walk">기차 안에서 앞으로 걷는 속도 <span class="val" id="sp-walk-out"></span>' +
+            '<input type="range" id="sp-walk" min="0" max="10" step="1" value="5"></label>' +
+          '<div class="steps-wrap"><table class="cmp"><tbody>' +
+            '<tr><th>옆자리 승객이 잰 속도</th><td id="sp-in"></td></tr>' +
+            '<tr class="hl"><th>땅에 선 사람이 잰 속도</th><td id="sp-out"></td></tr>' +
+          '</tbody></table></div>' +
+          '<p class="ghost-note">같은 사람의 같은 걸음인데 값이 둘이에요. 둘 다 맞아요. 이 덧셈이 일상의 계산법이에요. 다음 조각에서 빛에 그대로 써 보면 맞지 않아요.</p>' +
+        '</div>';
+    },
+    init: function () {
+      predictInit("sp", {
+        "305": "<b>맞아요.</b> 기차 속도에 걷는 속도를 더했어요. 이 덧셈을 기억해 두세요. 다음 조각에서 빛에 써 볼 거예요.",
+        "5": "<b>그건 옆자리 승객이 잰 값이에요.</b> 땅에 선 사람에게는 기차 속도까지 더해져요.",
+        "295": "<b>기차와 같은 방향으로 걸으니 빼지 않고 더해요.</b> 뒤쪽으로 걸었다면 295가 맞아요."
+      });
+      var tr = el("sp-train"), wk = el("sp-walk");
+      function update() {
+        var t = Number(tr.value), w = Number(wk.value);
+        el("sp-train-out").textContent = "시속 " + t + " km";
+        el("sp-walk-out").textContent = "시속 " + w + " km";
+        el("sp-in").textContent = "시속 " + w + " km";
+        el("sp-out").textContent = t + " + " + w + " = 시속 " + (t + w) + " km";
+      }
+      tr.addEventListener("input", update);
+      wk.addEventListener("input", update);
+      update();
+    }
+  };
+
+  /* ---------- 조각 2: 공과 빛 ---------- */
+  SIMS.light = {
+    html: function () {
+      return '' +
+        predictHTML("lt", "기차가 빛 속도의 절반으로 달리면서 앞쪽으로 손전등을 켰어요. 땅에 선 사람이 이 빛의 속도를 재면 얼마일까요?",
+          [["1.5", "빛 속도의 1.5배"], ["1", "빛 속도 그대로"], ["0.5", "빛 속도의 절반"]]) +
+        '<div id="lt-reveal" class="reveal" hidden>' +
+        '<div class="steps-wrap"><table class="cmp">' +
+          '<thead><tr><th></th><th>서서 던질 때</th><th>시속 30 km로 달리면서 던질 때</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><th>야구공 (시속 100 km로 던짐)</th><td>시속 100 km</td><td>시속 130 km</td></tr>' +
+            '<tr class="hl"><th>손전등 빛</th><td>초속 ' + fmt(C_KMS) + ' km</td><td>초속 ' + fmt(C_KMS) + ' km</td></tr>' +
+          '</tbody></table></div>' +
+        '<p class="ghost-note">땅에 서서 재는 사람 기준이에요. 공은 던지는 사람의 속도가 얹히고, 빛은 얹히지 않아요.</p>' +
+        '<div class="lab-grid">' +
+          '<div class="lab">' +
+            '<h3>공으로 해 보면</h3>' +
+            '<label class="slider" for="ball-train">기차 속도 <span class="val" id="ball-train-out"></span>' +
+              '<input type="range" id="ball-train" min="0" max="300" step="10" value="200"></label>' +
+            '<div class="row"><div class="cap"><span>기차 안에서 잰 공</span><span class="val">시속 100 km</span></div>' +
+              '<div class="track"><div class="fill alt" style="width:25%"></div></div></div>' +
+            '<div class="row"><div class="cap"><span>땅에서 잰 공</span><span class="val" id="ball-ground-out"></span></div>' +
+              '<div class="track"><div class="fill" id="ball-ground-bar"></div></div></div>' +
+            '<p class="ghost-note">기차가 빨라지면 땅에서 잰 공도 그만큼 빨라져요.</p>' +
+          '</div>' +
+          '<div class="lab">' +
+            '<h3>빛으로 해 보면</h3>' +
+            '<label class="slider" for="light-train">기차 속도 <span class="val" id="light-train-out"></span>' +
+              '<input type="range" id="light-train" min="0" max="90" step="5" value="50"></label>' +
+            '<div class="row"><div class="cap"><span>기차 안에서 잰 빛</span><span class="val">초속 ' + fmt(C_KMS) + ' km</span></div>' +
+              '<div class="track"><div class="fill alt" style="width:50%"></div></div></div>' +
+            '<div class="row"><div class="cap"><span>땅에서 잰 빛</span><span class="val">초속 ' + fmt(C_KMS) + ' km</span></div>' +
+              '<div class="track"><div class="fill" style="width:50%"></div><div class="ghost" id="light-ghost"></div></div></div>' +
+            '<p class="ghost-note" id="light-ghost-note"></p>' +
+          '</div>' +
+        '</div>' +
+        '</div>';
+    },
+    init: function () {
+      predictInit("lt", {
+        "1.5": "<b>대부분 이렇게 예상해요.</b> 공이라면 맞는 답이에요. 그런데 빛은 그대로예요. 아래에서 공과 빛을 나란히 비교해 보세요.",
+        "1": "<b>맞아요.</b> 그런데 이상하지 않나요? 공이었다면 기차 속도만큼 빨라졌을 거예요. 아래에서 나란히 비교해 보세요.",
+        "0.5": "<b>빛은 그대로예요.</b> 빨라지지도 느려지지도 않아요. 아래에서 공과 빛을 나란히 비교해 보세요."
+      });
+      var ballIn = el("ball-train");
+      function ballUpdate() {
+        var v = Number(ballIn.value);
+        el("ball-train-out").textContent = "시속 " + v + " km";
+        el("ball-ground-out").textContent = "시속 " + (100 + v) + " km";
+        el("ball-ground-bar").style.width = ((100 + v) / 400 * 100) + "%";
+      }
+      ballIn.addEventListener("input", ballUpdate);
+      ballUpdate();
+      var lightIn = el("light-train");
+      function lightUpdate() {
+        var beta = Number(lightIn.value) / 100;
+        el("light-train-out").textContent = "빛 속도의 " + lightIn.value + "%";
+        el("light-ghost").style.width = ((1 + beta) / 2 * 100) + "%";
+        el("light-ghost-note").textContent =
+          beta === 0
+            ? "기차가 멈춰 있으면 직관과 실제가 같아요."
+            : "점선은 공처럼 더해진다면 나왔을 값이에요(초속 " + fmt(C_KMS * (1 + beta)) + " km). 실제로는 기차가 아무리 빨라도 파란 막대가 그대로예요.";
+      }
+      lightIn.addEventListener("input", lightUpdate);
+      lightUpdate();
+    }
+  };
+
+  /* ---------- 조각 3: 빛시계 ---------- */
+  SIMS.clock = {
+    html: function () {
+      return '' +
+        predictHTML("lc", "기차 안에 빛시계가 있어요. 빛이 바닥 거울과 천장 거울 사이를 한 번 오가면 ‘똑딱’ 한 번이에요. 기차가 빠르게 달릴 때, 땅에 선 사람이 재면 이 시계의 똑딱 한 번은 기차 안에서 잰 것보다…",
+          [["long", "더 길다"], ["same", "같다"], ["short", "더 짧다"]]) +
+        '<div class="lab" id="lc-reveal" hidden>' +
+          '<h3>빛시계 두 개를 나란히</h3>' +
+          '<p class="ghost-note">노란 점이 빛이에요. 두 시계 속 빛은 화면에서 똑같은 빠르기로 움직여요(빛의 속도는 누구에게나 같으니까요). 다른 건 빛이 가는 길의 길이뿐이에요.</p>' +
+          '<div class="toolbar">' +
+            '<div class="choices" id="lc-view">' +
+              '<button type="button" data-v="ground" aria-pressed="true">땅에 선 사람 입장</button>' +
+              '<button type="button" data-v="train" aria-pressed="false">기차 승객 입장</button>' +
+            '</div>' +
+            '<span class="sep"></span>' +
+            '<div class="presets"><button type="button" id="lc-play">일시정지</button></div>' +
+          '</div>' +
+          '<svg class="scene" id="lc-svg" viewBox="0 0 720 250" role="img" aria-label="빛시계 두 개. 멈춘 시계의 빛은 곧장 위아래로, 움직이는 시계의 빛은 비스듬히 오간다."></svg>' +
+          '<label class="slider" for="lc-beta">기차 속도 v <span class="val" id="lc-beta-out"></span>' +
+            '<input type="range" id="lc-beta" min="0" max="90" step="5" value="60"></label>' +
+          '<div class="row"><div class="cap"><span id="lc-n1-l"></span><span class="val" id="lc-n1"></span></div>' +
+            '<div class="track"><div class="fill alt" id="lc-b1" style="width:100%"></div></div></div>' +
+          '<div class="row"><div class="cap"><span id="lc-n2-l"></span><span class="val" id="lc-n2"></span></div>' +
+            '<div class="track"><div class="fill" id="lc-b2"></div></div></div>' +
+          '<p class="status" id="lc-read"></p>' +
+          '<h3>수식으로 읽기: 비스듬한 길은 직각삼각형이에요</h3>' +
+          '<p class="ghost-note">위 장면에서 움직이는 시계의 빛이 올라가는 반쪽 길을 보세요. 높이, 밑변, 빗변으로 된 직각삼각형이에요. 조각 1의 ‘거리 = 속도 × 시간’과 피타고라스 정리(빗변² = 높이² + 밑변²)만 쓰면 돼요. 거리는 ‘빛이 1초에 가는 거리’를 1로 쳤어요.</p>' +
+          '<p class="formula">(c·t)² = (c·t₀)² + (v·t)²</p>' +
+          '<div class="steps-wrap"><table class="steps"><tbody>' +
+            '<tr><td class="sym">t₀</td><td>기차 안 시계로 잰 시간. 1초로 놓을게요</td><td class="num">1</td></tr>' +
+            '<tr><td class="sym">c·t₀</td><td>높이. 기차 안에서 본 빛의 곧은 길</td><td class="num" id="lc-h"></td></tr>' +
+            '<tr><td class="sym">v·t</td><td>밑변. 그동안 기차가 옆으로 간 거리</td><td class="num" id="lc-w"></td></tr>' +
+            '<tr><td class="sym">c·t</td><td>빗변. 땅에서 본 빛의 비스듬한 길</td><td class="num" id="lc-d"></td></tr>' +
+            '<tr><td class="sym">높이² + 밑변²</td><td>피타고라스로 확인. 빗변²과 같아야 해요</td><td class="num" id="lc-chk"></td></tr>' +
+            '<tr><td class="sym">t = t₀ ÷ √(1 − (v/c)²)</td><td>정리하면 이 식. 땅 시계로 잰 시간</td><td class="num" id="lc-t"></td></tr>' +
+          '</tbody></table></div>' +
+          '<p class="ghost-note">마지막 줄의 ‘1 ÷ √(1 − (v/c)²)’이 늘어나는 배율이에요. 이 배율의 이름은 마지막 조각에서 나와요.</p>' +
+        '</div>';
+    },
+    init: function () {
+      var W = 720, HM = 110, YT = 50, YB = YT + HM, CPX = 140, T0 = 2 * HM / CPX;
+      var svg = el("lc-svg");
+      var beta = 0.6, view = "ground", t = 0, last = null, playing = !reduceMotion();
+
+      svgEl("line", { x1: 0, y1: 222, x2: W, y2: 222, "class": "sc-ground" }, svg);
+      function makeClock(kind, parent) {
+        var g = svgEl("g", {}, parent);
+        if (kind === "train") svgEl("rect", { x: -38, y: YT - 26, width: 76, height: HM + 52, rx: 8, "class": "sc-car" }, g);
+        if (kind === "ground") svgEl("line", { x1: 0, y1: YB + 10, x2: 0, y2: 222, "class": "sc-axis" }, g);
+        svgEl("rect", { x: -24, y: YT - 8, width: 48, height: HM + 16, rx: 4, "class": "sc-box" }, g);
+        svgEl("line", { x1: -18, y1: YT, x2: 18, y2: YT, "class": "sc-mirror" }, g);
+        svgEl("line", { x1: -18, y1: YB, x2: 18, y2: YB, "class": "sc-mirror" }, g);
+        return g;
+      }
+      var ghostA = makeClock("plain", svg), ghostB = makeClock("plain", svg);
+      ghostA.setAttribute("class", "sc-ghost"); ghostB.setAttribute("class", "sc-ghost");
+      var clocks = { ground: makeClock("ground", svg), train: makeClock("train", svg) };
+      var pathS = svgEl("polyline", { "class": "sc-path" }, svg);
+      var pathM = svgEl("polyline", { "class": "sc-path" }, svg);
+      var dotS = svgEl("circle", { r: 6, "class": "sc-dot" }, svg);
+      var dotM = svgEl("circle", { r: 6, "class": "sc-dot" }, svg);
+      var labS = svgEl("text", { y: 22, "text-anchor": "middle", "class": "ttl" }, svg);
+      var labM = svgEl("text", { y: 22, "text-anchor": "middle", "class": "ttl" }, svg);
+      var capM = svgEl("text", { y: 244, "text-anchor": "middle" }, svg);
+
+      function yAt(p) { return p < 0.5 ? YB - (p / 0.5) * HM : YT + ((p - 0.5) / 0.5) * HM; }
+      function pts(a) { return a.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" "); }
+      var NAME = { ground: "땅 시계", train: "기차 시계" };
+
+      function draw() {
+        var g = gammaOf(beta), Tm = g * T0;
+        var dir = view === "ground" ? 1 : -1;
+        var d = 2 * HM * beta * g;               // 한 번 똑딱하는 동안 움직이는 시계가 옆으로 가는 거리
+        var xS = view === "ground" ? 90 : 630;
+        var x0 = view === "ground" ? 190 : 530;
+        var still = view === "ground" ? "ground" : "train";
+        var moving = view === "ground" ? "train" : "ground";
+
+        var ps = (t % T0) / T0, ys = yAt(ps);
+        clocks[still].setAttribute("transform", "translate(" + xS + ",0)");
+        dotS.setAttribute("cx", xS); dotS.setAttribute("cy", ys);
+        pathS.setAttribute("points", ps < 0.5 ? pts([[xS, YB], [xS, ys]]) : pts([[xS, YB], [xS, YT], [xS, ys]]));
+        labS.setAttribute("x", xS); labS.textContent = NAME[still] + " (멈춤)";
+
+        var pm = (t % Tm) / Tm, xm = x0 + dir * d * pm, ym = yAt(pm);
+        clocks[moving].setAttribute("transform", "translate(" + xm + ",0)");
+        ghostA.setAttribute("transform", "translate(" + x0 + ",0)");
+        ghostB.setAttribute("transform", "translate(" + (x0 + dir * d) + ",0)");
+        dotM.setAttribute("cx", xm); dotM.setAttribute("cy", ym);
+        pathM.setAttribute("points", pm < 0.5 ? pts([[x0, YB], [xm, ym]]) : pts([[x0, YB], [x0 + dir * d / 2, YT], [xm, ym]]));
+        labM.setAttribute("x", x0 + dir * d / 2); labM.textContent = NAME[moving] + " (움직임)";
+        capM.setAttribute("x", x0 + dir * d / 2);
+        capM.textContent = beta === 0 ? "" : "흐린 상자: 똑딱 한 번의 시작과 끝 위치";
+
+        el("lc-n1").textContent = Math.floor(t / T0) + "번 똑딱";
+        el("lc-n2").textContent = Math.floor(t / Tm) + "번 똑딱";
+      }
+
+      function setup() {
+        var g = gammaOf(beta);
+        t = 0;
+        el("lc-beta-out").textContent = "빛 속도의 " + Math.round(beta * 100) + "%";
+        var still = view === "ground" ? "ground" : "train", moving = view === "ground" ? "train" : "ground";
+        el("lc-n1-l").textContent = NAME[still] + " (보는 사람 쪽, 멈춤)";
+        el("lc-n2-l").textContent = NAME[moving] + " (움직이는 쪽)";
+        el("lc-b2").style.width = (100 / g) + "%";
+        el("lc-read").innerHTML = beta === 0
+          ? "기차가 멈춰 있으면 두 시계가 똑같이 가요."
+          : NAME[still] + "가 10번 똑딱할 때 " + NAME[moving] + "는 <b>" + (10 / g).toFixed(2) + "번</b>만 똑딱해요. " +
+            (view === "ground" ? "‘기차 승객 입장’을 누르면 반대가 돼요." : "땅에서 볼 때와 정확히 거꾸로예요. 둘 다 맞아요.");
+        var w = beta * g;
+        el("lc-h").textContent = "1.000";
+        el("lc-w").textContent = w.toFixed(3);
+        el("lc-d").textContent = g.toFixed(3);
+        el("lc-chk").textContent = "1 + " + (w * w).toFixed(3) + " = " + (1 + w * w).toFixed(3) + " = " + g.toFixed(3) + "²";
+        el("lc-t").textContent = g.toFixed(3) + "초";
+        draw();
+      }
+
+      function loop(now) {
+        if (last !== null) t += Math.min(0.1, (now - last) / 1000);
+        last = now;
+        draw();
+        anim = requestAnimationFrame(loop);
+      }
+      function play(on) {
+        playing = on;
+        el("lc-play").textContent = on ? "일시정지" : "재생";
+        stopAnim(); last = null;
+        if (on) anim = requestAnimationFrame(loop);
+      }
+
+      el("lc-beta").addEventListener("input", function () { beta = Number(this.value) / 100; setup(); });
+      var vbtns = el("lc-view").querySelectorAll("button");
+      Array.prototype.forEach.call(vbtns, function (b) {
+        b.addEventListener("click", function () {
+          Array.prototype.forEach.call(vbtns, function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+          view = b.getAttribute("data-v");
+          setup();
+        });
+      });
+      el("lc-play").addEventListener("click", function () { play(!playing); });
+
+      predictInit("lc", {
+        "long": "<b>맞아요.</b> 땅에서 보면 빛이 비스듬히 더 먼 길을 가는데, 속도는 같아요. 그러니 시간이 더 걸려요. 아래에서 확인해 보세요.",
+        "same": "<b>시계는 시계니까 같다고 보는 게 자연스러워요.</b> 그런데 땅에서 보면 빛이 더 먼 길을 가요. 아래에서 확인해 보세요.",
+        "short": "<b>반대예요.</b> 땅에서 보면 빛이 비스듬히 더 먼 길을 가서, 시간이 더 걸려요. 아래에서 확인해 보세요."
+      }, function () { setup(); play(playing); });
+    }
+  };
+
+  /* ---------- 조각 4: 기차와 터널 ---------- */
+  SIMS.tunnel = {
+    html: function () {
+      return '' +
+        predictHTML("tn", "멈춰 있을 때 재면 기차도 100 m, 터널도 100 m예요. 이 기차가 빛 속도의 80%로 터널을 지나가요. 땅에 선 사람이 보면, 기차 전체가 터널 안에 쏙 들어가는 순간이 있을까요?",
+          [["no", "없다. 길이가 같으니 딱 맞을 뿐이다"], ["longer", "없다. 기차가 오히려 길어진다"], ["yes", "있다. 기차가 짧아진다"]]) +
+        '<div class="lab" id="tn-reveal" hidden>' +
+          '<h3>기차와 터널, 누가 재느냐에 따라</h3>' +
+          '<div class="toolbar">' +
+            '<div class="choices" id="tn-view">' +
+              '<button type="button" data-v="ground" aria-pressed="true">땅에 선 사람 입장</button>' +
+              '<button type="button" data-v="train" aria-pressed="false">기차 승객 입장</button>' +
+            '</div>' +
+          '</div>' +
+          '<svg class="scene" id="tn-svg" viewBox="0 0 720 160" role="img" aria-label="터널을 지나는 기차. 움직이는 쪽이 짧게 재진다."></svg>' +
+          '<p class="status" id="tn-status"></p>' +
+          '<label class="slider" for="tn-beta">기차 속도 v <span class="val" id="tn-beta-out"></span>' +
+            '<input type="range" id="tn-beta" min="0" max="90" step="5" value="80"></label>' +
+          '<div class="steps-wrap"><table class="cmp">' +
+            '<thead><tr><th></th><th>함께 멈춰 있는 사람이 재면</th><th>상대가 재면</th></tr></thead>' +
+            '<tbody>' +
+              '<tr><th>기차</th><td>100 m (승객)</td><td id="tn-t"></td></tr>' +
+              '<tr><th>터널</th><td>100 m (땅)</td><td id="tn-u"></td></tr>' +
+            '</tbody></table></div>' +
+          '<p class="formula">땅에서 잰 기차 길이 = 100 m × √(1 − (v/c)²)</p>' +
+          '<p class="ghost-note">조각 3에서 본 ‘√(1 − (v/c)²)’이 그대로 나와요. 시간이 느려지는 비율과 길이가 짧아지는 비율은 같은 숫자예요.</p>' +
+        '</div>';
+    },
+    init: function () {
+      var W = 720, SC = 3, X1 = 210, SPD = 140;
+      var svg = el("tn-svg");
+      var beta = 0.8, view = "ground", t = 0, last = null;
+      svgEl("line", { x1: 0, y1: 120, x2: W, y2: 120, "class": "sc-ground" }, svg);
+      var tunnel = svgEl("rect", { y: 50, height: 70, "class": "sc-tunnel" }, svg);
+      var train = svgEl("rect", { y: 72, height: 44, rx: 6, "class": "sc-train" }, svg);
+      var pL = svgEl("line", { y1: 46, y2: 120, "class": "sc-portal" }, svg);
+      var pR = svgEl("line", { y1: 46, y2: 120, "class": "sc-portal" }, svg);
+      var labT = svgEl("text", { y: 146, "text-anchor": "middle", "class": "ttl" }, svg);
+      var labU = svgEl("text", { y: 38, "text-anchor": "middle", "class": "ttl" }, svg);
+
+      function draw() {
+        var g = gammaOf(beta), Lt, Lu, xt, xu, inside;
+        if (view === "ground") {
+          Lu = 100 * SC; Lt = 100 * SC / g; xu = X1;
+          xt = ((t * SPD) % (W + Lt)) - Lt;
+          inside = xt >= xu - 0.5 && xt + Lt <= xu + Lu + 0.5;
+        } else {
+          Lt = 100 * SC; Lu = 100 * SC / g; xt = X1;
+          xu = W - ((t * SPD) % (W + Lu));
+          inside = xt >= xu - 0.5 && xt + Lt <= xu + Lu + 0.5;
+        }
+        tunnel.setAttribute("x", xu); tunnel.setAttribute("width", Lu);
+        train.setAttribute("x", xt); train.setAttribute("width", Lt);
+        pL.setAttribute("x1", xu); pL.setAttribute("x2", xu);
+        pR.setAttribute("x1", xu + Lu); pR.setAttribute("x2", xu + Lu);
+        labU.setAttribute("x", xu + Lu / 2); labU.textContent = "터널 " + (Lu / SC).toFixed(0) + " m";
+        labT.setAttribute("x", xt + Lt / 2); labT.textContent = "기차 " + (Lt / SC).toFixed(0) + " m";
+        var s;
+        if (beta === 0) s = "멈춰 있으면 기차와 터널이 똑같이 100 m예요.";
+        else if (view === "ground") s = inside ? "<b>지금 기차 전체가 터널 안에 있어요.</b>" : "땅에서 보면 기차가 " + (100 / g).toFixed(0) + " m로 짧아져서, 터널 안에 쏙 들어가는 순간이 있어요.";
+        else s = "승객이 보면 움직이는 건 터널이에요. 이번엔 터널이 " + (100 / g).toFixed(0) + " m로 짧아져서, 기차가 다 들어가는 순간이 없어요.";
+        el("tn-status").innerHTML = s;
+      }
+      function setup() {
+        var g = gammaOf(beta);
+        t = view === "ground" ? (X1 + 1) / SPD : 0;
+        el("tn-beta-out").textContent = "빛 속도의 " + Math.round(beta * 100) + "%";
+        el("tn-t").textContent = (100 / g).toFixed(1) + " m (땅)";
+        el("tn-u").textContent = (100 / g).toFixed(1) + " m (승객)";
+        draw();
+      }
+      function loop(now) {
+        if (last !== null) t += Math.min(0.1, (now - last) / 1000);
+        last = now;
+        draw();
+        anim = requestAnimationFrame(loop);
+      }
+      el("tn-beta").addEventListener("input", function () { beta = Number(this.value) / 100; setup(); });
+      var vbtns = el("tn-view").querySelectorAll("button");
+      Array.prototype.forEach.call(vbtns, function (b) {
+        b.addEventListener("click", function () {
+          Array.prototype.forEach.call(vbtns, function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+          view = b.getAttribute("data-v");
+          setup();
+        });
+      });
+      predictInit("tn", {
+        "yes": "<b>맞아요.</b> 땅에서 재면 빛의 80%로 달리는 기차는 60 m예요. 그런데 승객 입장에서 보면 어떨까요? 아래에서 시점을 바꿔 보세요.",
+        "no": "<b>멈춰 있을 때라면 맞아요.</b> 그런데 달리는 기차를 땅에서 재면 100 m보다 짧아요. 아래에서 확인해 보세요.",
+        "longer": "<b>반대예요.</b> 움직이는 물체는 움직이는 방향으로 짧게 재져요. 아래에서 확인해 보세요."
+      }, function () {
+        setup();
+        if (!reduceMotion()) anim = requestAnimationFrame(loop);
+      });
+    }
+  };
+
+  /* ---------- 조각 5: 감마 수식 읽기 ---------- */
+  SIMS.gamma = {
+    html: function () {
+      return '' +
+        predictHTML("gm", "빛 속도의 45%로 달리면 시간 차이가 약 1.12배예요. 속도를 두 배로 올려 빛 속도의 90%가 되면 몇 배쯤일까요?",
+          [["a", "1.2배쯤 (조금 더)"], ["b", "2.3배쯤"], ["c", "10배 이상"]]) +
+        '<div class="lab" id="gm-reveal" hidden>' +
+          '<h3>수식을 풀지 말고 읽어 보세요</h3>' +
+          '<p class="ghost-note">계산은 화면이 해요. 슬라이더를 움직이면서 각 줄의 숫자가 어떻게 변하는지만 보면 돼요.</p>' +
+          '<p class="formula">γ = 1 ÷ √( 1 − (v/c)² )</p>' +
+          '<label class="slider" for="g-beta">기차 속도 v <span class="val" id="g-beta-out"></span>' +
+            '<input type="range" id="g-beta" min="0" max="99" step="1" value="60"></label>' +
+          '<div class="presets">' +
+            '<button type="button" id="g-pre-ktx">KTX (시속 300 km)</button>' +
+            '<button type="button" id="g-pre-60">빛의 60%</button>' +
+            '<button type="button" id="g-pre-80">빛의 80%</button>' +
+            '<button type="button" id="g-pre-90">빛의 90%</button>' +
+            '<button type="button" id="g-pre-99">빛의 99%</button>' +
+          '</div>' +
+          '<div class="steps-wrap"><table class="steps"><tbody>' +
+            '<tr><td class="sym">v/c</td><td>기차 속도가 빛 속도의 몇 배인지</td><td class="num" id="g-s1"></td></tr>' +
+            '<tr><td class="sym">(v/c)²</td><td>그 값을 두 번 곱한 것</td><td class="num" id="g-s2"></td></tr>' +
+            '<tr><td class="sym">1 − (v/c)²</td><td>1에서 뺀 것. 빠를수록 0에 가까워져요</td><td class="num" id="g-s3"></td></tr>' +
+            '<tr><td class="sym">√( … )</td><td>땅 시계가 1초 갈 때 기차 시계가 가는 시간(초)</td><td class="num" id="g-s4"></td></tr>' +
+            '<tr><td class="sym">γ = 1 ÷ √( … )</td><td>땅 시계가 기차 시계보다 몇 배 더 가는지</td><td class="num" id="g-s5"></td></tr>' +
+          '</tbody></table></div>' +
+          '<svg class="scene" id="g-graph" viewBox="0 0 640 210" role="img" aria-label="속도에 따른 감마 그래프. 빛 속도에 가까워질수록 치솟는다."></svg>' +
+          '<div class="row"><div class="cap"><span>땅에 선 사람의 시계</span><span class="val">10초</span></div>' +
+            '<div class="track"><div class="fill alt" style="width:100%"></div></div></div>' +
+          '<div class="row"><div class="cap"><span>그동안 기차 안 시계</span><span class="val" id="g-train-out"></span></div>' +
+            '<div class="track"><div class="fill" id="g-train-bar"></div></div></div>' +
+          '<div class="row"><div class="cap"><span>100 m 기차를 땅에서 재면</span><span class="val" id="g-len-out"></span></div>' +
+            '<div class="track"><div class="fill" id="g-len-bar"></div></div></div>' +
+          '<p class="readout" id="g-read"></p>' +
+        '</div>';
+    },
+    init: function () {
+      var slider = el("g-beta");
+      var KTX_BETA = (300 / 3600) / 299792.458; // 시속 300km를 빛 속도 대비로
+      var svg = el("g-graph");
+      var X0 = 50, X1 = 620, Y0 = 180, Y1 = 16, GMAX = 8;
+      function gx(b) { return X0 + (X1 - X0) * b; }
+      function gy(g) { return Y0 - (Y0 - Y1) * (Math.min(g, GMAX) - 1) / (GMAX - 1); }
+      svgEl("line", { x1: X0, y1: Y0, x2: X1, y2: Y0, "class": "sc-axis" }, svg);
+      svgEl("line", { x1: X0, y1: Y0, x2: X0, y2: Y1, "class": "sc-axis" }, svg);
+      svgEl("line", { x1: gx(1), y1: Y0, x2: gx(1), y2: Y1, "class": "sc-limit" }, svg);
+      [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(function (b) {
+        var tx = svgEl("text", { x: gx(b), y: Y0 + 18, "text-anchor": "middle" }, svg);
+        tx.textContent = b === 1 ? "빛 속도" : Math.round(b * 100) + "%";
+      });
+      [1, 2, 4, 6, 8].forEach(function (g) {
+        var tx = svgEl("text", { x: X0 - 8, y: gy(g) + 4, "text-anchor": "end" }, svg);
+        tx.textContent = g;
+      });
+      var yl = svgEl("text", { x: X0 + 8, y: Y1 + 4, "class": "ttl" }, svg); yl.textContent = "γ";
+      var p = [];
+      for (var b = 0; b <= 0.9905; b += 0.005) p.push(gx(b).toFixed(1) + "," + gy(gammaOf(b)).toFixed(1));
+      svgEl("polyline", { points: p.join(" "), "class": "sc-curve" }, svg);
+      var mk = svgEl("circle", { r: 7, "class": "sc-dot" }, svg);
+      var mkt = svgEl("text", { "text-anchor": "end", "class": "ttl" }, svg);
+
+      function show(beta, label) {
+        var b2 = beta * beta, root = Math.sqrt(1 - b2), g = gammaOf(beta), tiny = beta < 0.001;
+        el("g-beta-out").textContent = label;
+        el("g-s1").textContent = tiny ? beta.toExponential(2) : beta.toFixed(2);
+        el("g-s2").textContent = tiny ? b2.toExponential(2) : b2.toFixed(4);
+        el("g-s3").textContent = tiny ? (1 - b2).toFixed(14) : (1 - b2).toFixed(4);
+        el("g-s4").textContent = tiny ? root.toFixed(14) : root.toFixed(4);
+        el("g-s5").textContent = tiny ? g.toFixed(14) : g.toFixed(3);
+        var t = 10 * root, tText = tiny ? t.toFixed(13) : t.toFixed(2);
+        el("g-train-out").textContent = tText + "초";
+        el("g-train-bar").style.width = (root * 100) + "%";
+        el("g-len-out").textContent = tiny ? (100 * root).toFixed(12) + " m" : (100 * root).toFixed(1) + " m";
+        el("g-len-bar").style.width = (root * 100) + "%";
+        mk.setAttribute("cx", gx(beta)); mk.setAttribute("cy", gy(g));
+        mkt.setAttribute("x", gx(beta) - 12); mkt.setAttribute("y", gy(g) - 10);
+        mkt.textContent = "γ ≈ " + (tiny ? "1.000" : g.toFixed(3));
+        el("g-read").innerHTML = beta === 0
+          ? "기차가 멈춰 있으면 γ는 1이에요. 두 시계가 똑같이 가고, 기차 길이도 그대로예요."
+          : "읽는 법: 땅의 시계가 10초 가는 동안 기차 안 시계는 <b>" + tText + "초</b> 가요. 10을 γ로 나눈 값이에요. 기차 길이도 같은 비율로 짧게 재져요.";
+      }
+      slider.addEventListener("input", function () { show(Number(slider.value) / 100, "빛 속도의 " + slider.value + "%"); });
+      [["g-pre-60", 60], ["g-pre-80", 80], ["g-pre-90", 90], ["g-pre-99", 99]].forEach(function (pr) {
+        el(pr[0]).addEventListener("click", function () { slider.value = pr[1]; show(pr[1] / 100, "빛 속도의 " + pr[1] + "%"); });
+      });
+      el("g-pre-ktx").addEventListener("click", function () {
+        slider.value = 0;
+        show(KTX_BETA, "시속 300 km (빛 속도의 0.000028%)");
+      });
+      predictInit("gm", {
+        "a": "<b>대부분 이렇게 예상해요.</b> 그런데 약 2.29배예요. 속도는 두 배인데 차이는 두 배를 훌쩍 넘어요. 아래 그래프에서 확인해 보세요.",
+        "b": "<b>맞아요.</b> 약 2.29배예요. 속도는 두 배인데 차이는 두 배를 훌쩍 넘어요. 아래 그래프에서 왜 그런지 보세요.",
+        "c": "<b>그건 빛의 99.5%쯤 가야 나와요.</b> 90%에서는 약 2.29배예요. 아래 그래프에서 확인해 보세요."
+      });
+      show(0.9, "빛 속도의 90%");
+      slider.value = 90;
+    }
+  };
+
+  select(0); // 처음부터 순서대로 읽게 조각 1을 열어 둔다
+})();
+</script>
+</body>
+</html>

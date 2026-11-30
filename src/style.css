@@ -1,0 +1,15 @@
+:root {
+  --bg: #f2f4f7;
+  --ink: #121a26;
+  --muted: #586374;
+  --mark: #ffd84a;
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; line-height: 1.7; }
+.note { color: var(--muted); }
+.sentence { font-size: 1.35rem; }
+.piece:nth-child(odd) { background: color-mix(in srgb, var(--mark) 45%, transparent); }
+.formula { font-family: ui-monospace, Menlo, monospace; }
+input[type="range"] { width: 100%; min-height: 44px; }

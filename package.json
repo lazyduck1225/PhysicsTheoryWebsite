@@ -1,0 +1,19 @@
+{
+  "name": "physics-theory-website",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "일반인이 과학 이론의 수식을 읽을 수 있게 돕는 인터랙티브 시뮬레이터 사이트",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
