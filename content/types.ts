@@ -3,7 +3,7 @@
  * content/theories.ts 목록에 추가하면 된다. 코드(src/)는 이 모양만 안다.
  */
 
-/** "모른다" 종류 (FR-U). "out-of-scope"는 열린 질문 5(FM-5) 결정 전까지 후보. */
+/** "모른다" 종류 (R-5 FR-U). "out-of-scope"는 이 사이트 범위 밖 (D-06 확정, FR-U-05). */
 export type UnknownKind = "later-chapter" | "premise" | "nobody-knows" | "out-of-scope";
 
 export interface Term {
@@ -13,7 +13,7 @@ export interface Term {
 }
 
 export interface Piece {
-  /** 한 문장에서 이 조각에 해당하는 글자 그대로 */
+  /** 뼈대 문장에서 이 조각에 해당하는 글자 그대로 */
   text: string;
   topic: string;
   term: Term;
@@ -42,7 +42,7 @@ export interface Formula {
 export interface Theory {
   id: string;
   title: string;
-  /** 이론을 압축한 한 문장. pieces의 text를 이어 붙이면 이 문장이 되어야 한다 */
+  /** 이론의 뼈대 문장 (R-4 1절, D-20). 전제→결론 꼴, 두세 문장까지. pieces의 text를 이어 붙이면 이 문장이 되어야 한다 */
   sentence: string;
   pieces: Piece[];
   chapters: Chapter[];

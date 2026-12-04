@@ -1,9 +1,9 @@
-// 데이터 정합성: 조각을 이어 붙이면 한 문장이 되고, 참조가 모두 실제로 있는지
+// 데이터 정합성: 조각을 이어 붙이면 뼈대 문장이 되고, 참조가 모두 실제로 있는지
 import { describe, expect, it } from "vitest";
 import { theories } from "../content/theories";
 
 describe.each(theories.map((t) => [t.id, t] as const))("%s 데이터", (_id, theory) => {
-  it("조각을 이어 붙이면 한 문장이 글자 그대로 나온다 (FR-H-01)", () => {
+  it("조각을 이어 붙이면 뼈대 문장이 글자 그대로 나온다 (FR-H-01)", () => {
     expect(theory.pieces.map((p) => p.text).join("")).toBe(theory.sentence);
   });
 
