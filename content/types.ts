@@ -31,15 +31,25 @@ export interface Choice {
   misconception?: string;
 }
 
-/** 조각 6블록 (R-2 3절, R-5 FR-P-01). ⑥ 새로 나온 말은 Piece.term */
-export interface PieceBlocks {
+/** 비유·모형을 쓸 때 같은 화면에 두는 "맞는 곳 / 틀리는 곳" (R-2 CW-16, CW-40, CW-42) */
+export interface Analogy {
+  /** 무엇에 빗대나 */
+  picture: string;
+  /** 이 그림이 맞는 곳 */
+  fits: string;
+  /** 이 그림이 틀리는 곳 */
+  breaks: string;
+}
+
+/** 6블록 (R-2 3절, R-5 FR-P-01). 조각과 챕터 섹션이 같이 쓴다 (FR-C-02). ⑥ 새로 나온 말은 term */
+export interface Blocks {
   /** ① 질문 (CW-20). 의문문 한 문장. 제작자 의문으로 바꿀 수 있다 (FR-P-09) */
   question: string;
   /** ② 직관 충돌 세 칸 (CW-21, FR-P-02) */
   clash: { intuition: string; theory: string; gap: string };
   /** ③ 실험·비교 (CW-22). 예측 먼저: 선택 전에는 result를 가린다 (FR-P-04) */
   experiment: {
-    /** 붙는 시뮬레이터 (R-5 FR-S). 동작은 public/prototype/index.html 기준 */
+    /** 붙는 시뮬레이터 (R-5 FR-S의 SIM-n) 또는 비교 그림 */
     sim: string;
     prompt: string;
     choices: Choice[];
@@ -51,10 +61,16 @@ export interface PieceBlocks {
   };
   /** ④ 짧은 설명 (CW-23). what = "무엇을 말하나" 문단(2~3개, CW-03), why = "왜 그런가" 문단(접힘, CW-13) */
   explain: { what: string[]; why: string[] };
+  /** 비유를 썼으면 맞는 곳 / 틀리는 곳 (CW-40) */
+  analogy?: Analogy;
   /** ⑤ 가져갈 것 1~3개 (CW-24) */
   keep: string[];
   /** ⑤ 몰라도 되는 것 */
   unknowns: Unknown[];
+}
+
+/** 조각 6블록 + 끝의 "문장으로 돌아가기" */
+export interface PieceBlocks extends Blocks {
   /** 끝의 "문장으로 돌아가기" 한 줄 (CW-10 닻) */
   back: string;
 }
@@ -72,13 +88,67 @@ export interface Piece {
   blocks: PieceBlocks;
 }
 
+/** 챕터의 섹션 하나. 6블록 구조를 재사용한다 (FR-C-02) */
+export interface Section {
+  title: string;
+  /** 이 섹션에서 세우는 용어 (CW-12: 섹션당 하나까지). 이름은 R-3 1절 정한 말 */
+  term?: Term;
+  /** 이 섹션에 붙는 수식 카드 (formulas의 id) */
+  formulas: string[];
+  /** 이 섹션 문장이 기대는 R-4 진술 ID (화면에는 안 보인다. 정확성 검증 A5-1용) */
+  claims: string[];
+  blocks: Blocks;
+}
+
+/** 챕터 (R-5 FR-C, docs/screens.md 6절) */
 export interface Chapter {
   slug: string;
   title: string;
+  /** 펼치는 조각 번호, 1부터 (FR-C-01) */
+  pieces: number[];
+  /** 첫머리 한두 문장: 맨 위 문장의 어느 조각을 펼치는지 (CW-10) */
+  opening: string;
+  /** 메인 시뮬레이터 (R-5 SIM-n) */
+  sim: string;
+  /** 이 장의 수식 카드 요약 (formulas의 id) */
+  formulas: string[];
+  sections: Section[];
+  /** 시뮬레이터 아래 "단순화한 점" (CW-41, FR-S-12) */
+  simplified: string[];
+  /** 각주 (예: 3장 비행기 시계, D-12) */
+  footnotes?: string[];
+  /** 끝: 자기 말로 설명해 보기. 입력은 저장하지 않고 예시 답과 비교한다 (FR-C-03, D-17) */
+  explainBack: { prompt: string; example: string };
+  /** 끝: 펼친 조각으로 돌아가는 한 줄. 따옴표 안은 뼈대 문장 글자 그대로 (CW-10) */
+  back: string;
+  /** 출처 (CW-52: 자료 약어 + 절) */
+  sources: string[];
+}
+
+/** 계산 순서 한 단계 (FR-F-03, formula-map "손으로 한 번"). value는 src/physics 값과 같아야 한다 */
+export interface CalcStep {
+  label: string;
+  value: string;
+}
+
+/** 유도 단계 한 칸 (R-2 CW-36, R-5 FR-F-09). 한 단계에 조작 하나 */
+export interface DerivationStep {
+  /** 이 단계의 식 */
+  expr: string;
+  /** 무엇이 바뀌었나 */
+  changed: string;
+  /** 왜 그래도 되나 */
+  why: string;
+  /** 0.6c에서 이 단계의 숫자 */
+  at06: string;
+  /** 중학 수학을 넘는 단계: "이 사이트 범위 밖" 배지, 결과와 이유만 (FR-U-05) */
+  outOfScope?: boolean;
 }
 
 export interface Formula {
   id: string;
+  /** R-4 5절 ID (F1~F5, F+, S) */
+  code: string;
   name: string;
   /** 화면용 수식 문자열 */
   expr: string;
@@ -92,6 +162,31 @@ export interface Formula {
   groups?: { part: string; plain: string; at06: string }[];
   /** 극한 (CW-32 ⑤): v → 0, v → c에서 어떻게 되나 */
   limits?: string;
+  /** 계산 순서, 0.6c에서 (FR-F-03) */
+  calc?: CalcStep[];
+  /** 어디서 나왔나: 유도 단계 (CW-36, FR-F-09). 기본은 접힘 */
+  steps?: DerivationStep[];
+  /** 이 수식에서 가장 흔한 착각 한 줄 (FR-F-06) */
+  misconception?: string;
+  /** 연결: 어느 수식에서 오고 어디로 가나 (FR-F-05, R-4 5절 관계 표) */
+  links?: { to: string; relation: string }[];
+  /** 나오는 챕터 번호 */
+  chapters?: number[];
+}
+
+/** 기호 팝오버 (FR-T-04). R-3 2절과 같다 */
+export interface SymbolEntry {
+  sym: string;
+  read: string;
+  plain: string;
+  unit: string;
+}
+
+/** 용어로 세우지 않고 일상어로 버티는 개념 (R-3 1절 아래 표). 용어집에서만 언급한다 */
+export interface PlainWord {
+  concept: string;
+  siteWord: string;
+  why: string;
 }
 
 export interface Theory {
@@ -102,4 +197,8 @@ export interface Theory {
   pieces: Piece[];
   chapters: Chapter[];
   formulas: Formula[];
+  /** 기호 팝오버 (FR-T-04) */
+  symbols: SymbolEntry[];
+  /** 용어집에서 "이 사이트에서 쓰는 말"로 보여 줄 개념 (FR-T-03) */
+  plainWords: PlainWord[];
 }
