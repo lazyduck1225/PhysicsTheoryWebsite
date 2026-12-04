@@ -199,7 +199,9 @@ export function makeFrame(o: FrameOpts): Frame {
   const parts: (Node | null)[] = [
     h("div", { class: "sim-title" }, title),
     formulaBox,
-    svg,
+    // 좁은 화면에서는 그림이 너무 작아지지 않게 최소 폭을 두고 옆으로 밀어 보게 한다 (NFR-R-01, B7-1)
+    h("div", { class: "scene" }, svg),
+    h("p", { class: "scene-hint" }, "그림을 옆으로 밀어 볼 수 있어요."),
     legend,
     readout,
     controls,

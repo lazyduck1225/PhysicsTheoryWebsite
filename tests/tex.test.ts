@@ -29,6 +29,12 @@ describe("항 브래킷", () => {
     const { found } = bracedTex(g.expr, g.groups!.map((x) => x.part));
     expect(found).toEqual([false, true, true, true, true]);
   });
+  it("브래킷을 단 식도 KaTeX가 오류 없이 그린다 (E² 앞의 E처럼 위첨자가 붙는 묶음 포함)", () => {
+    for (const f of sr.formulas) {
+      const { tex } = bracedTex(f.expr, (f.groups ?? []).map((x) => x.part));
+      expect(() => katex.renderToString(tex, { throwOnError: true, strict: "ignore" }), f.id).not.toThrow();
+    }
+  });
   it("로렌츠 변환 묶음 다섯 개를 모두 찾는다", () => {
     const f = sr.formulas.find((x) => x.id === "lorentz")!;
     expect(bracedTex(f.expr, f.groups!.map((x) => x.part)).found.every(Boolean)).toBe(true);

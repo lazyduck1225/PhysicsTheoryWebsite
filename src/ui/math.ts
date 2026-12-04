@@ -157,7 +157,8 @@ export function bracedTex(expr: string, parts: string[]): { tex: string; found: 
     const hit = cand[k].find((c) => c && tex.includes(c));
     if (!hit) continue;
     const at = tex.indexOf(hit);
-    tex = `${tex.slice(0, at)}\\overbrace{${hit}}^{\\text{${CIRCLED[k]}}}${tex.slice(at + hit.length)}`;
+    // 한 묶음으로 감싸 둔다: 바로 뒤에 ^{2}가 오면(E²의 E) 위첨자가 겹치지 않게
+    tex = `${tex.slice(0, at)}{\\overbrace{${hit}}^{\\text{${CIRCLED[k]}}}}${tex.slice(at + hit.length)}`;
     found[k] = true;
   }
   return { tex, found };
