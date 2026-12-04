@@ -23,6 +23,7 @@ npm run build    # 배포용 빌드 → dist/
 | `content/<이론>/` | 한 문장·조각·용어·챕터·수식 데이터. 새 이론은 폴더 하나 + `content/theories.ts`에 한 줄 |
 | `tests/` | 자동 테스트. 기대값은 `docs/formula-map.md` 8절 |
 | `public/prototype/` | 기획 단계의 단일 HTML 프로토타입 (원본 그대로) |
-| `docs/` | 기획안, 요구사항, 화면, 사이트맵, 수식 지도, 아키텍처(`architecture.md`) |
+| `docs/` | 기획안, 화면, 사이트맵, 수식 지도, 아키텍처(`architecture.md`) |
+| `docs/rules/` | **규칙 문서.** 제작의 단일 기준. 목록과 변경 절차는 `CLAUDE.md` |
 
 런타임 외부 라이브러리는 쓰지 않는다 (요구사항 NFR-D-01). Vite·TypeScript·Vitest는 개발 도구로만 쓴다.

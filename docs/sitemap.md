@@ -45,4 +45,4 @@
 | 페이지 끝 | 이전 / 다음, 수식 지도 |
 | 본문 | 밑줄 용어 → 팝오버 → 용어집 |
 
-원본 문서: 수식 내용 `formula-map.md`, 화면 `screens.md`, 요구 `requirements.md`.
+원본 문서: 수식 내용 `formula-map.md`, 화면 `screens.md`, 요구 `rules/requirements.md`.

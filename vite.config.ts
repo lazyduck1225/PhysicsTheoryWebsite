@@ -6,5 +6,7 @@ export default defineConfig({
   base: "/PhysicsTheoryWebsite/",
   test: {
     include: ["tests/**/*.test.ts"],
+    // tests/rules.test.ts가 src/style.css를 ?raw로 읽는다 (기본값은 CSS를 빈 문자열로 바꿈)
+    css: { include: [/style\.css/] },
   },
 });
