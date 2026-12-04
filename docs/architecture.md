@@ -34,7 +34,12 @@
 
 | 위치 | 역할 |
 |---|---|
-| `index.html`, `src/main.ts` | 지금은 연결 확인용 임시 첫 화면 |
+| `index.html` | 사이트 첫 화면(이론 고르기). 이론이 하나인 동안은 특수상대론으로 보낸다 |
+| `src/entry.ts` | 모든 페이지의 입구. `<body data-page>`를 보고 `src/pages/`의 페이지를 만든다 |
+| `src/pages/` | 페이지: 이론 첫 화면, 챕터, 수식 카드, 수식 지도, 용어집, 검증 방식 |
+| `src/ui/` | 공통 컴포넌트: 6블록, 용어 팝오버, 수식 렌더(KaTeX)·항 브래킷, 수식 카드, 상단바·챕터 지도 |
+| `src/sims/` | 시뮬레이터 SIM-1~8과 공통 틀(`frame.ts`). 데이터의 `sim` 글자를 `index.ts`가 읽어 고른다 |
+| `content/about.ts` | 검증 방식 페이지(S-50) 글. 사이트 공통이라 이론 폴더 밖 |
 | `src/physics/` | 계산 함수 (이론별 파일: `special-relativity.ts`) |
 | `content/types.ts` | 이론 데이터의 모양 정의 (모든 이론 공통) |
 | `content/<이론>/index.ts` | 이론 하나의 데이터 |
@@ -92,12 +97,12 @@
 
 | 무엇 | 안 | 이유 |
 |---|---|---|
-| HTML 파일 위치 | 사이트맵 주소와 같은 경로: `special-relativity/index.html`, `special-relativity/ch/1-light.html` … | 주소를 보면 파일이 보인다 |
-| 페이지 입력 목록 | `vite.config.ts`가 `content/theories.ts`를 읽어 이론마다 페이지 입력을 만든다. 챕터·수식 페이지의 HTML은 공통 틀 하나에서 찍는다 | 새 이론을 더할 때 HTML 파일을 손으로 만들지 않는다 (FR-X-01) |
+| HTML 파일 위치 | 사이트맵 주소와 같은 경로의 폴더 + `index.html`: `special-relativity/index.html`, `special-relativity/ch/1-light/index.html` … 주소 끝에 `/`가 붙는다 (프로토타입에서 이렇게 만듦, 2026-12-04) | 주소를 보면 파일이 보인다. `.html` 없는 주소가 개발 서버와 GitHub Pages에서 똑같이 열린다 |
+| 페이지 입력 목록 | `vite.config.ts`의 `site-pages` 플러그인이 `content/theories.ts`를 읽어 이론마다 페이지를 만든다. HTML은 저장소에 없고 빌드할 때 공통 틀 하나에서 찍는다 (루트 `index.html`만 실제 파일) | 새 이론을 더할 때 HTML 파일을 손으로 만들지 않는다 (FR-X-01) |
 | 화면 코드 | 페이지 모듈은 이론 id만 받고 `content/<이론-id>/`에서 글을 가져온다 | 화면 코드는 이론 이름을 모른다 (FR-X-01) |
 | 계산 | `src/physics/<이론-id>.ts` | 지금 구조 그대로 |
 
-B3(설계) 단계에서 첫 챕터 페이지를 만들며 확정한다. 확정되면 개발 규칙은 R-5로 옮긴다 (CLAUDE.md 2절).
+B3(설계) 단계에서 첫 챕터 페이지를 만들며 확정한다. 확정되면 개발 규칙은 R-5로 옮긴다 (CLAUDE.md 2절). 프로토타입(B4~B6)은 이 안대로 만들었다. 속도 합성 수식 페이지 주소는 사이트맵대로 `formulas/velocity-add/` (데이터 id는 `add`). [검토 필요: 상현 확정]
 
 ## 9. 아직 안 정한 것
 

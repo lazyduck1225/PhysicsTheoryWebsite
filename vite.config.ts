@@ -1,9 +1,99 @@
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { theories } from "./content/theories";
 
 // GitHub Pages 주소가 https://lazyduck1225.github.io/PhysicsTheoryWebsite/ 라서 base가 필요하다.
 // 나중에 개인 도메인을 붙이면 base를 "/"로 바꾼다.
+const BASE = "/PhysicsTheoryWebsite/";
+const SITE = "물리이론 시뮬레이터 사이트";
+
+// 페이지마다 HTML 파일 하나 (D-14). 주소는 sitemap.md, 폴더 + index.html 꼴이라 끝에 /가 붙는다 [제안, architecture.md 8절].
+// HTML은 손으로 만들지 않고 content/theories.ts에서 찍어 낸다 (FR-X-01). 루트 index.html만 실제 파일이다.
+interface Page {
+  /** base 뒤 경로. 예: "special-relativity/ch/1-light/" */
+  path: string;
+  title: string;
+  data: Record<string, string>;
+}
+
+const formulaSlug = (id: string) => (id === "add" ? "velocity-add" : id);
+
+function pages(): Page[] {
+  const out: Page[] = [{ path: "about/", title: `검증 방식 · ${SITE}`, data: { page: "about" } }];
+  for (const t of theories) {
+    const th = { theory: t.id };
+    out.push({ path: `${t.id}/`, title: `${t.title} · ${SITE}`, data: { page: "theory", ...th } });
+    t.chapters.forEach((c, k) => out.push({ path: `${t.id}/ch/${c.slug}/`, title: `${k + 1}장 ${c.title} · ${t.title}`, data: { page: "chapter", ...th, slug: c.slug } }));
+    out.push({ path: `${t.id}/formulas/`, title: `수식 지도 · ${t.title}`, data: { page: "formulas", ...th } });
+    for (const f of t.formulas)
+      out.push({ path: `${t.id}/formulas/${formulaSlug(f.id)}/`, title: `${f.code} ${f.name} · ${t.title}`, data: { page: "formula", ...th, slug: formulaSlug(f.id) } });
+    out.push({ path: `${t.id}/glossary/`, title: `용어집 · ${t.title}`, data: { page: "glossary", ...th } });
+  }
+  return out;
+}
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+function html(p: Page): string {
+  const attrs = Object.entries(p.data)
+    .map(([k, v]) => ` data-${k}="${esc(v)}"`)
+    .join("");
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(p.title)}</title>
+</head>
+<body${attrs}>
+  <noscript>이 사이트의 그림과 시뮬레이터는 자바스크립트가 있어야 움직여요.</noscript>
+  <script type="module" src="/src/entry.ts"></script>
+</body>
+</html>
+`;
+}
+
+// 이 파일이 있는 폴더 (node 타입 없이: Vite가 설정 파일의 import.meta.url을 원래 위치로 바꿔 준다)
+const ROOT = decodeURIComponent(new URL(".", import.meta.url).pathname);
+
+function sitePages(): Plugin {
+  const list = pages();
+  const file = (p: Page) => `${ROOT}${p.path}index.html`;
+  const byFile = new Map(list.map((p) => [file(p), p]));
+  const byUrl = new Map(list.map((p) => [`/${p.path}`, p]));
+  return {
+    name: "site-pages",
+    config: () => ({
+      build: {
+        rollupOptions: {
+          input: { index: `${ROOT}index.html`, ...Object.fromEntries(list.map((p) => [p.path.replace(/\/$/, ""), file(p)])) },
+        },
+      },
+    }),
+    resolveId: (id) => (byFile.has(id) ? id : null),
+    load: (id) => (byFile.has(id) ? html(byFile.get(id)!) : null),
+    // 개발 서버: 같은 HTML을 주소로 돌려준다
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const reqUrl = (req as { url?: string }).url ?? "/";
+        const path = reqUrl.split(/[?#]/)[0].replace(BASE.slice(0, -1), "").replace(/index\.html$/, "");
+        const p = byUrl.get(path) ?? byUrl.get(`${path}/`);
+        if (!p) return next();
+        if (!path.endsWith("/")) {
+          res.statusCode = 301;
+          res.setHeader("Location", `${BASE}${p.path}`);
+          return res.end();
+        }
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.end(await server.transformIndexHtml(reqUrl, html(p)));
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  base: "/PhysicsTheoryWebsite/",
+  base: BASE,
+  plugins: [sitePages()],
   test: {
     include: ["tests/**/*.test.ts"],
     // tests/rules.test.ts가 src/style.css를 ?raw로 읽는다 (기본값은 CSS를 빈 문자열로 바꿈)

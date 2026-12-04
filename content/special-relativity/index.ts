@@ -1,8 +1,18 @@
 // 특수상대론 데이터. 규칙: docs/rules/ (진술 R-4, 용어 R-3, 문장 R-2). 원본: docs/rules/requirements.md FR-H, docs/formula-map.md
 // 첫 화면 5조각 6블록 본문은 A3-3 원고(2026-12-04 상현 확정, Claude Doc "첫 화면 5조각 원고")에서 옮겼다.
-// 숫자는 tests/special-relativity-content.test.ts가 src/physics/ 함수와 대조한다.
+// 숫자는 tests/special-relativity-content.test.ts(조각)와 tests/chapters-numbers.test.ts(챕터·수식)가 src/physics/ 함수와 대조한다.
+// 챕터 원고는 chapters/, 수식 카드는 formulas.ts, 기호·일상어는 glossary.ts (A3-4~A3-12).
 // 화면에서는 "뼈대 문장"을 "맨 위 문장"이라고 부른다 (내부 이름을 독자에게 보이지 않는다).
 import type { Theory } from "../types";
+import { chapter1 } from "./chapters/1-light";
+import { chapter2 } from "./chapters/2-simultaneity";
+import { chapter3 } from "./chapters/3-time";
+import { chapter4 } from "./chapters/4-length";
+import { chapter5 } from "./chapters/5-spacetime";
+import { chapter6 } from "./chapters/6-twins";
+import { chapter7 } from "./chapters/7-energy";
+import { formulas } from "./formulas";
+import { plainWords, symbols } from "./glossary";
 
 export const specialRelativity: Theory = {
   id: "special-relativity",
@@ -130,7 +140,7 @@ export const specialRelativity: Theory = {
         more: "시계가 고장 나는 게 아니라, 내가 재면 그쪽의 모든 일이 같은 비율로 느려요.",
       },
       formulas: ["time"],
-      chapters: [2, 3, 6],
+      chapters: [2, 3, 5, 6],
       // R-4 SR-S-05, SR-S-06, SR-S-07, SR-S-08. 수식 꼴과 이름 γ는 아직 안 보인다 (D-01)
       blocks: {
         question: "빛의 속도 이야기가 왜 갑자기 시간 이야기가 돼요?",
@@ -189,7 +199,7 @@ export const specialRelativity: Theory = {
         more: "물체가 눌리는 게 아니라, 재면 짧게 나와요.",
       },
       formulas: ["length"],
-      chapters: [4],
+      chapters: [4, 5],
       // R-4 SR-S-09, SR-S-10, SR-S-11
       blocks: {
         question: "움직이면 물체가 진짜로 찌그러져요?",
@@ -244,7 +254,7 @@ export const specialRelativity: Theory = {
         more: "멈춰 있으면 1이고, 빛 속도에 가까워질수록 커져요. 그리스 문자이고 '감마'라고 읽어요.",
       },
       formulas: ["gamma"],
-      chapters: [3, 4, 5],
+      chapters: [3, 4, 5, 7],
       // R-4 F1, SR-S-01, SR-S-17. 수식 꼴과 이름 γ가 여기서 처음 나온다 (D-01). 수식 읽기는 formulas의 gamma
       blocks: {
         // 원고의 두 문장 질문을 CW-20(의문문 한 문장)에 맞춰 한 문장으로 (2026-12-04 상현 결정)
@@ -283,41 +293,8 @@ export const specialRelativity: Theory = {
       },
     },
   ],
-  chapters: [
-    { slug: "1-light", title: "광속 불변" },
-    { slug: "2-simultaneity", title: "동시성" },
-    { slug: "3-time", title: "시간 지연" },
-    { slug: "4-length", title: "길이 수축" },
-    { slug: "5-spacetime", title: "시공간 다이어그램" },
-    { slug: "6-twins", title: "쌍둥이 역설" },
-    { slug: "7-energy", title: "E = mc²" },
-  ],
-  formulas: [
-    {
-      id: "gamma",
-      name: "감마",
-      expr: "γ = 1/√(1 − v²/c²)",
-      spoken: "감마는 1 나누기 루트 1 빼기 v 제곱 나누기 c 제곱",
-      meaning: "빛 속도에 가까울수록 시간과 길이가 얼마나 달라지는지 알려 주는 배율이에요.",
-      // 첫 화면 조각 ⑤의 수식 읽기 (CW-32, CW-35). 주석마다 [물리 검증] → A5-1
-      symbols: [
-        { sym: "γ", plain: "감마(배율)" },
-        { sym: "v", plain: "속도(기차가 달리는 빠르기)" },
-        { sym: "c", plain: "빛의 속도" },
-      ],
-      groups: [
-        { part: "v/c", plain: "빛 속도의 몇 배로 달리나", at06: "0.6" },
-        { part: "v²/c²", plain: "그 배수를 제곱한 것", at06: "0.36" },
-        { part: "1 − v²/c²", plain: "1에서 그만큼 뺀 것. 빨라질수록 0에 가까워져요", at06: "0.64" },
-        { part: "√(1 − v²/c²)", plain: "땅의 시계가 1초 갈 때 움직이는 시계가 가는 시간 (조각 ③의 10초 대 8초)", at06: "0.8" },
-        { part: "1/√(1 − v²/c²) = γ", plain: "그걸 뒤집은 것. 움직이는 시계가 1초 갈 때 땅의 시계가 가는 시간", at06: "1.25" },
-      ],
-      limits:
-        "v가 0이면 γ는 1이에요. 아무것도 안 달라져요. v가 c에 가까워지면 √ 안이 0에 가까워지고, 0에 가까운 수로 나누면 γ는 끝없이 커져요. 이 벽이 질량이 있는 물체가 빛의 속도에 닿을 수 없는 이유의 실마리예요.",
-    },
-    { id: "time", name: "시간 지연", expr: "Δt = γ·Δt₀", spoken: "델타 t는 감마 곱하기 델타 t 영", meaning: "움직이는 시계의 1초는 바깥에서 재면 γ초예요." },
-    { id: "length", name: "길이 수축", expr: "L = L₀/γ", spoken: "L은 L 영 나누기 감마", meaning: "움직이는 물체는 움직이는 방향으로 γ분의 1로 짧게 재져요." },
-    { id: "lorentz", name: "로렌츠 변환", expr: "t′ = γ(t − vx/c²),  x′ = γ(x − vt)", spoken: "t 프라임은 감마 곱하기 t 빼기 v x 나누기 c 제곱, x 프라임은 감마 곱하기 x 빼기 v t", meaning: "한 사람이 잰 언제·어디를 다른 사람의 언제·어디로 바꾸는 규칙이에요." },
-    { id: "energy", name: "에너지-운동량", expr: "E² = (pc)² + (mc²)²", spoken: "E 제곱은 p c 제곱 더하기 m c 제곱의 제곱", meaning: "멈춰 있어도 질량만큼 에너지가 있고, 움직이면 그 위에 운동 몫이 더해져요." },
-  ],
+  chapters: [chapter1, chapter2, chapter3, chapter4, chapter5, chapter6, chapter7],
+  formulas,
+  symbols,
+  plainWords,
 };
