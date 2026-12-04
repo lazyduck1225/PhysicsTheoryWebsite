@@ -3,10 +3,14 @@
 // 재료: docs/formula-map.md 1~7절. 유도의 경계(중학 수학)를 넘는 단계는 outOfScope (D-06, FR-U-05).
 // 단위: 빛시계는 칸·초(빛이 1초에 1칸), 시공간은 광년·년(c = 1, 5장부터 D-07), 에너지는 mc² = 1.
 import type { Formula } from "../types";
+import { calcAdd, calcEnergy, calcGamma, calcInterval, calcLength, calcLorentz, calcTime, valueAt } from "./calc";
 
 const gamma: Formula = {
   id: "gamma",
   code: "F1",
+  sim: "SIM-1 γ 그래프",
+  calcAt: calcGamma,
+  valueAt: valueAt.gamma,
   name: "감마",
   expr: "γ = 1/√(1 − v²/c²)",
   spoken: "감마는 1 나누기 루트 1 빼기 v 제곱 나누기 c 제곱",
@@ -103,6 +107,9 @@ const gamma: Formula = {
 const time: Formula = {
   id: "time",
   code: "F2",
+  sim: "SIM-2 빛시계 두 개",
+  calcAt: calcTime,
+  valueAt: valueAt.time,
   name: "시간 지연",
   expr: "Δt = γ·Δt₀",
   spoken: "델타 t는 감마 곱하기 델타 t 영",
@@ -150,6 +157,9 @@ const time: Formula = {
 const length: Formula = {
   id: "length",
   code: "F3",
+  sim: "SIM-3 기차와 터널",
+  calcAt: calcLength,
+  valueAt: valueAt.length,
   name: "길이 수축",
   expr: "L = L₀/γ",
   spoken: "L은 L 영 나누기 감마",
@@ -209,6 +219,9 @@ const length: Formula = {
 const lorentz: Formula = {
   id: "lorentz",
   code: "F4",
+  sim: "SIM-4 (수식 두 줄 표시)",
+  calcAt: calcLorentz,
+  valueAt: valueAt.lorentz,
   name: "로렌츠 변환",
   expr: "t′ = γ(t − vx/c²),  x′ = γ(x − vt)",
   spoken: "t 프라임은 감마 곱하기 t 빼기 v x 나누기 c 제곱, x 프라임은 감마 곱하기 x 빼기 v t",
@@ -289,6 +302,9 @@ const lorentz: Formula = {
 const energy: Formula = {
   id: "energy",
   code: "F5",
+  sim: "SIM-5 에너지 직각삼각형 + ½mv² 비교 막대",
+  calcAt: calcEnergy,
+  valueAt: valueAt.energy,
   name: "에너지-운동량",
   expr: "E² = (pc)² + (mc²)²",
   spoken: "E 제곱은 p c 제곱 더하기 m c 제곱의 제곱",
@@ -382,6 +398,9 @@ const energy: Formula = {
 const add: Formula = {
   id: "add",
   code: "F+",
+  sim: "SIM-7 속도 합성",
+  calcAt: calcAdd,
+  valueAt: valueAt.add,
   name: "속도 합성",
   expr: "w = (u + v)/(1 + uv/c²)",
   spoken: "w는 u 더하기 v를, 1 더하기 u v 나누기 c 제곱으로 나눈 값",
@@ -448,6 +467,9 @@ const add: Formula = {
 const interval: Formula = {
   id: "interval",
   code: "S",
+  sim: "SIM-4 (불변량 고정 표시)",
+  calcAt: calcInterval,
+  valueAt: valueAt.interval,
   name: "시공간 간격",
   expr: "s² = (cΔt)² − (Δx)²",
   spoken: "s 제곱은 c 델타 t의 제곱 빼기 델타 x의 제곱",

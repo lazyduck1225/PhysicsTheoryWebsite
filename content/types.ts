@@ -172,6 +172,12 @@ export interface Formula {
   links?: { to: string; relation: string }[];
   /** 나오는 챕터 번호 */
   chapters?: number[];
+  /** 돌려보기 탭에 붙는 시뮬레이터 (R-5 FR-S의 SIM-n) */
+  sim?: string;
+  /** 계산 순서를 아무 v에서 다시 만든다 ("내 숫자로", FR-F-03). calcAt(0.6)은 calc와 같아야 한다 */
+  calcAt?: (v: number) => CalcStep[];
+  /** 수식 지도 노드의 현재 값 한 줄 (FR-M-04) */
+  valueAt?: (v: number) => string;
 }
 
 /** 기호 팝오버 (FR-T-04). R-3 2절과 같다 */

@@ -20,6 +20,7 @@ npm run build    # 배포용 빌드 → dist/
 | 위치 | 내용 |
 |---|---|
 | `src/physics/` | 계산 함수. 화면과 테스트가 같은 함수를 쓴다 |
+| `src/pages/`, `src/ui/`, `src/sims/` | 페이지, 공통 컴포넌트, 시뮬레이터 SIM-1~8. 입구는 `src/entry.ts` |
 | `content/<이론>/` | 뼈대 문장·조각·용어·챕터·수식 데이터. 새 이론은 폴더 하나 + `content/theories.ts`에 한 줄 |
 | `tests/` | 자동 테스트. 기대값은 `docs/formula-map.md` 8절 |
 | `public/prototype/` | 기획 단계의 단일 HTML 프로토타입 (원본 그대로) |

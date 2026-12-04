@@ -4,26 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>물리이론 시뮬레이터 사이트(가제)</title>
-  <link rel="stylesheet" href="/src/style.css">
 </head>
-<body>
-  <main>
-    <h1>물리이론 시뮬레이터 사이트(가제)</h1>
-    <p class="note">공사 중이에요. 지금은 저장소 뼈대만 있어요.</p>
-    <p><a href="prototype/index.html">첫 화면 프로토타입 보기</a></p>
-
-    <section aria-labelledby="sentence-h">
-      <h2 id="sentence-h">특수상대성이론 뼈대 문장</h2>
-      <p id="sentence" class="sentence"></p>
-    </section>
-
-    <section aria-labelledby="gamma-h">
-      <h2 id="gamma-h">감마 계산 확인</h2>
-      <label for="v">속도 (빛 속도의 몇 배): <output id="v-out">0.600</output></label>
-      <input id="v" type="range" min="0" max="0.999" step="0.001" value="0.6">
-      <p class="formula">γ = 1/√(1 − <span id="v-sub">0.6</span>²) = <strong id="g-out">1.25</strong></p>
-    </section>
-  </main>
-  <script type="module" src="/src/main.ts"></script>
+<body data-page="home">
+  <noscript><a href="special-relativity/">특수상대성이론</a></noscript>
+  <script type="module" src="/src/entry.ts"></script>
 </body>
 </html>
