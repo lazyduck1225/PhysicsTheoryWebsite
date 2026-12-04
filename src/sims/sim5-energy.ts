@@ -1,5 +1,5 @@
 // SIM-5 에너지 직각삼각형 + ½mv² 비교 막대 (formula-map 5절). 7장. 질량 몫 mc² = 1로 놓는다 (7장 단순화한 점).
-// 질량은 속도에 따라 안 변한다 (R-4 SR-S-20). 삼각형은 보기 위한 배치라는 한계를 7장 비유 블록이 같이 보여 준다 (CW-42).
+// 질량은 속도에 따라 안 변한다 (R-4 SR-S-20). 삼각형은 보기 위한 배치라는 한계를 7장 비유 블록이 같이 보여 준다. 0.6c에서 3:4:5가 되지만 3-4-5 장치로 부르지 않는다 (CW-42).
 import { energy, gammaMinusOne } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
 import { fix, plain } from "../ui/num";
