@@ -53,6 +53,13 @@ h3 { font-size: 1.05rem; margin: 1.25rem 0 .5rem; }
 .chapter-map a.linked { border-color: var(--accent); background: var(--accent-soft); }
 .chapter-map a[aria-current="page"] { background: var(--accent); color: var(--surface); }
 .chapter-map .label { color: var(--muted); font-size: .8rem; padding: 0 .25rem; align-self: center; white-space: nowrap; }
+.map-toggle { display: none; width: 100%; min-height: 44px; text-align: left; background: none; border: 0; font: inherit; color: var(--ink); padding: .25rem .5rem; }
+@media (max-width: 40rem) {
+  .map-toggle { display: block; }
+  .chapter-map ol { display: none; }
+  .chapter-map.open ol { display: flex; flex-direction: column; max-height: 60vh; overflow-y: auto; }
+  .chapter-map.open .label { display: none; }
+}
 
 /* ── 첫 화면: 뼈대 문장 (C-01) ── */
 .sentence { font-size: 1.35rem; line-height: 2.1; margin: 1rem 0; }
@@ -198,13 +205,21 @@ svg text.small { font-size: 11px; fill: var(--muted); }
 .next-prev { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin: 2rem 0; }
 
 /* ── 수식 지도 (S-30) ── */
-.fmap { display: grid; gap: .5rem; }
+.fmap { position: relative; display: grid; gap: .75rem; }
+.fmap .tier { display: grid; gap: .75rem; }
+.fmap .item { position: relative; z-index: 1; background: var(--bg); }
 .fmap .node { display: block; border: 1px solid var(--line); border-radius: .75rem; padding: .5rem .75rem; background: var(--surface); text-decoration: none; color: var(--ink); }
-.fmap .node:hover { border-color: var(--accent); }
+.fmap .node:hover, .fmap .node:focus-visible { border-color: var(--accent); }
 .fmap .node .val { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
 .fmap .edge { list-style: none; margin: .35rem 0; padding: 0 0 0 1rem; color: var(--muted); font-size: .9rem; }
-.fmap .row { display: grid; gap: .5rem; grid-template-columns: 1fr; }
-@media (min-width: 48rem) { .fmap .row.three { grid-template-columns: repeat(3, 1fr); } }
+.fmap-lines { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fmap-lines path.on { stroke: var(--accent); stroke-width: 3; }
+@media (min-width: 48rem) {
+  .fmap { gap: 3rem; }
+  .fmap-lines { display: block; }
+  .fmap .tier { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1rem; align-items: start; }
+  .fmap .tier.solo .item { width: 100%; max-width: 26rem; margin: 0 auto; }
+}
 
 /* ── 용어집 (S-40) ── */
 table.glossary { border-collapse: collapse; width: 100%; }

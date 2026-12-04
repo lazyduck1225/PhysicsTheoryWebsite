@@ -41,31 +41,59 @@ export function layout(o: LayoutOpts): { main: HTMLElement; map: HTMLElement | n
 
 function chapterMap(t: Theory, o: LayoutOpts): HTMLElement {
   const linked = new Set(o.linked ?? []);
-  return h(
-    "nav",
-    { class: "chapter-map", "aria-label": "챕터 지도" },
-    h(
-      "ol",
-      {},
-      h("li", { class: "label", "aria-hidden": "true" }, "챕터"),
-      t.chapters.map((c, k) =>
+  const list = h(
+    "ol",
+    { id: "chapter-map-list" },
+    h("li", { class: "label", "aria-hidden": "true" }, "챕터"),
+    t.chapters.map((c, k) =>
+      h(
+        "li",
+        {},
         h(
-          "li",
-          {},
-          h(
-            "a",
-            {
-              href: url(`${t.id}/ch/${c.slug}/`),
-              class: linked.has(k + 1) ? "linked" : null,
-              "aria-current": o.chapter === k + 1 ? "page" : null,
-              title: c.title,
-            },
-            `${k + 1} ${c.title}`,
-          ),
+          "a",
+          {
+            href: url(`${t.id}/ch/${c.slug}/`),
+            class: linked.has(k + 1) ? "linked" : null,
+            "aria-current": o.chapter === k + 1 ? "page" : null,
+            title: c.title,
+          },
+          `${k + 1} ${c.title}`,
         ),
       ),
     ),
   );
+  // 모바일 (D-18, NFR-R-03): 접힌 한 줄로 두고 누르면 펼친다. 넓은 화면에서는 버튼이 안 보이고 목록이 늘 펼쳐져 있다
+  const here = o.chapter ? `${o.chapter}장 ${t.chapters[o.chapter - 1].title}` : "";
+  const toggle = h(
+    "button",
+    { type: "button", class: "map-toggle", "aria-expanded": "false", "aria-controls": "chapter-map-list" },
+    h("span", {}, `챕터 지도 (${t.chapters.length}장)`, here ? ` · 지금 ${here}` : ""),
+    h("span", { class: "linked-count" }),
+  );
+  const arrow = h("span", { "aria-hidden": "true" }, " ▴");
+  toggle.append(arrow);
+  const nav = h("nav", { class: "chapter-map", "aria-label": "챕터 지도" }, toggle, list);
+  const setOpen = (open: boolean) => {
+    nav.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    arrow.textContent = open ? " ▾" : " ▴";
+  };
+  toggle.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
+  nav.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && nav.classList.contains("open")) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  countLinked(nav);
+  return nav;
+}
+
+/** 접힌 바에 "이어진 장 n개"를 적는다 */
+function countLinked(map: HTMLElement): void {
+  const n = map.querySelectorAll("a.linked").length;
+  const out = map.querySelector(".linked-count");
+  if (out) out.textContent = n ? ` · 이어진 장 ${n}개` : "";
 }
 
 /** 챕터 지도의 강조를 바꾼다 (첫 화면에서 조각을 고를 때) */
@@ -73,6 +101,7 @@ export function setLinked(map: HTMLElement | null, chapters: number[]): void {
   if (!map) return;
   const set = new Set(chapters);
   map.querySelectorAll("a").forEach((a, k) => a.classList.toggle("linked", set.has(k + 1)));
+  countLinked(map);
 }
 
 /** 이전 / 다음 */

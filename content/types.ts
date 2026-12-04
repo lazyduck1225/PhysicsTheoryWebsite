@@ -178,6 +178,8 @@ export interface Formula {
   calcAt?: (v: number) => CalcStep[];
   /** 수식 지도 노드의 현재 값 한 줄 (FR-M-04) */
   valueAt?: (v: number) => string;
+  /** 수식 지도에서 몇 번째 줄에 놓나 (0이 맨 위, screens.md 8절 스케치). 화면 코드는 이 값만 보고 배치한다 (FR-X-01) */
+  mapRow?: number;
 }
 
 /** 기호 팝오버 (FR-T-04). R-3 2절과 같다 */
