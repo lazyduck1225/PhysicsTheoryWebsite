@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 ID | R-5 |
-| 버전 | 0.10 (초안, 학습 장치) |
+| 버전 | 0.11 (초안, 검증 방식 페이지 내용) |
 | 상태 | 초안. [검토 필요] 표시가 모두 풀리면 1.0 확정 |
 | 적용 대상 | 사이트가 해야 하는 일 전부: 화면 동작, 시뮬레이터, 수식, 접근성, 정확성, 이론 추가 구조 |
 | 반영 위치 | `src/`, `content/types.ts`, `tests/` |
@@ -242,7 +242,7 @@
 | NFR-Q-04 | 정확성 | 화면 표시 숫자와 테스트 숫자가 같은 함수에서 나온다 | M · **확정** (src/physics) |
 | NFR-V-01 | 검증 | 설명 문장마다 출처 또는 "확립된 사실" 표시를 기록한다 (데이터 필드 또는 출처표, R-7 V-13) | M |
 | NFR-V-02 | 검증 | 오류 제보 창구 (페이지별 링크) | M (R-7 V-22) |
-| NFR-V-03 | 검증 | "검증 방식" 페이지(S-50): 전공자 감수 여부를 그대로 밝히고, 검증 방법(자동 테스트, 출처 대조, AI 교차 검토, 커뮤니티 리뷰)과 제보 경로를 적는다 | M (A5-4, R-7 V-22) |
+| NFR-V-03 | 검증 | "검증 방식" 페이지(S-50): 전공자 감수 여부를 그대로 밝히고, 검증 방법 다섯 가지(① 자동 테스트 ② 출처 대조 ③ AI 교차 검토 ④ 커뮤니티 리뷰 ⑤ 검증 방식 공개)를 **방법마다 지금 상태와 함께** 적는다. 수식 대조(Physlib, D-19) 결과와 그 한계(사이트 코드·문장을 검사한 것은 아님), 이 방법들로 막지 못하는 것, 제보 경로도 적는다. 하지 않은 검증을 한 것처럼 쓰지 않는다 (0.11) | M (A5-4, R-7 V-22) |
 | NFR-P-01 | 성능 | 첫 화면 로드 1MB 이하, 시뮬레이터 60fps 목표 (저사양 모바일 30fps) | S |
 | NFR-L-01 | 문체 | 사이트 문장 규칙은 R-2 콘텐츠 작성 규칙을 따른다. 금지 표현은 자동 검사 | M · **확정** (`tests/rules.test.ts`) |
 | NFR-L-02 | 언어 | 1차 한국어만 | M |
@@ -285,3 +285,4 @@
 | 2026-12-07 | 0.8 | FR-M-07 수식집(수식 지도 확장), FR-T-04 직관 모음집 (상현 승인 할 일 5·6) | `src/pages/formulas.ts`, `src/pages/intuitions.ts`, `content/special-relativity/formulas.ts`(answers), `src/ui/layout.ts`, `vite.config.ts`, `src/entry.ts`, `docs/sitemap.md` | IUSK-106 |
 | 2026-12-07 | 0.9 | FR-W-04 해설 칸 내용: 이동 링크 빼고 원리·수식·용어·주석. 장 각주를 절에 붙는 주석으로(`footnotes[].at`), 조각에 claims 추가, `principles.ts` 신설 | `src/ui/rail.ts`, `src/pages/*`, `content/types.ts`, `content/special-relativity/{index,principles}.ts`, `chapters/3-time.ts`, `tests/chapters.test.ts` | IUSK-107 |
 | 2026-12-07 | 0.10 | FR-H-08 첫 방문 안내, FR-C-05 읽는 시간, FR-C-06 진행 표시·이어 읽기, FR-C-03 친구에게 한 문장으로 설명, FR-P-10 설명 그림, FR-X-10 홈 대배너 (상현 승인 할 일 1·7·8·9·15) | `src/progress.ts`, `src/figures/`, `src/pages/{theory,chapter,home,overview}.ts`, `src/ui/{layout,blocks}.ts`, `content/` | IUSK-109 |
+| 2026-12-07 | 0.11 | NFR-V-03: 검증 방법을 ①~⑤ 다섯 가지로(⑤ 검증 방식 공개), 방법마다 현재 상태, Physlib 대조 결과와 한계, 막지 못하는 것을 적게 함 (A5-4) | `content/about.ts` | IUSK-111 |
