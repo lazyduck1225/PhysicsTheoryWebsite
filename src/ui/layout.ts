@@ -64,9 +64,10 @@ export function layout(o: LayoutOpts): Frame {
   const crumbs = breadcrumb(o);
   const rail = h("aside", { class: "rail", "aria-label": "해설", hidden: true });
   const shade = h("div", { class: "shade", hidden: true });
-  // 본문 영역(본문 + 보조 칸)은 흰 판으로 왼쪽 메뉴와 구분한다 (R-6 DS-07, DS-50)
-  const page = o.home ? h("div", { class: "page home" }, main) : h("div", { class: "page" }, h("div", { class: "content" }, crumbs, main), rail);
-  const shell = o.home ? h("div", { class: "shell home" }, page) : h("div", { class: o.wide ? "shell wide" : "shell" }, side, page);
+  // 본문은 흰 판으로 양옆 칸과 구분한다 (R-6 DS-07, DS-50)
+  // 해설 칸은 왼쪽 메뉴와 짝을 이루는 오른쪽 고정 칸이다 (R-6 DS-50, C-18 0.10)
+  const page = o.home ? h("div", { class: "page home" }, main) : h("div", { class: "page" }, h("div", { class: "content" }, crumbs, main));
+  const shell = o.home ? h("div", { class: "shell home" }, page) : h("div", { class: o.wide ? "shell wide" : "shell" }, side, page, rail);
   document.body.replaceChildren(top, shell, shade, footer());
 
   // 모바일 서랍 (NFR-R-03): 메뉴 버튼으로 열고, Esc·막·링크로 닫는다
