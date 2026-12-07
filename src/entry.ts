@@ -9,6 +9,7 @@ import { chapterPage } from "./pages/chapter";
 import { formulaMapPage, formulaPage } from "./pages/formulas";
 import { glossaryPage } from "./pages/glossary";
 import { homePage } from "./pages/home";
+import { intuitionsPage } from "./pages/intuitions";
 import { groupPage, overviewPage } from "./pages/overview";
 import { theoryPage } from "./pages/theory";
 
@@ -30,6 +31,9 @@ switch (page) {
     break;
   case "glossary":
     glossaryPage(theory!);
+    break;
+  case "intuitions":
+    intuitionsPage(theory!);
     break;
   case "overview":
     overviewPage(theory!);

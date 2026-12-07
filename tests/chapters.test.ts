@@ -210,3 +210,14 @@ describe("개요", () => {
     expect(o.sections.length).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe("수식집·직관 모음 (R-5 FR-M-07, FR-T-04)", () => {
+  it("수식마다 답하는 질문이 하나 있고 물음표로 끝난다", () => {
+    for (const f of sr.formulas) expect(f.answers.endsWith("?"), f.id).toBe(true);
+  });
+  it("직관 모음 재료: 첫 화면과 모든 절에 흔한 생각·실제로는·차이 한 줄이 있다", () => {
+    const all = [...sr.pieces.map((p) => p.blocks.clash), ...sr.chapters.flatMap((c) => c.sections.map((s) => s.blocks.clash))];
+    expect(all.length).toBeGreaterThan(10);
+    for (const c of all) expect([c.intuition, c.theory, c.gap].every((x) => x.length > 0)).toBe(true);
+  });
+});

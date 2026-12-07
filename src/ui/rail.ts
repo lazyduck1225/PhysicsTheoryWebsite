@@ -41,12 +41,13 @@ export function railFor(t: Theory, r: RailFor): { title: string; body: Node[] }[
 }
 
 /** 모음 페이지(용어집·수식 지도·개요) 해설 칸: 다른 모음 페이지로 가는 길 (FR-W-04) */
-export function collectionRail(t: Theory, current: "glossary" | "formulas"): { title: string; body: Node[] }[] {
+export function collectionRail(t: Theory, current: "glossary" | "formulas" | "intuitions"): { title: string; body: Node[] }[] {
   const all = [
     { key: "overview", href: url(`${t.id}/overview/`), label: `${t.title} 개요` },
     { key: "home", href: url(`${t.id}/`), label: "첫 화면: 한 문장으로 줄이면" },
-    { key: "formulas", href: url(`${t.id}/formulas/`), label: "수식 지도" },
+    { key: "formulas", href: url(`${t.id}/formulas/`), label: "수식집" },
     { key: "glossary", href: url(`${t.id}/glossary/`), label: "용어집" },
+    { key: "intuitions", href: url(`${t.id}/intuitions/`), label: "직관 모음" },
   ].filter((x) => x.key !== current);
   const chapters = t.chapters.map((c, i) => h("a", { class: "rail-link", href: chapterHref(t, i + 1) }, `${i + 1}장 ${c.title}`));
   return [

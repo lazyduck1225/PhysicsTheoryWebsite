@@ -75,7 +75,7 @@ export function theoryPage(t: Theory): void {
     // 히어로 띠 (R-6 DS-21): 뼈대 문장이 첫 화면의 제목 역할
     h("section", { class: "hero", "aria-label": "이론 한 문장" }, h("p", { class: "eyebrow" }, "이 이론을 한 문장으로 줄이면"), sentence, h("p", { class: "hint" }, "형광펜 부분을 하나씩 눌러 보세요.")),
     panel,
-    pager(undefined, { href: chapterHref(t, 1), label: `1장 ${t.chapters[0].title}` }, h("a", { href: url(`${t.id}/formulas/`) }, "수식 지도")),
+    pager(undefined, { href: chapterHref(t, 1), label: `1장 ${t.chapters[0].title}` }, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")),
   );
   const m = location.hash.match(/^#piece-(\d+)$/);
   if (m && Number(m[1]) >= 1 && Number(m[1]) <= t.pieces.length) open(Number(m[1]), false);

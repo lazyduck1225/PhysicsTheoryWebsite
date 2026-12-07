@@ -156,6 +156,8 @@ export interface Formula {
   spoken: string;
   /** 한 줄 의미 (FR-F-01) */
   meaning: string;
+  /** 이 식이 답하는 질문 하나 (수식집, R-5 FR-M-07). 물음표로 끝난다 */
+  answers: string;
   /** 기호 읽기 (CW-32 ②). 예: { sym: "v", plain: "속도(기차가 달리는 빠르기)" } */
   symbols?: { sym: string; plain: string }[];
   /** 항 브래킷 주석 (CW-35). 작은 묶음 → 큰 묶음. at06은 0.6c에서의 값 (src/physics와 같아야 한다) */

@@ -448,3 +448,20 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .ov-section ul.theory-cards { padding: 0; }
 .math-stack .math { margin: .15rem 0; }
 @media (max-width: 64rem) { main { padding-bottom: 1.5rem; } }
+
+/* ── 수식집 항목 (C-25) ── */
+.fentry { border-top: 1px solid var(--line); padding: 1.5rem 0; max-width: 40rem; }
+.fentry h3 { margin: 0 0 .25rem; font-size: 1.125rem; }
+.fentry .code { color: var(--muted); font-weight: 600; margin-right: .15rem; }
+.fentry .math .katex-display { text-align: left; margin: .5rem 0; }
+.fentry .math .katex-display > .katex { text-align: left; }
+.fentry .mean { margin: 0 0 .75rem; font-weight: 600; }
+.fentry dl { display: grid; grid-template-columns: 7rem 1fr; gap: .4rem 1rem; margin: 0 0 .75rem; font-size: .9375rem; }
+.fentry dt { color: var(--muted); font-weight: 600; }
+.fentry dd { margin: 0; }
+@media (max-width: 40rem) { .fentry dl { grid-template-columns: 1fr; } .fentry dd { margin-bottom: .5rem; } }
+/* ── 직관 카드 (C-26) ── */
+.icard { border-top: 1px solid var(--line); padding: 1.25rem 0; }
+.icard .q { font-weight: 600; margin: 0 0 .6rem; }
+.icard .gap { color: var(--muted); margin: .6rem 0 .35rem; }
+.icard > a { font-size: .875rem; }

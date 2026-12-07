@@ -103,6 +103,6 @@ export function chapterPage(t: Theory, slug: string): void {
   if (c.sources.length) main.append(h("details", { class: "footnotes" }, h("summary", {}, `이 장의 출처 ${c.sources.length}개`), h("ul", {}, c.sources.map((s) => h("li", {}, s)))));
 
   const prev = n > 1 ? { href: chapterHref(t, n - 1), label: `${n - 1}장 ${t.chapters[n - 2].title}` } : { href: url(`${t.id}/`), label: "첫 화면" };
-  const next = n < t.chapters.length ? { href: chapterHref(t, n + 1), label: `${n + 1}장 ${t.chapters[n].title}` } : { href: url(`${t.id}/formulas/`), label: "수식 지도" };
-  main.append(pager(prev, next, h("a", { href: url(`${t.id}/formulas/`) }, "수식 지도")));
+  const next = n < t.chapters.length ? { href: chapterHref(t, n + 1), label: `${n + 1}장 ${t.chapters[n].title}` } : { href: url(`${t.id}/formulas/`), label: "수식집" };
+  main.append(pager(prev, next, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")));
 }

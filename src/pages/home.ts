@@ -71,7 +71,8 @@ export function homePage(): void {
               { class: "btn-row" },
               h("a", { class: "btn primary", href: url(`${t.id}/`), "aria-label": `${t.title} 시작하기` }, "시작하기"),
               h("a", { class: "btn", href: url(`${t.id}/overview/`) }, "개요"),
-              h("a", { class: "btn", href: url(`${t.id}/formulas/`) }, `수식 지도 (${t.formulas.length}개)`),
+              h("a", { class: "btn", href: url(`${t.id}/formulas/`) }, `수식집 (${t.formulas.length}개)`),
+              h("a", { class: "btn", href: url(`${t.id}/intuitions/`) }, "직관 모음"),
             ),
           );
         }),

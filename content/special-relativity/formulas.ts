@@ -16,6 +16,7 @@ const gamma: Formula = {
   expr: "γ = 1/√(1 − v²/c²)",
   spoken: "감마는 1 나누기 루트 1 빼기 v 제곱 나누기 c 제곱",
   meaning: "빛 속도에 가까울수록 시간과 길이가 얼마나 달라지는지 알려 주는 배율입니다.",
+  answers: "빛 속도에 가까워지면 시간과 길이가 몇 배나 달라집니까?",
   // 첫 화면 조각 ⑤의 수식 읽기 (CW-32, CW-35). 주석마다 [물리 검증] → A5-1
   symbols: [
     { sym: "γ", plain: "감마(배율)" },
@@ -116,6 +117,7 @@ const time: Formula = {
   expr: "Δt = γ·Δt₀",
   spoken: "델타 t는 감마 곱하기 델타 t 영",
   meaning: "움직이는 시계의 1초는 바깥에서 재면 γ초입니다.",
+  answers: "달리는 기차의 시계는 땅에서 재면 얼마나 느리게 갑니까?",
   symbols: [
     { sym: "Δt", plain: "바깥(움직임을 보는 쪽)에서 잰 시간" },
     { sym: "γ", plain: "감마(배율)" },
@@ -167,6 +169,7 @@ const length: Formula = {
   expr: "L = L₀/γ",
   spoken: "L은 L 영 나누기 감마",
   meaning: "움직이는 물체는 움직이는 방향으로 γ분의 1로 짧게 재집니다.",
+  answers: "달리는 기차의 길이는 땅에서 재면 얼마나 짧아집니까?",
   symbols: [
     { sym: "L", plain: "바깥에서 잰 길이" },
     { sym: "L₀", plain: "멈춰 있을 때 잰 길이" },
@@ -230,6 +233,7 @@ const lorentz: Formula = {
   expr: "t′ = γ(t − vx/c²),  x′ = γ(x − vt)",
   spoken: "t 프라임은 감마 곱하기 t 빼기 v x 나누기 c 제곱, x 프라임은 감마 곱하기 x 빼기 v t",
   meaning: "한 사람이 잰 언제·어디를 다른 사람의 언제·어디로 바꾸는 규칙입니다.",
+  answers: "땅에서 잰 '언제, 어디'를 기차에서 재면 어떻게 바뀝니까?",
   symbols: [
     { sym: "t, x", plain: "땅이 잰 사건의 시각과 위치" },
     { sym: "t′, x′", plain: "기차가 잰 같은 사건의 시각과 위치" },
@@ -315,6 +319,7 @@ const energy: Formula = {
   spoken: "E 제곱은 p c 제곱 더하기 m c 제곱의 제곱",
   // R-4 5절 의미 문구를 따른다 (IUSK-95)
   meaning: "에너지는 움직임(운동량) 몫과 질량 몫, 두 몫으로 나뉩니다. 멈춰 있으면 E = mc²가 됩니다.",
+  answers: "움직이는 물체와 멈춘 물체는 에너지를 얼마나 가집니까?",
   symbols: [
     { sym: "E", plain: "전체 에너지" },
     { sym: "p", plain: "운동량" },
@@ -411,6 +416,7 @@ const add: Formula = {
   expr: "w = (u + v)/(1 + uv/c²)",
   spoken: "w는 u 더하기 v를, 1 더하기 u v 나누기 c 제곱으로 나눈 값",
   meaning: "움직이는 것 위에서 또 움직일 때 두 속도는 그냥 더해지지 않습니다.",
+  answers: "달리는 기차 안에서 앞으로 걸으면 땅에서 잰 속도는 얼마입니까?",
   symbols: [
     { sym: "u", plain: "기차 안에서 잰 물체의 속도" },
     { sym: "v", plain: "땅에서 잰 기차의 속도" },
@@ -481,6 +487,7 @@ const interval: Formula = {
   expr: "s² = (cΔt)² − (Δx)²",
   spoken: "s 제곱은 c 델타 t의 제곱 빼기 델타 x의 제곱",
   meaning: "관찰자가 바뀌어도 안 변하는 값입니다.",
+  answers: "누가 재도 같은 값이 나오는 것은 무엇입니까?",
   symbols: [
     { sym: "s", plain: "시공간 간격" },
     { sym: "Δt", plain: "두 사건 사이의 시간 차이" },

@@ -38,8 +38,9 @@ export function overviewPage(t: Theory): void {
   const { main, rail } = layout({ theory: t, nav: "overview", here: "개요" });
   overviewRail(rail, t.overview, [
     { href: url(`${t.id}/`), label: "첫 화면: 한 문장으로 줄이면" },
-    { href: url(`${t.id}/formulas/`), label: "수식 지도" },
+    { href: url(`${t.id}/formulas/`), label: "수식집" },
     { href: url(`${t.id}/glossary/`), label: "용어집" },
+    { href: url(`${t.id}/intuitions/`), label: "직관 모음" },
   ]);
   main.append(
     h("header", { class: "page-head" }, h("h1", {}, `${t.title} 개요`)),

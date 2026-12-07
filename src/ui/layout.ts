@@ -12,7 +12,7 @@ export const SITE_NAME = "물리이론 시뮬레이터 사이트";
 export interface LayoutOpts {
   theory?: Theory;
   /** 상단바·왼쪽 메뉴에서 지금 페이지 */
-  nav?: "formulas" | "glossary" | "about" | "overview" | "group";
+  nav?: "formulas" | "glossary" | "intuitions" | "about" | "overview" | "group";
   /** 묶음 개요 페이지의 묶음 이름 (FR-X-08) */
   group?: string;
   /** 왼쪽 메뉴에서 지금 챕터 (1부터) */
@@ -132,8 +132,9 @@ function sideNav(o: LayoutOpts): HTMLElement {
                     isThis && linked.has(k + 1) ? "chapter linked" : "chapter",
                   ),
                 ),
-                item(url(`${t.id}/formulas/`), "수식 지도", isThis && o.nav === "formulas"),
+                item(url(`${t.id}/formulas/`), "수식집", isThis && o.nav === "formulas"),
                 item(url(`${t.id}/glossary/`), "용어집", isThis && o.nav === "glossary"),
+                item(url(`${t.id}/intuitions/`), "직관 모음", isThis && o.nav === "intuitions"),
               ),
             );
           }),
