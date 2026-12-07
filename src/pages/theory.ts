@@ -5,7 +5,7 @@ import { renderBlocks } from "../ui/blocks";
 import { h, reducedMotion, url } from "../ui/dom";
 import { chapterHref, formulaHref } from "../ui/formula-card";
 import { layout, pager, setLinked, setRail } from "../ui/layout";
-import { railFor } from "../ui/rail";
+import { railFor, termsIn } from "../ui/rail";
 import { circled } from "../ui/math";
 import { factsEl } from "./overview";
 import { ctxAtPiece } from "./terms-at";
@@ -37,7 +37,8 @@ export function theoryPage(t: Theory): void {
     const p = t.pieces[k - 1];
     buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === k - 1)));
     setLinked(map, p.chapters);
-    setRail(rail, railFor(t, { formulas: p.formulas, term: p.term, chapters: p.chapters, chaptersTitle: "이 부분을 펼치는 장" }));
+    const known = ctxAtPiece(t, k);
+    setRail(rail, railFor(t, { formulas: p.formulas, term: p.term, terms: termsIn(p.blocks, known.entries.filter((e) => known.allowed.has(e.name))), claims: p.claims, claimsTitle: "이 부분에 적용되는 원리", formulasTitle: "이 부분의 수식" }), `${circled(k - 1)} ${p.text.trim()}`);
     history.replaceState(null, "", `#piece-${k}`);
     const links = [
       ...p.chapters.map((n) => ({ href: chapterHref(t, n), label: `더 자세히: ${n}장 ${t.chapters[n - 1].title}` })),
@@ -74,7 +75,7 @@ export function theoryPage(t: Theory): void {
     // 히어로 띠 (R-6 DS-21): 뼈대 문장이 첫 화면의 제목 역할
     h("section", { class: "hero", "aria-label": "이론 한 문장" }, h("p", { class: "eyebrow" }, "이 이론을 한 문장으로 줄이면"), sentence, h("p", { class: "hint" }, "형광펜 부분을 하나씩 눌러 보세요.")),
     panel,
-    pager(undefined, { href: chapterHref(t, 1), label: `1장 ${t.chapters[0].title}` }, h("a", { href: url(`${t.id}/formulas/`) }, "수식 지도")),
+    pager(undefined, { href: chapterHref(t, 1), label: `1장 ${t.chapters[0].title}` }, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")),
   );
   const m = location.hash.match(/^#piece-(\d+)$/);
   if (m && Number(m[1]) >= 1 && Number(m[1]) <= t.pieces.length) open(Number(m[1]), false);

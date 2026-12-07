@@ -30,7 +30,24 @@ const isHangul = (ch: string) => /[가-힣]/.test(ch);
 const isLetter = (ch: string) => /[A-Za-z]/.test(ch) || ch in GREEK;
 
 /** R-3 4절 유니코드 수식 → TeX */
+/** 수식 기호 색 약속 (R-6 DS-38). 값은 R-6 2-1의 --sym-v·--sym-c·--sym-gamma와 같다 (tests/rules.test.ts가 검사) */
+export const SYM_COLORS = { v: "#b34700", c: "#6b4fbb", gamma: "#00796b" } as const;
+
+/** TeX에서 기호 v·c·γ에만 색을 입힌다. 명령(\cdot 등)과 \text{…} 안은 건드리지 않는다 */
+export function colorSyms(tex: string): string {
+  return tex.replace(/\\text\{[^}]*\}|\\[a-zA-Z]+|\\.|[vc]/g, (m) => {
+    if (m === "v") return `{\\color{${SYM_COLORS.v}}v}`;
+    if (m === "c") return `{\\color{${SYM_COLORS.c}}c}`;
+    if (m === "\\gamma") return `{\\color{${SYM_COLORS.gamma}}\\gamma}`;
+    return m;
+  });
+}
+
 export function toTex(src: string): string {
+  return colorSyms(rawTex(src));
+}
+
+export function rawTex(src: string): string {
   let i = 0;
 
   function modifiers(base: string): string {

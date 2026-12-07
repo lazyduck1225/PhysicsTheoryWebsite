@@ -17,14 +17,15 @@
 │  ├─ ch/5-spacetime                 5장 시공간 다이어그램 (끝에 로렌츠 변환, D-02)
 │  ├─ ch/6-twins                     6장 쌍둥이 역설
 │  ├─ ch/7-energy                    7장 E = mc²
-│  ├─ formulas                       S-30 수식 지도
+│  ├─ formulas                       S-30 수식집 (지도 + 수식마다 항목, 0.8)
 │  │  ├─ formulas/gamma              F1 γ
 │  │  ├─ formulas/time               F2 시간 지연
 │  │  ├─ formulas/length             F3 길이 수축
 │  │  ├─ formulas/lorentz            F4 로렌츠 변환
 │  │  ├─ formulas/energy             F5 에너지-운동량
 │  │  └─ formulas/velocity-add       (덤) 속도 합성. 1장 끝에서 결과, 5장에서 출처 (D-04)
-│  └─ glossary                       S-40 용어집 (이론별)
+│  ├─ glossary                       S-40 용어집 (이론별)
+│  └─ intuitions                     S-41 직관 모음집 (각 장 흔한 생각/실제로는 자동 모음, 0.8)
 ├─ /general-relativity/              S-60 일반상대론 (2차, 같은 구조. 지금은 뼈대 문장 초안만, D-13)
 └─ /about                            S-50 소개·검증 방식·오류 제보 (사이트 공통, NFR-V-03)
 ```

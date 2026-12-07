@@ -28,10 +28,11 @@ function pages(): Page[] {
     out.push({ path: `${t.id}/`, title: `${t.title} · ${SITE}`, data: { page: "theory", ...th } });
     out.push({ path: `${t.id}/overview/`, title: `개요 · ${t.title}`, data: { page: "overview", ...th } });
     t.chapters.forEach((c, k) => out.push({ path: `${t.id}/ch/${c.slug}/`, title: `${k + 1}장 ${c.title} · ${t.title}`, data: { page: "chapter", ...th, slug: c.slug } }));
-    out.push({ path: `${t.id}/formulas/`, title: `수식 지도 · ${t.title}`, data: { page: "formulas", ...th } });
+    out.push({ path: `${t.id}/formulas/`, title: `수식집 · ${t.title}`, data: { page: "formulas", ...th } });
     for (const f of t.formulas)
       out.push({ path: `${t.id}/formulas/${formulaSlug(f.id)}/`, title: `${f.code} ${f.name} · ${t.title}`, data: { page: "formula", ...th, slug: formulaSlug(f.id) } });
     out.push({ path: `${t.id}/glossary/`, title: `용어집 · ${t.title}`, data: { page: "glossary", ...th } });
+    out.push({ path: `${t.id}/intuitions/`, title: `직관 모음 · ${t.title}`, data: { page: "intuitions", ...th } });
   }
   return out;
 }

@@ -177,7 +177,7 @@ function linkTab(f: Formula, t: Theory): HTMLElement {
               return h("li", {}, to ? h("a", { href: formulaHref(t.id, to.id) }, `${to.code} ${to.name}`) : l.to, ": ", l.relation);
             }),
           ),
-          h("p", {}, h("a", { href: url(`${t.id}/formulas/`) }, "수식 지도에서 한눈에 보기")),
+          h("p", {}, h("a", { href: url(`${t.id}/formulas/`) }, "수식집에서 한눈에 보기")),
         ]
       : null,
     f.misconception ? [h("h3", {}, "가장 흔한 착각"), h("p", { class: "misconception" }, f.misconception)] : null,

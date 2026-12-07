@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import katex from "katex";
 import { specialRelativity as sr } from "../content/special-relativity";
-import { bracedTex, toTex } from "../src/ui/math";
+import { bracedTex, colorSyms, rawTex, toTex } from "../src/ui/math";
 
 describe("toTex", () => {
   it.each([
@@ -14,7 +14,11 @@ describe("toTex", () => {
     ["w = (u + v)/(1 + uv/c²)", "w=\\frac{u+v}{1+\\frac{uv}{c^{2}}}"],
     ["s² = (cΔt)² − (Δx)²", "s^{2}=\\left(c\\Delta t\\right)^{2}-\\left(\\Delta x\\right)^{2}"],
   ])("%s", (expr, tex) => {
-    expect(toTex(expr)).toBe(tex);
+    expect(rawTex(expr)).toBe(tex);
+  });
+  it("기호 색은 v·c·γ에만, 명령과 \\text 안은 그대로 (R-6 DS-38)", () => {
+    expect(colorSyms("\\text{vc}\\cdot \\gamma v c")).toBe("\\text{vc}\\cdot {\\color{#00796b}\\gamma} {\\color{#b34700}v} {\\color{#6b4fbb}c}");
+    expect(toTex("v = 0.6c")).toContain("\\color{#6b4fbb}c");
   });
 
   it("한글이 섞인 유도 단계 식도 KaTeX가 오류 없이 그린다", () => {

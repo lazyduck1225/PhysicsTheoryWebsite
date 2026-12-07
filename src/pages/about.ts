@@ -1,11 +1,13 @@
 // S-50 소개·검증 방식 (R-5 NFR-V-03, R-7 A5-4). 글은 content/about.ts.
 import { about } from "../../content/about";
+import { site } from "../../content/site";
 import { theories } from "../../content/theories";
 import { h } from "../ui/dom";
-import { layout } from "../ui/layout";
+import { layout, setRail } from "../ui/layout";
 
 export function aboutPage(): void {
-  const { main } = layout({ theory: theories.length === 1 ? theories[0] : undefined, nav: "about", here: about.title });
+  const { main, rail } = layout({ theory: theories.length === 1 ? theories[0] : undefined, nav: "about", here: about.title });
+  setRail(rail, [{ title: "이 사이트가 하려는 일", body: [h("p", { class: "rail-lead" }, site.definition), h("p", {}, site.lead)] }]);
   main.append(
     h("h1", {}, about.title),
     h("p", { class: "opening" }, about.lead),

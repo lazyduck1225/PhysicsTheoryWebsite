@@ -3,6 +3,7 @@
 // 숫자는 tests/special-relativity-content.test.ts(조각)와 tests/chapters-numbers.test.ts(챕터·수식)가 src/physics/ 함수와 대조한다.
 // 챕터 원고는 chapters/, 수식 카드는 formulas.ts, 기호·일상어는 glossary.ts (A3-4~A3-12).
 // 화면에서는 "뼈대 문장"을 "맨 위 문장"이라고 부른다 (내부 이름을 독자에게 보이지 않는다).
+import { principles } from "./principles";
 import type { Theory } from "../types";
 import { chapter1 } from "./chapters/1-light";
 import { chapter2 } from "./chapters/2-simultaneity";
@@ -30,6 +31,7 @@ export const specialRelativity: Theory = {
         plain: "속도, 시간, 길이를 재는 사람입니다.",
         more: "기차 안 승객과 땅에 선 사람은 서로 다른 관찰자입니다.",
       },
+      claims: ["SR-S-24", "SR-S-01"],
       formulas: [],
       chapters: [1],
       // R-4 SR-S-24, SR-S-01
@@ -85,6 +87,7 @@ export const specialRelativity: Theory = {
         plain: "빛의 속도는 재는 사람이 어떻게 움직이든 같다는 사실입니다.",
         more: "'광속'은 빛의 속도, '불변'은 변하지 않는다는 뜻입니다.",
       },
+      claims: ["SR-P-02", "SR-S-26"],
       formulas: [],
       chapters: [1],
       // R-4 SR-P-02, SR-S-25, SR-S-26
@@ -141,6 +144,7 @@ export const specialRelativity: Theory = {
         plain: "나에 대해 움직이는 시계가 내 시계보다 느리게 가는 현상입니다.",
         more: "시계가 고장 나는 게 아니라, 내가 재면 그쪽의 모든 일이 같은 비율로 느립니다.",
       },
+      claims: ["SR-P-02", "SR-S-05", "SR-S-03"],
       formulas: ["time"],
       chapters: [2, 3, 5, 6],
       // R-4 SR-S-05, SR-S-06, SR-S-07, SR-S-08. 수식 꼴과 이름 γ는 아직 안 보인다 (D-01)
@@ -200,6 +204,7 @@ export const specialRelativity: Theory = {
         plain: "나에 대해 움직이는 물체가 움직이는 방향으로 짧게 재지는 현상입니다.",
         more: "물체가 눌리는 게 아니라, 재면 짧게 나옵니다.",
       },
+      claims: ["SR-S-09", "SR-S-11"],
       formulas: ["length"],
       chapters: [4, 5],
       // R-4 SR-S-09, SR-S-10, SR-S-11
@@ -255,6 +260,7 @@ export const specialRelativity: Theory = {
         plain: "시간과 길이가 얼마나 달라지는지 알려 주는 배율입니다.",
         more: "멈춰 있으면 1이고, 빛 속도에 가까워질수록 커집니다. 그리스 문자이고 '감마'라고 읽습니다.",
       },
+      claims: ["SR-S-05", "SR-S-09", "SR-S-17"],
       formulas: ["gamma"],
       chapters: [3, 4, 5, 7],
       // R-4 F1, SR-S-01, SR-S-17. 수식 꼴과 이름 γ가 여기서 처음 나온다 (D-01). 수식 읽기는 formulas의 gamma
@@ -300,4 +306,5 @@ export const specialRelativity: Theory = {
   symbols,
   plainWords,
   overview,
+  principles,
 };

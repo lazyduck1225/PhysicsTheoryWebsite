@@ -12,7 +12,7 @@ export const SITE_NAME = "물리이론 시뮬레이터 사이트";
 export interface LayoutOpts {
   theory?: Theory;
   /** 상단바·왼쪽 메뉴에서 지금 페이지 */
-  nav?: "formulas" | "glossary" | "about" | "overview" | "group";
+  nav?: "formulas" | "glossary" | "intuitions" | "about" | "overview" | "group";
   /** 묶음 개요 페이지의 묶음 이름 (FR-X-08) */
   group?: string;
   /** 왼쪽 메뉴에서 지금 챕터 (1부터) */
@@ -51,7 +51,6 @@ export function layout(o: LayoutOpts): Frame {
     h("a", { class: "visually-hidden", href: "#main" }, "본문으로 건너뛰기"),
     o.home ? null : menuBtn,
     h("a", { class: "brand", href: url("") }, SITE_NAME),
-    t ? h("a", { class: "theory", href: url(`${t.id}/`) }, t.title) : null,
     h(
       "nav",
       { "aria-label": "사이트" },
@@ -63,11 +62,12 @@ export function layout(o: LayoutOpts): Frame {
   );
   const main = h("main", { id: "main", class: o.wide ? "wide" : null, tabindex: -1 });
   const crumbs = breadcrumb(o);
-  const rail = h("aside", { class: "rail", "aria-label": "관련 수식과 이론", hidden: true });
+  const rail = h("aside", { class: "rail", "aria-label": "해설", hidden: true });
   const shade = h("div", { class: "shade", hidden: true });
-  // 본문 영역(본문 + 보조 칸)은 흰 판으로 왼쪽 메뉴와 구분한다 (R-6 DS-07, DS-50)
-  const page = o.home ? h("div", { class: "page home" }, main) : h("div", { class: "page" }, h("div", { class: "content" }, crumbs, main), rail);
-  const shell = o.home ? h("div", { class: "shell home" }, page) : h("div", { class: o.wide ? "shell wide" : "shell" }, side, page);
+  // 본문은 흰 판으로 양옆 칸과 구분한다 (R-6 DS-07, DS-50)
+  // 해설 칸은 왼쪽 메뉴와 짝을 이루는 오른쪽 고정 칸이다 (R-6 DS-50, C-18 0.10)
+  const page = o.home ? h("div", { class: "page home" }, main) : h("div", { class: "page" }, h("div", { class: "content" }, crumbs, main));
+  const shell = o.home ? h("div", { class: "shell home" }, page) : h("div", { class: o.wide ? "shell wide" : "shell" }, side, page, rail);
   document.body.replaceChildren(top, shell, shade, footer());
 
   // 모바일 서랍 (NFR-R-03): 메뉴 버튼으로 열고, Esc·막·링크로 닫는다
@@ -133,8 +133,9 @@ function sideNav(o: LayoutOpts): HTMLElement {
                     isThis && linked.has(k + 1) ? "chapter linked" : "chapter",
                   ),
                 ),
-                item(url(`${t.id}/formulas/`), "수식 지도", isThis && o.nav === "formulas"),
+                item(url(`${t.id}/formulas/`), "수식집", isThis && o.nav === "formulas"),
                 item(url(`${t.id}/glossary/`), "용어집", isThis && o.nav === "glossary"),
+                item(url(`${t.id}/intuitions/`), "직관 모음", isThis && o.nav === "intuitions"),
               ),
             );
           }),
@@ -232,12 +233,39 @@ export function setLinked(map: HTMLElement | null, chapters: number[]): void {
   map.querySelectorAll("a.chapter").forEach((a, k) => a.classList.toggle("linked", set.has(k + 1)));
 }
 
-/** 오른쪽 보조 칸 내용을 바꾼다 (FR-W-04). 빈 목록이면 숨긴다 */
-export function setRail(rail: HTMLElement, sections: { title: string; body: Node[] }[]): void {
-  const shown = sections.filter((s) => s.body.length);
-  rail.replaceChildren(...shown.map((s) => h("section", {}, h("h2", {}, s.title), ...s.body)));
+/** 넓은 화면(64rem 이상)에서는 해설 칸이 늘 펼쳐져 있고, 좁으면 본문 끝 접힌 상자다 (R-5 FR-W-04, R-6 C-18) */
+const WIDE = typeof matchMedia === "function" ? matchMedia("(min-width: 64rem)") : null;
+
+/** 오른쪽 해설 칸 내용을 바꾼다 (FR-W-04). 흰 카드 묶음으로 보인다 (C-18). 빈 목록이면 숨긴다.
+ * about은 지금 해설하는 자리(예: "3. 빛시계로 재 보기"). 접힘 상태는 바꿀 때마다 유지한다 */
+export function setRail(rail: HTMLElement, cards: { title: string; body: Node[] }[], about?: string): void {
+  const shown = cards.filter((s) => s.body.length);
+  let box = rail.querySelector<HTMLDetailsElement>("details.rail-box");
+  if (!box) {
+    box = h("details", { class: "rail-box" }, h("summary", {}, "이 부분 해설"), h("p", { class: "rail-about" }), h("div", { class: "rail-body" })) as HTMLDetailsElement;
+    rail.replaceChildren(h("p", { class: "rail-title" }, "해설"), box);
+    const sync = () => {
+      if (WIDE?.matches) box!.open = true;
+    };
+    sync();
+    WIDE?.addEventListener("change", sync);
+  }
+  const ab = box.querySelector<HTMLElement>(".rail-about")!;
+  ab.textContent = about ?? "";
+  ab.hidden = !about;
+  box.querySelector(".rail-body")!.replaceChildren(...shown.map((s) => h("section", { class: "rail-card" }, h("h2", {}, s.title), ...s.body)));
   rail.hidden = shown.length === 0;
   rail.parentElement?.classList.toggle("has-rail", !rail.hidden);
+}
+
+/** 해설 칸 주석을 연다: 좁은 화면에서는 접힌 상자를 펼치고 그 주석으로 간다 */
+export function openRailNote(rail: HTMLElement, n: number): void {
+  const box = rail.querySelector<HTMLDetailsElement>("details.rail-box");
+  if (box) box.open = true;
+  const el = rail.querySelector<HTMLElement>(`#fn-${n}`);
+  if (!el) return;
+  el.scrollIntoView({ block: "nearest" });
+  el.focus({ preventScroll: true });
 }
 
 /** 이전 / 다음 */

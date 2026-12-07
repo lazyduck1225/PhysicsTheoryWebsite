@@ -210,3 +210,30 @@ describe("개요", () => {
     expect(o.sections.length).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe("수식집·직관 모음 (R-5 FR-M-07, FR-T-04)", () => {
+  it("수식마다 답하는 질문이 하나 있고 물음표로 끝난다", () => {
+    for (const f of sr.formulas) expect(f.answers.endsWith("?"), f.id).toBe(true);
+  });
+  it("직관 모음 재료: 첫 화면과 모든 절에 흔한 생각·실제로는·차이 한 줄이 있다", () => {
+    const all = [...sr.pieces.map((p) => p.blocks.clash), ...sr.chapters.flatMap((c) => c.sections.map((s) => s.blocks.clash))];
+    expect(all.length).toBeGreaterThan(10);
+    for (const c of all) expect([c.intuition, c.theory, c.gap].every((x) => x.length > 0)).toBe(true);
+  });
+});
+
+describe("해설 칸 원리 카드 (R-5 FR-W-04, R-6 C-18)", () => {
+  it("원리 문장의 키는 모두 R-4 ID다", () => {
+    for (const id of Object.keys(sr.principles)) expect(claimIds, id).toContain(id);
+  });
+  it("모든 절과 첫 화면 부분의 claims에 원리 문장이 있다", () => {
+    const used = [...sr.pieces.flatMap((p) => p.claims), ...sr.chapters.flatMap((c) => c.sections.flatMap((s) => s.claims))];
+    for (const id of used) expect(sr.principles[id], id).toBeTruthy();
+  });
+  it("원리 문장은 합니다체로 끝난다", () => {
+    for (const [id, s] of Object.entries(sr.principles)) expect(/(니다|\))\.$/.test(s), id).toBe(true);
+  });
+  it("주석은 있는 절에 붙는다", () => {
+    for (const c of sr.chapters) for (const f of c.footnotes ?? []) expect(f.at >= 1 && f.at <= c.sections.length, c.slug).toBe(true);
+  });
+});

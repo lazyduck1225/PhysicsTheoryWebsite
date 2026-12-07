@@ -4,8 +4,8 @@ import { createSim } from "../sims";
 import { renderBlocks } from "../ui/blocks";
 import { h, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref } from "../ui/formula-card";
-import { layout, pager, setRail } from "../ui/layout";
-import { railFor } from "../ui/rail";
+import { layout, openRailNote, pager, setRail } from "../ui/layout";
+import { railFor, termsIn } from "../ui/rail";
 import { para } from "../ui/terms";
 import { ctxAfterChapter, ctxAtSection } from "./terms-at";
 
@@ -14,6 +14,23 @@ export function chapterPage(t: Theory, slug: string): void {
   const c = t.chapters[n - 1];
   const { main, rail } = layout({ theory: t, chapter: n, here: `${n}장 ${c.title}` });
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
+  const notes = (c.footnotes ?? []).map((f, k) => ({ ...f, n: k + 1 }));
+  let current = 0;
+  function showSection(i: number): void {
+    const sec = c.sections[i];
+    const known = ctxAtSection(t, n, i + 1);
+    setRail(
+      rail,
+      railFor(t, {
+        formulas: sec.formulas.length ? sec.formulas : c.formulas,
+        term: sec.term,
+        terms: termsIn(sec.blocks, known.entries.filter((e) => known.allowed.has(e.name))),
+        claims: sec.claims,
+        notes: notes.filter((x) => x.at === i + 1),
+      }),
+      `${i + 1}. ${sec.title}`,
+    );
+  }
 
   // 장 머리 띠 (FR-W-06, R-6 C-20)
   main.append(
@@ -40,17 +57,22 @@ export function chapterPage(t: Theory, slug: string): void {
       h("h2", { class: "section-title", id: `s${i + 1}` }, `${i + 1}. ${s.title}`),
       renderBlocks(s.blocks, { id: `s${i + 1}`, theoryId: t.id, ctx: ctxAtSection(t, n, i + 1), term: s.term, links }),
     );
+    // 주석 표시: 내용은 해설 칸에 (FR-W-04, C-18)
+    for (const note of notes.filter((x) => x.at === i + 1)) {
+      const a = h("a", { id: `fnref-${note.n}`, href: `#fn-${note.n}`, class: "fn-ref" }, h("sup", {}, `주 ${note.n}`), ` ${note.text.split(":")[0]}`);
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        current = i;
+        showSection(i);
+        openRailNote(rail, note.n);
+      });
+      main.append(h("p", { class: "fn-line" }, a));
+    }
   });
 
-  // 오른쪽 보조 칸: 지금 읽는 절을 따라 바뀐다 (FR-W-04)
-  const nextCh = n < t.chapters.length ? [n + 1] : [];
-  const showSection = (i: number) => {
-    const sec = c.sections[i];
-    setRail(rail, railFor(t, { formulas: sec.formulas.length ? sec.formulas : c.formulas, term: sec.term, chapters: nextCh, chaptersTitle: "다음 장" }));
-  };
+  // 오른쪽 해설 칸: 지금 읽는 절을 따라 바뀐다 (FR-W-04)
   showSection(0);
   const heads = c.sections.map((_, i) => main.querySelector<HTMLElement>(`#s${i + 1}`)).filter((e) => e !== null);
-  let current = 0;
   const spy = new IntersectionObserver(
     () => {
       // 화면 위쪽 1/3 선을 지난 마지막 절
@@ -98,10 +120,9 @@ export function chapterPage(t: Theory, slug: string): void {
     h("p", { class: "back" }, c.back),
   );
 
-  if (c.footnotes?.length) main.append(h("h2", {}, "각주"), h("ol", { class: "footnotes" }, c.footnotes.map((f) => h("li", {}, f))));
   if (c.sources.length) main.append(h("details", { class: "footnotes" }, h("summary", {}, `이 장의 출처 ${c.sources.length}개`), h("ul", {}, c.sources.map((s) => h("li", {}, s)))));
 
   const prev = n > 1 ? { href: chapterHref(t, n - 1), label: `${n - 1}장 ${t.chapters[n - 2].title}` } : { href: url(`${t.id}/`), label: "첫 화면" };
-  const next = n < t.chapters.length ? { href: chapterHref(t, n + 1), label: `${n + 1}장 ${t.chapters[n].title}` } : { href: url(`${t.id}/formulas/`), label: "수식 지도" };
-  main.append(pager(prev, next, h("a", { href: url(`${t.id}/formulas/`) }, "수식 지도")));
+  const next = n < t.chapters.length ? { href: chapterHref(t, n + 1), label: `${n + 1}장 ${t.chapters[n].title}` } : { href: url(`${t.id}/formulas/`), label: "수식집" };
+  main.append(pager(prev, next, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")));
 }

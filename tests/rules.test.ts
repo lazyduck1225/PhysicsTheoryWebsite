@@ -6,6 +6,7 @@ import glossary from "../docs/rules/glossary.md?raw";
 import designSystem from "../docs/rules/design-system.md?raw";
 import styleCss from "../src/style.css?raw";
 import { theories } from "../content/theories";
+import { SYM_COLORS } from "../src/ui/math";
 
 const contentFiles = import.meta.glob("../content/**/*.ts", {
   query: "?raw",
@@ -82,5 +83,10 @@ describe("R-6 디자인 시스템 2-1 적용 중 토큰 = src/style.css", () => 
 
   it.each(tokens)("%s = %s", (name, value) => {
     expect(css.get(name)).toBe(value);
+  });
+
+  it("수식 기호 색(KaTeX)은 토큰과 같은 값 (DS-38)", () => {
+    const t = new Map(tokens);
+    expect([SYM_COLORS.v, SYM_COLORS.c, SYM_COLORS.gamma]).toEqual([t.get("--sym-v"), t.get("--sym-c"), t.get("--sym-gamma")]);
   });
 });
