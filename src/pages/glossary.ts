@@ -47,7 +47,7 @@ export function glossaryPage(t: Theory): void {
 
   main.append(
     h("h1", {}, `용어집: ${t.title}`),
-    h("p", {}, "이 사이트에서 이름을 붙여 쓰는 말이에요. 처음 나온 곳을 누르면 그 자리로 가요."),
+    h("p", {}, "이 사이트에서 이름을 붙여 쓰는 말입니다. 처음 나온 곳을 누르면 그 자리로 갑니다."),
     h("div", { class: "btn-row", role: "group", "aria-label": "정렬" }, sortBtns),
     h(
       "div",
@@ -71,7 +71,7 @@ export function glossaryPage(t: Theory): void {
       ),
     ),
     h("h2", {}, "이름 대신 쉬운 말로 쓰는 것"),
-    h("p", {}, "아래 개념은 따로 이름을 세우지 않고, 사이트 안에서 쉬운 말로 풀어 써요."),
+    h("p", {}, "아래 개념은 따로 이름을 세우지 않고, 사이트 안에서 쉬운 말로 풀어 씁니다."),
     h(
       "div",
       { class: "table-wrap" },

@@ -99,7 +99,7 @@ export function calcInterval(v: number): CalcStep[] {
 export const valueAt: Record<string, (v: number) => string> = {
   gamma: (v) => `γ = ${approx(gamma(v), 3)}`,
   time: (v) => `땅 100초 동안 기차 시계 ${approx(proper(100, v), 1)}초`,
-  length: (v) => `100 m 기차가 ${approx(contract(100, v), 1)} m로 재져요`,
+  length: (v) => `100 m 기차가 ${approx(contract(100, v), 1)} m로 재집니다`,
   lorentz: (v) => {
     const p = lorentz(10, 6, v);
     return `(10년, 6광년) → (${n(p.t, 2)}년, ${n(Math.abs(p.x) < 1e-12 ? 0 : p.x, 2)}광년)`;

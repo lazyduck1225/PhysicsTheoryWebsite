@@ -1,9 +1,34 @@
 // S-H 사이트 홈 (R-5 FR-X-05, R-6 C-21~C-23·DS-53, screens.md 3-1). 이론이 하나여도 바로 보내지 않는다.
+// 가운데 정렬 대칭 띠와 번호 세 칸은 템플릿처럼 보여서, 왼쪽 정렬 + 실제 수식 하나를 읽어 보이는 예로 바꿨다 (R-2 AVOID-07).
 import { groups } from "../../content/groups";
 import { site } from "../../content/site";
 import { theories, upcoming } from "../../content/theories";
 import { h, url } from "../ui/dom";
-import { layout, SITE_NAME } from "../ui/layout";
+import { chapterHref, formulaHref } from "../ui/formula-card";
+import { layout } from "../ui/layout";
+import { bracedTex, exprEl, inlineMath, mathEl, termLabel, toTex } from "../ui/math";
+
+/** 머리 오른쪽: 실제 수식 하나를 기호 → 묶음 → 식 전체로 읽는 예 (C-23). 문장은 수식 데이터에서 그대로 가져온다 */
+function readingExample(): HTMLElement {
+  const t = theories[0];
+  const f = t.formulas.find((x) => x.id === site.exampleFormula) ?? t.formulas[0];
+  const parts = (f.groups ?? []).map((g) => g.part);
+  const k = f.groups ? f.groups.findIndex((g) => g.part === site.exampleGroup) : -1;
+  const math = k >= 0 ? mathEl(bracedTex(f.expr, parts, k).tex, { display: true, spoken: f.spoken, big: true }) : exprEl(f.expr, f.spoken, true);
+  const rows: [string, Node | string][] = [
+    ["기호", h("span", {}, (f.symbols ?? []).map((s, i) => [i ? " · " : "", inlineMath(toTex(s.sym)), " ", s.plain]))],
+    k >= 0 ? [`묶음 ${termLabel(k)}`, h("span", {}, f.groups![k].plain)] : ["묶음", ""],
+    ["식 전체", f.meaning],
+  ];
+  return h(
+    "figure",
+    { class: "reading-example" },
+    h("figcaption", {}, site.exampleCaption),
+    math,
+    h("dl", {}, rows.map(([dt, dd]) => [h("dt", {}, dt), h("dd", {}, dd)])),
+    h("a", { href: formulaHref(t.id, f.id) }, `${f.code} ${f.name} 수식 카드에서 끝까지 읽기 →`),
+  );
+}
 
 export function homePage(): void {
   const { main } = layout({ home: true });
@@ -12,64 +37,52 @@ export function homePage(): void {
   main.append(
     band(
       "band-light site-hero",
-      h("p", { class: "eyebrow" }, SITE_NAME),
-      h("h1", { class: "site-definition" }, site.definition),
-      h("p", { class: "site-lead" }, site.lead),
       h(
         "div",
-        { class: "btn-row center" },
-        h("a", { class: "btn primary", href: url(`${first.id}/`) }, `${first.title} 시작하기`),
-        h("a", { class: "btn", href: url("about/") + "#verify" }, "검증 방식"),
+        { class: "hero-text" },
+        h("h1", { class: "site-definition" }, site.definition),
+        h("p", { class: "site-lead" }, site.lead),
+        h(
+          "div",
+          { class: "btn-row" },
+          h("a", { class: "btn primary", href: url(`${first.id}/`) }, `${first.title} 시작하기`),
+          h("a", { class: "btn", href: url(`${first.id}/overview/`) }, "개요부터 읽기"),
+        ),
       ),
+      readingExample(),
     ),
     band(
       "band-gray",
       h("h2", { id: "theories", class: "band-title" }, site.theoriesHeading),
       h(
         "ul",
-        { class: "theory-cards" },
-        theories.map((t) =>
-          h(
+        { class: "theory-list" },
+        theories.map((t) => {
+          const g = groups.find((x) => x.name === t.group);
+          return h(
             "li",
-            { class: "theory-card" },
-            h("p", { class: "eyebrow" }, ((g) => (g ? h("a", { href: url(`${g.id}/`) }, `${t.group} 개요`) : t.group))(groups.find((x) => x.name === t.group))),
+            {},
+            h("p", { class: "eyebrow" }, g ? h("a", { href: url(`${g.id}/`) }, t.group) : t.group),
             h("h3", {}, h("a", { href: url(`${t.id}/`) }, t.title)),
             h("p", { class: "sentence-quote" }, `“${t.sentence}”`),
-            h("p", { class: "meta" }, `${t.chapters.length}장 · 수식 ${t.formulas.length}개 · 시뮬레이터로 직접 돌려 보기`),
+            h("ol", { class: "chapter-list" }, t.chapters.map((c, i) => h("li", {}, h("a", { href: chapterHref(t, i + 1) }, `${i + 1}장 ${c.title}`)))),
             h(
               "div",
               { class: "btn-row" },
               h("a", { class: "btn primary", href: url(`${t.id}/`), "aria-label": `${t.title} 시작하기` }, "시작하기"),
-              h("a", { class: "btn", href: url(`${t.id}/overview/`) }, "개요 먼저 읽기"),
+              h("a", { class: "btn", href: url(`${t.id}/overview/`) }, "개요"),
+              h("a", { class: "btn", href: url(`${t.id}/formulas/`) }, `수식 지도 (${t.formulas.length}개)`),
             ),
-          ),
-        ),
-        upcoming.map((u) =>
-          h(
-            "li",
-            { class: "theory-card soon" },
-            h("p", { class: "eyebrow" }, u.group),
-            h("h3", {}, u.title, " ", h("span", { class: "badge" }, "준비 중")),
-            h("p", { class: "meta" }, site.upcomingNote),
-          ),
-        ),
+          );
+        }),
       ),
+      upcoming.length ? h("p", { class: "soon-line" }, upcoming.map((u, i) => [i ? ", " : "", h("b", {}, u.title)]), ` ${site.upcomingNote}`) : null,
     ),
     band(
       "band-light",
-      h("h2", { class: "band-title" }, site.readHeading),
-      h("p", { class: "band-lead" }, site.readLead),
-      h(
-        "ol",
-        { class: "steps3" },
-        site.steps.map((s, i) => h("li", {}, h("span", { class: "n", "aria-hidden": "true" }, String(i + 1)), h("b", {}, s.name), h("p", {}, s.text))),
-      ),
-    ),
-    band(
-      "band-gray",
       h("h2", { class: "band-title" }, site.verifyHeading),
       h("p", { class: "band-lead" }, site.verifyText),
-      h("p", { class: "center" }, h("a", { class: "btn", href: url("about/") + "#verify" }, "검증 방식 자세히")),
+      h("p", {}, h("a", { href: url("about/") + "#verify" }, "검증 방식 자세히 →")),
     ),
   );
 }

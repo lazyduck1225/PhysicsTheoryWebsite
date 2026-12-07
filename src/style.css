@@ -179,12 +179,14 @@ h3 { font-size: 1.125rem; font-weight: 600; margin: 1.25rem 0 .5rem; }
 .block { border-top: 1px solid var(--line); padding: 1.25rem 0; }
 .block:first-child { border-top: 0; }
 .block > .head { font-size: .85rem; font-weight: 600; color: var(--muted); margin-bottom: .5rem; }
-.block.question p { font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.4; margin: 0; }
+.block.question { padding-top: 1.5rem; }
+.block.question p { font-size: 1.375rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.4; margin: 0; }
+.block.clash-block { border-top: 0; padding-top: 0; }
 .clash { display: grid; grid-template-columns: 1fr; gap: .5rem; }
 .clash > div { background: var(--bg); border-radius: var(--radius-md); padding: .75rem 1rem; }
 .clash .label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); }
-.clash .gap { background: var(--surface); border: 1px solid var(--line); }
-@media (min-width: 40rem) { .clash { grid-template-columns: 1fr 1fr; } .clash .gap { grid-column: 1 / -1; } }
+.clash-block > .gap { margin: .6rem 0 0; color: var(--muted); }
+@media (min-width: 40rem) { .clash { grid-template-columns: 1fr 1fr; } }
 
 /* 예측 선택지 (C-04) */
 .choices { display: grid; gap: .4rem; margin: .5rem 0; padding: 0; border: 0; }
@@ -197,6 +199,7 @@ h3 { font-size: 1.125rem; font-weight: 600; margin: 1.25rem 0 .5rem; }
 .choice.correct { border-color: var(--ok); border-width: 2px; }
 .choice.wrong { border-color: var(--bad); border-width: 2px; }
 .verdict { font-weight: 600; }
+.pick-hint { font-size: .875rem; color: var(--muted); align-self: center; }
 .verdict.ok { color: var(--ok); }
 .verdict.bad { color: var(--bad); }
 .result { border-left: 4px solid var(--ink); padding: .75rem 1rem; background: var(--bg); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin: .75rem 0; }
@@ -209,13 +212,19 @@ table.compare th { background: var(--bg); font-weight: 600; }
 .try::before { content: "이걸 해 보세요 · "; font-weight: 600; color: var(--ink); }
 
 details { margin: .5rem 0; }
-details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--ink); }
+/* 접힘: display:flex가 기본 삼각형을 지우므로 표시를 직접 그린다 (빈 제목처럼 보이던 문제) */
+details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--accent); list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "›"; display: inline-block; width: 1em; text-align: center; transition: transform .15s; }
+details[open] > summary::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { details > summary::before { transition: none; } }
 .why { border-left: 3px solid var(--line); padding-left: .75rem; }
 .analogy { display: grid; gap: .35rem; background: var(--bg); border-radius: var(--radius-md); padding: .75rem 1rem; margin: .75rem 0; }
 .analogy .label { font-weight: 600; margin-right: .3rem; }
 .keep ul { margin: 0; padding-left: 0; list-style: none; }
-.keep li::before { content: "✓ "; font-weight: 600; }
-.keep li { background: color-mix(in srgb, var(--mark) 35%, transparent); color: var(--mark-ink); padding: .3rem .6rem; margin: .35rem 0; border-radius: var(--radius-sm); }
+.keep > ul > li { border-left: 3px solid var(--ink); padding: .1rem 0 .1rem .75rem; margin: .5rem 0; }
+.keep > div { margin-top: 1.25rem; }
+.keep > div > .head { font-size: .85rem; font-weight: 600; color: var(--muted); }
 .unknowns { margin: .5rem 0 0; padding: 0; list-style: none; }
 .unknowns li { margin: .35rem 0; }
 .badge { display: inline-block; font-size: .8rem; font-weight: 600; padding: .05rem .6rem; border-radius: var(--radius-pill); border: 1px solid var(--muted); color: var(--muted); margin-right: .35rem; white-space: nowrap; }
@@ -244,7 +253,11 @@ details > summary { cursor: pointer; min-height: 44px; display: flex; align-item
 .symbols li { background: var(--bg); border: 1px solid transparent; border-radius: var(--radius-md); padding: .5rem .75rem; }
 .symbols li.on { border-color: var(--ink); background: var(--accent-soft); }
 .groups { padding: 0; list-style: none; counter-reset: g; }
-.groups li { display: grid; grid-template-columns: auto 1fr; gap: .5rem; align-items: center; border-bottom: 1px solid var(--line); padding: .35rem 0; }
+.groups li { border-bottom: 1px solid var(--line); }
+.group-row { display: grid; grid-template-columns: 1.5rem 1fr; gap: .5rem; align-items: center; width: 100%; min-height: 44px; padding: .35rem .5rem; background: none; border: 0; border-radius: var(--radius-sm); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.group-row:hover { background: var(--bg); }
+.group-row[aria-pressed="true"] { background: var(--accent-soft); }
+.groups-shown { min-height: 9rem; display: flex; align-items: flex-end; justify-content: center; }
 .groups .num { font-weight: 600; color: var(--accent); }
 .groups .plain.hidden { visibility: hidden; }
 .calc { padding-left: 1.25rem; }
@@ -347,17 +360,35 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .shell.home { display: block; min-height: 0; }
 .page.home { display: block; padding: 0; }
 .page.home main { max-width: none; padding: 0; }
-.band { padding: 5rem 1.5rem; }
+.band { padding: 4rem 1.5rem; }
 .band-light { background: var(--surface); }
 .band-gray { background: var(--bg); }
 .band-inner { max-width: 64rem; margin: 0 auto; }
-.band-title { text-align: center; font-size: 1.75rem; margin: 0 0 .75rem; }
-.band-lead { text-align: center; color: var(--muted); max-width: 40rem; margin: 0 auto 2.5rem; font-size: 1.0625rem; }
-.center { text-align: center; justify-content: center; }
-.site-hero { text-align: center; }
-.site-hero .eyebrow { margin: 0; font-weight: 600; color: var(--muted); }
-.site-definition { font-size: clamp(1.75rem, 3.6vw, 2.5rem); line-height: 1.25; letter-spacing: -.015em; margin: .75rem auto 1rem; max-width: 48rem; }
-.site-lead { color: var(--muted); font-size: 1.0625rem; max-width: 36rem; margin: 0 auto 2rem; }
+.band-title { font-size: 1.5rem; margin: 0 0 1rem; }
+.band-lead { color: var(--ink); max-width: 44rem; margin: 0 0 1rem; }
+.site-hero .band-inner { display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1fr); align-items: center; }
+@media (min-width: 56rem) { .site-hero .band-inner { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4rem; } }
+.site-definition { font-size: clamp(1.75rem, 3.6vw, 2.5rem); line-height: 1.25; letter-spacing: -.015em; margin: 0 0 1rem; }
+.site-lead { color: var(--muted); font-size: 1.0625rem; max-width: 34rem; margin: 0 0 1.75rem; }
+.reading-example { margin: 0; background: var(--bg); border-radius: var(--radius-lg); padding: 1.5rem 1.75rem; }
+.reading-example figcaption { font-size: .8125rem; font-weight: 600; color: var(--muted); }
+.reading-example .math { margin: .5rem 0 1rem; }
+.reading-example dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; margin: 0 0 1rem; font-size: .9375rem; }
+.reading-example dt { font-weight: 600; color: var(--muted); }
+.reading-example dd { margin: 0; }
+.reading-example > a { font-size: .9375rem; font-weight: 600; }
+.theory-list { list-style: none; margin: 0; padding: 0; }
+.theory-list > li { border-top: 1px solid var(--line); padding: 1.5rem 0 0; }
+.theory-list .eyebrow { margin: 0; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.theory-list .eyebrow a { color: inherit; }
+.theory-list h3 { font-size: 1.375rem; margin: .25rem 0 .5rem; }
+.theory-list h3 a { color: var(--ink); text-decoration: none; }
+.theory-list .sentence-quote { margin: 0 0 1rem; max-width: 44rem; }
+.chapter-list { list-style: none; margin: 0 0 1.25rem; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .9375rem; }
+.chapter-list a { color: var(--ink); }
+.soon-line { margin: 1.5rem 0 0; color: var(--muted); }
+.soon-line b { color: var(--ink); font-weight: 600; }
+/* 개요 묶음 페이지가 쓰는 이론 카드 */
 .theory-cards { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 48rem) { .theory-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .theory-card { display: flex; flex-direction: column; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 2rem; }
@@ -370,13 +401,7 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .theory-card.soon { background: var(--bg); border-style: dashed; }
 .theory-card.soon h3 { color: var(--muted); }
 .theory-card.soon .badge { vertical-align: middle; }
-.steps3 { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 48rem) { .steps3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; } .steps3 li + li { border-left: 1px solid var(--line); } }
-.steps3 li { padding: 0 1.5rem; text-align: center; }
-.steps3 .n { display: block; font-size: 2rem; font-weight: 600; color: var(--muted); line-height: 1.2; }
-.steps3 b { display: block; font-weight: 600; font-size: 1.0625rem; margin: .25rem 0; }
-.steps3 p { margin: 0; color: var(--muted); }
-@media (max-width: 40rem) { .band { padding: 3rem 1rem; } }
+@media (max-width: 40rem) { .band { padding: 2.5rem 1rem; } }
 
 /* ── 개요 (R-6 C-24) ── */
 .facts { display: grid; gap: 1px; grid-template-columns: minmax(0, 1fr); margin: 1.5rem 0; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
@@ -400,3 +425,4 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .ov-section ul { padding-left: 1.25rem; }
 .ov-section li { margin: .5rem 0; }
 .ov-section ul.theory-cards { padding: 0; }
+.math-stack .math { margin: .15rem 0; }

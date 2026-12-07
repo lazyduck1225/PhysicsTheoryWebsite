@@ -50,7 +50,7 @@ function html(p: Page): string {
   <title>${esc(p.title)}</title>
 </head>
 <body${attrs}>
-  <noscript>이 사이트의 그림과 시뮬레이터는 자바스크립트가 있어야 움직여요.</noscript>
+  <noscript>이 사이트의 그림과 시뮬레이터는 자바스크립트가 있어야 움직입니다.</noscript>
   <script type="module" src="/src/entry.ts"></script>
 </body>
 </html>

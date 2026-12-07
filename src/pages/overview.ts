@@ -65,7 +65,7 @@ export function groupPage(id: string): void {
         ),
         upcoming
           .filter((u) => u.group === g.name)
-          .map((u) => h("li", { class: "theory-card soon" }, h("h3", {}, u.title, " ", h("span", { class: "badge" }, "준비 중")), h("p", { class: "meta" }, "지금 만들고 있어요."))),
+          .map((u) => h("li", { class: "theory-card soon" }, h("h3", {}, u.title, " ", h("span", { class: "badge" }, "준비 중")), h("p", { class: "meta" }, "지금 만들고 있습니다."))),
       ),
     ),
     ...(members[0] ? [pager(undefined, { href: url(`${members[0].id}/overview/`), label: `${members[0].title} 개요` })] : []),

@@ -117,7 +117,7 @@ function draw(f: Frame, withBall: boolean): void {
       cell("승객이 잰 공", `${fix(BALL, 2)}c`),
       cell("땅에서 잰 공", `${plain(w, 3)}c`),
       cell("그냥 더하면", `${fix(BALL + v, 3)}c`),
-      h("span", { class: "muted" }, "공은 기차 속도가 얹혀요. 빠를 때 조금 덜 얹히는 이야기는 1장 끝에서 해요."),
+      h("span", { class: "muted" }, "공은 기차 속도가 얹힙니다. 빠를 때 조금 덜 얹히는 이야기는 1장 끝에서 합니다."),
     );
   } else {
     f.readout.replaceChildren(

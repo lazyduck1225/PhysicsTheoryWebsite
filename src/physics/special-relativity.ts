@@ -7,7 +7,7 @@
 /** 속도가 빛 속도 이상이면 계산을 막는다 (FR-S-06). */
 function assertSubluminal(v: number): void {
   if (!Number.isFinite(v) || Math.abs(v) >= 1) {
-    throw new RangeError(`속도는 -1 < v < 1 이어야 해요 (받은 값: ${v}). 질량이 있으면 빛 속도에 닿을 수 없어요.`);
+    throw new RangeError(`속도는 -1 < v < 1 이어야 합니다 (받은 값: ${v}). 질량이 있으면 빛 속도에 닿을 수 없습니다.`);
   }
 }
 
@@ -70,8 +70,8 @@ export function interval(t: number, x: number): number {
 
 /** (덤) 속도 합성 w = (u + v)/(1 + uv). u = 1(빛)도 받는다: 결과는 항상 1. */
 export function add(u: number, v: number): number {
-  if (Math.abs(u) > 1 || Math.abs(v) > 1) throw new RangeError("속도는 빛 속도를 넘을 수 없어요.");
-  if (Math.abs(u) === 1 && Math.abs(v) === 1 && u === -v) throw new RangeError("빛과 반대 방향 빛의 합성은 정의되지 않아요.");
+  if (Math.abs(u) > 1 || Math.abs(v) > 1) throw new RangeError("속도는 빛 속도를 넘을 수 없습니다.");
+  if (Math.abs(u) === 1 && Math.abs(v) === 1 && u === -v) throw new RangeError("빛과 반대 방향 빛의 합성은 정의되지 않습니다.");
   return (u + v) / (1 + u * v);
 }
 

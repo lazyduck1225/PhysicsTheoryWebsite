@@ -66,12 +66,12 @@ function stoneDrop(): HTMLElement {
       f.readout.replaceChildren(
         cell("기차", u === 0 ? "멈춤" : `시속 ${u} km`),
         cell("승객이 잰 길", "곧게 아래로"),
-        cell("땅에서 잰 길", u === 0 ? "곧게 아래로" : "앞쪽으로 휘어져요"),
+        cell("땅에서 잰 길", u === 0 ? "곧게 아래로" : "앞쪽으로 휘어집니다"),
       );
     },
     extra: (f) => [
       slider(f, "u", { min: 0, max: 300, step: 10, text: kmh, aria: "기차 빠르기 (시속 km)", onChange: () => f.reset() }),
-      h("p", { class: "muted" }, "작은 점은 같은 시간 간격마다 찍은 돌의 자리예요."),
+      h("p", { class: "muted" }, "작은 점은 같은 시간 간격마다 찍은 돌의 자리입니다."),
     ],
   }).root;
 }
@@ -111,14 +111,14 @@ function ballToss(): HTMLElement {
       const landed = f.t >= 1;
       f.readout.replaceChildren(
         cell("기차", u === 0 ? "멈춤" : `시속 ${u} km`),
-        cell("속도", braking ? "던지는 동안 줄어요 (브레이크)" : "일정해요"),
-        cell("공이 떨어진 곳", !landed ? "—" : braking ? "앞쪽으로 쏠렸어요" : "던진 손"),
+        cell("속도", braking ? "던지는 동안 줍니다 (브레이크)" : "일정합니다"),
+        cell("공이 떨어진 곳", !landed ? "—" : braking ? "앞쪽으로 쏠렸습니다" : "던진 손"),
       );
     },
     extra: (f) => [
       slider(f, "u", { min: 0, max: 300, step: 10, text: kmh, aria: "기차 빠르기 (시속 km)", onChange: () => f.reset() }),
       h("div", { class: "btn-row" }, toggle("던지는 동안 브레이크 밟기", f, "brake", () => (f.t = 0))),
-      h("p", { class: "muted" }, "멈춘 기차에서는 브레이크를 밟아도 속도가 안 바뀌니 공도 그대로예요."),
+      h("p", { class: "muted" }, "멈춘 기차에서는 브레이크를 밟아도 속도가 안 바뀌니 공도 그대로입니다."),
     ],
   }).root;
 }
@@ -169,7 +169,7 @@ function twoCities(): HTMLElement {
         cell("빛을 보낸 곳", p === 0 ? "서울" : p === 1 ? "부산" : Math.abs(p - 0.5) < 1e-9 ? "한가운데" : `서울에서 ${fix(p * 100, 0)}% 지점`),
         cell(
           "두 시계",
-          !done ? "—" : gap < 1e-9 ? "같은 시각이에요" : `${early} 시계가 ${fix(gap, 2)}만큼 앞서요`,
+          !done ? "—" : gap < 1e-9 ? "같은 시각입니다" : `${early} 시계가 ${fix(gap, 2)}만큼 앞섭니다`,
         ),
       );
     },
@@ -178,11 +178,11 @@ function twoCities(): HTMLElement {
         min: 0,
         max: 1,
         step: 0.05,
-        text: (p) => (p === 0 ? "빛을 서울에서 보내요" : p === 1 ? "빛을 부산에서 보내요" : Math.abs(p - 0.5) < 1e-9 ? "빛을 한가운데서 보내요" : `빛을 서울에서 ${fix(p * 100, 0)}% 지점에서 보내요`),
+        text: (p) => (p === 0 ? "빛을 서울에서 보냅니다" : p === 1 ? "빛을 부산에서 보냅니다" : Math.abs(p - 0.5) < 1e-9 ? "빛을 한가운데서 보냅니다" : `빛을 서울에서 ${fix(p * 100, 0)}% 지점에서 보냅니다`),
         aria: "빛을 보내는 자리 (서울 0 ~ 부산 1)",
         onChange: () => f.reset(),
       }),
-      h("p", { class: "muted" }, "시간은 빛이 서울에서 부산까지 가는 시간을 1로 쳐요. 빛이 닿는 순간 그 도시 시계를 12시로 맞춰요."),
+      h("p", { class: "muted" }, "시간은 빛이 서울에서 부산까지 가는 시간을 1로 칩니다. 빛이 닿는 순간 그 도시 시계를 12시로 맞춥니다."),
     ],
   }).root;
 }
@@ -198,7 +198,7 @@ function wheels(): HTMLElement {
     speed: { v0: 0.6, max: 0.99 },
     observer: { ground: "땅", train: "승객" },
     legend: ["ground", "train"],
-    legendNames: { ground: "레일 (땅에 붙어 있어요)", train: "기차와 바퀴" },
+    legendNames: { ground: "레일 (땅에 붙어 있습니다)", train: "기차와 바퀴" },
     opt: { wrong: false },
     draw: (f) => {
       const g = gamma(f.v);
@@ -227,7 +227,7 @@ function wheels(): HTMLElement {
       const off = Math.abs(railGap - wheelGap) > 0.5;
       if (off) {
         f.svg.append(
-          label(320, 30, groundView ? "바퀴가 레일 안쪽으로 빠져요" : "바퀴가 레일 바깥쪽으로 빠져요", "", "middle"),
+          label(320, 30, groundView ? "바퀴가 레일 안쪽으로 빠집니다" : "바퀴가 레일 바깥쪽으로 빠집니다", "", "middle"),
         );
       }
       f.svg.append(label(320, 215, `길이 ${fix(trainLen / L0, 3)}배 · 폭 ${fix(wheelGap / G, 3)}배 (멈춰 있을 때와 비교)`, "small", "middle"));

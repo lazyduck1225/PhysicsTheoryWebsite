@@ -2,7 +2,7 @@
 import type { Term, Theory } from "../../content/types";
 import { h } from "./dom";
 import { chapterHref, formulaHref } from "./formula-card";
-import { exprEl } from "./math";
+import { exprStack } from "./math";
 
 export interface RailFor {
   formulas?: string[];
@@ -22,7 +22,7 @@ export function railFor(t: Theory, r: RailFor): { title: string; body: Node[] }[
         "a",
         { class: "mini", href: formulaHref(t.id, f.id) },
         h("span", { class: "mini-head" }, h("b", {}, f.code), ` ${f.name}`),
-        exprEl(f.expr, f.spoken),
+        exprStack(f.expr, f.spoken),
         f.valueAt ? h("span", { class: "mini-val" }, `0.6c에서 ${f.valueAt(0.6)}`) : null,
       ),
     );

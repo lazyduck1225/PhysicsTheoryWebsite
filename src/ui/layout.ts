@@ -218,8 +218,8 @@ function footer(): HTMLElement {
       h(
         "div",
         { class: "footer-bottom" },
-        h("p", {}, `© ${year} ${SITE_NAME}(가제) · 돈을 받지 않고 만들어요`),
-        h("p", {}, "전공자 감수 전이에요. ", h("a", { href: url("about/") + "#verify" }, "어떻게 확인하나요")),
+        h("p", {}, `© ${year} ${SITE_NAME}(가제) · 돈을 받지 않고 만듭니다`),
+        h("p", {}, "전공자 감수 전입니다. ", h("a", { href: url("about/") + "#verify" }, "어떻게 확인합니까")),
       ),
     ),
   );
