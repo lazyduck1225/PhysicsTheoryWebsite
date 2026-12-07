@@ -59,7 +59,9 @@ export function layout(o: LayoutOpts): Frame {
   const crumbs = breadcrumb(o);
   const rail = h("aside", { class: "rail", "aria-label": "관련 수식과 이론", hidden: true });
   const shade = h("div", { class: "shade", hidden: true });
-  const shell = h("div", { class: o.wide ? "shell wide" : "shell" }, side, h("div", { class: "content" }, crumbs, main), rail);
+  // 본문 영역(본문 + 보조 칸)은 흰 판으로 왼쪽 메뉴와 구분한다 (R-6 DS-07, DS-50)
+  const page = h("div", { class: "page" }, h("div", { class: "content" }, crumbs, main), rail);
+  const shell = h("div", { class: o.wide ? "shell wide" : "shell" }, side, page);
   document.body.replaceChildren(top, shell, shade, footer());
 
   // 모바일 서랍 (NFR-R-03): 메뉴 버튼으로 열고, Esc·막·링크로 닫는다
@@ -86,14 +88,21 @@ function sideNav(o: LayoutOpts): HTMLElement {
   const groups = [...new Set([...theories.map((t) => t.group), ...upcoming.map((u) => u.group)])];
   const item = (href: string, label: Node | string, current: boolean, cls?: string) =>
     h("li", {}, h("a", { href, class: cls ?? null, "aria-current": current ? "page" : null }, label));
-  const tree = groups.map((g) =>
-    h(
-      "li",
-      { class: "group" },
-      h("span", { class: "group-name" }, g),
-      h(
+  const tree = groups.map((g, gi) => {
+    // 묶음 이름을 누르면 접고 편다 (FR-W-02). 접힘은 이 브라우저에만 기억한다
+    const key = `nav-collapsed:${g}`;
+    let collapsed = false;
+    try {
+      collapsed = localStorage.getItem(key) === "1";
+    } catch {
+      /* 저장소를 못 쓰면 늘 펼침 */
+    }
+    const listId = `nav-group-${gi}`;
+    const arrow = h("span", { class: "arrow", "aria-hidden": "true" }, collapsed ? "▸" : "▾");
+    const btn = h("button", { type: "button", class: "group-name", "aria-expanded": String(!collapsed), "aria-controls": listId }, arrow, g);
+    const list = h(
         "ul",
-        {},
+        { id: listId, hidden: collapsed },
         theories
           .filter((t) => t.group === g)
           .map((t) => {
@@ -122,9 +131,20 @@ function sideNav(o: LayoutOpts): HTMLElement {
         upcoming
           .filter((u) => u.group === g)
           .map((u) => h("li", { class: "theory-item soon" }, h("span", { class: "theory-name" }, u.title), h("span", { class: "badge" }, "준비 중"))),
-      ),
-    ),
-  );
+      );
+    btn.addEventListener("click", () => {
+      const open = list.hidden;
+      list.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      arrow.textContent = open ? "▾" : "▸";
+      try {
+        localStorage.setItem(key, open ? "0" : "1");
+      } catch {
+        /* 기억 못 해도 접기는 된다 */
+      }
+    });
+    return h("li", { class: "group" }, btn, list);
+  });
   return h("nav", { class: "side", id: "side-nav", "aria-label": "이론과 챕터" }, h("ul", {}, tree));
 }
 
