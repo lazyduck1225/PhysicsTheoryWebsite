@@ -20,7 +20,7 @@
 
 | # | 제목 | 만든 곳 | 연도 | 출처 URL | 라이선스 | 파일 | 용도 | 화면 표기 |
 |---|---|---|---|---|---|---|---|---|
-| P1 | Rings of Relativity (GAL-CLUS-022058s, "Molten Ring", potw2050a) | ESA/Hubble & NASA, S. Jha (Acknowledgement: L. Shatz) | 2020 | https://esahubble.org/images/potw2050a/ | CC BY 4.0 (https://esahubble.org/copyright/) | `public/images/home-banner.jpg` (1920×1200 wallpaper 판) | 홈 대배너 (R-5 FR-X-10). 캡션은 R-4 SR-H-15 | "사진: ESA/Hubble & NASA, S. Jha · CC BY 4.0" + 원본 링크 |
+| P1 | Pandora's Cluster (Abell 2744), weic2305a | NASA, ESA, CSA, I. Labbe (Swinburne), R. Bezanson (U. Pittsburgh), A. Pagan (STScI) | 2023 | https://esawebb.org/images/weic2305a/ | CC BY 4.0 (https://esawebb.org/copyright/) | `public/images/home-banner.jpg` (Screensize JPEG 1280×974를 1280×480으로 가로 띠 자름) | 홈 대배너 (R-5 FR-X-10). 캡션은 R-4 SR-H-15 | "사진: NASA, ESA, CSA, I. Labbe, R. Bezanson, A. Pagan · CC BY 4.0" + 원본 링크 |
 
 ## 링크만 둔 자료
 
