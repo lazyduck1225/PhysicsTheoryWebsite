@@ -5,7 +5,7 @@ import { h } from "../ui/dom";
 import { layout } from "../ui/layout";
 
 export function aboutPage(): void {
-  const { main } = layout({ theory: theories.length === 1 ? theories[0] : undefined, nav: "about" });
+  const { main } = layout({ theory: theories.length === 1 ? theories[0] : undefined, nav: "about", here: about.title });
   main.append(
     h("h1", {}, about.title),
     h("p", { class: "opening" }, about.lead),

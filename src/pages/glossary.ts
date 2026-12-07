@@ -14,7 +14,7 @@ const where = (t: Theory, e: GlossaryEntry): string => {
 };
 
 export function glossaryPage(t: Theory): void {
-  const { main } = layout({ theory: t, nav: "glossary", wide: true });
+  const { main } = layout({ theory: t, nav: "glossary", wide: true, here: "용어집" });
   const entries = glossary(t);
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
   const body = h("tbody", {});

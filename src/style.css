@@ -42,7 +42,7 @@ input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--ink); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ── 공통 틀 (screens.md 3절) ── */
-.topbar { position: sticky; top: 0; z-index: 20; display: flex; gap: .75rem; align-items: center; padding: .6rem 1.5rem; background: var(--surface); }
+.topbar { position: sticky; top: 0; z-index: 25; display: flex; gap: .75rem; align-items: center; padding: .6rem 1.5rem; background: var(--surface); }
 .topbar .brand { font-weight: 800; letter-spacing: -.02em; text-decoration: none; color: var(--ink); }
 .topbar .theory { color: var(--muted); text-decoration: none; font-weight: 600; font-size: .9rem; padding: .2rem .7rem; border-radius: var(--radius-pill); background: var(--bg); }
 .topbar nav { margin-left: auto; display: flex; gap: .25rem; }
@@ -52,31 +52,91 @@ input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--ink); }
 .topbar .brand, .topbar .theory { white-space: nowrap; }
 @media (max-width: 40rem) { .topbar { position: static; } .topbar nav { margin-left: -.6rem; width: 100%; } }
 .topbar nav a[aria-current="page"] { background: var(--ink); color: var(--surface); }
-main { max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 7rem; }
-main.wide { max-width: 64rem; }
+main { max-width: 46rem; margin: 0 auto; padding: 0 0 4rem; }
+main.wide { max-width: none; }
 h1 { font-size: clamp(1.6rem, 3.6vw, 2.25rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.3; margin: .5rem 0 1rem; }
 h2 { font-size: 1.4rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.35; margin: 2.25rem 0 .75rem; }
 [id] { scroll-margin-top: 4.5rem; }
 /* Tab으로 옮긴 초점이 위 상단바·아래 챕터 지도에 가리지 않게 (WCAG 2.4.11, B7-2) */
-html { scroll-padding-top: 4.5rem; scroll-padding-bottom: 5.5rem; }
-@media (max-width: 40rem) { html { scroll-padding-top: 1rem; scroll-padding-bottom: 4.5rem; } }
+html { scroll-padding-top: 4.5rem; scroll-padding-bottom: 1rem; }
+@media (max-width: 40rem) { html { scroll-padding-top: 1rem; } }
 .visually-hidden:focus { position: static; width: auto; height: auto; clip: auto; }
 h3 { font-size: 1.1rem; font-weight: 700; margin: 1.25rem 0 .5rem; }
 
-.chapter-map { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line); padding: .4rem .75rem; }
-.chapter-map ol { display: flex; gap: .25rem; margin: 0 auto; padding: 0; list-style: none; max-width: 64rem; overflow-x: auto; }
-.chapter-map a { display: block; white-space: nowrap; padding: .35rem .9rem; border-radius: var(--radius-pill); text-decoration: none; color: var(--ink); border: 1px solid transparent; font-size: .9rem; font-weight: 600; min-height: 44px; line-height: 2; }
-.chapter-map a:hover { background: var(--bg); }
-.chapter-map a.linked { border-color: var(--ink); background: var(--accent-soft); }
-.chapter-map a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.chapter-map .label { color: var(--muted); font-size: .8rem; padding: 0 .25rem; align-self: center; white-space: nowrap; }
-.map-toggle { display: none; width: 100%; min-height: 44px; text-align: left; background: none; border: 0; font: inherit; font-weight: 600; color: var(--ink); padding: .25rem .5rem; }
-@media (max-width: 40rem) {
-  .map-toggle { display: block; }
-  .chapter-map ol { display: none; }
-  .chapter-map.open ol { display: flex; flex-direction: column; max-height: 60vh; overflow-y: auto; }
-  .chapter-map.open .label { display: none; }
+/* 경로는 본문 글줄과 같은 폭에 맞춘다 (아래 .content > .crumbs) */
+/* ── 페이지 틀 (R-6 DS-50~52, C-12·C-17~C-20) ── */
+.menu-btn { display: none; min-height: 44px; padding: .4rem .9rem; border: 1px solid var(--ink); border-radius: var(--radius-pill); background: var(--surface); font-weight: 600; cursor: pointer; }
+.shell { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 2rem; max-width: 90rem; margin: 0 auto; padding: 1.5rem 1.5rem 0; align-items: start; }
+.shell.has-rail { grid-template-columns: 16rem minmax(0, 1fr); }
+.content { min-width: 0; }
+.rail { display: none; }
+@media (min-width: 80rem) {
+  .shell.has-rail { grid-template-columns: 16rem minmax(0, 1fr) 18rem; }
+  .rail:not([hidden]) { display: block; }
 }
+/* 왼쪽 메뉴 (C-12) */
+.side { position: sticky; top: 4.5rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; padding: .25rem .25rem 1rem 0; }
+.side ul { list-style: none; margin: 0; padding: 0; }
+.side .group-name { display: block; font-size: .8rem; font-weight: 700; color: var(--muted); margin: .25rem .75rem .5rem; }
+.side .theory-item { margin-bottom: .75rem; }
+.side .theory-name { display: block; font-weight: 800; letter-spacing: -.01em; color: var(--ink); text-decoration: none; padding: .45rem .75rem; border-radius: var(--radius-md); }
+.side a.theory-name:hover { background: var(--accent-soft); }
+.side .pages { margin-top: .15rem; padding-left: .5rem; border-left: 1px solid var(--line); margin-left: .9rem; }
+.side .pages a { display: flex; align-items: center; min-height: 40px; padding: .35rem .75rem; border-radius: var(--radius-md); color: var(--ink); text-decoration: none; font-size: .95rem; line-height: 1.4; }
+.side .pages a:hover { background: var(--accent-soft); }
+.side .pages .num { display: inline-block; min-width: 1.4rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.side .pages a.linked { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--ink); }
+.side .pages a[aria-current="page"] { background: var(--ink); color: var(--surface); font-weight: 700; box-shadow: none; }
+.side .pages a[aria-current="page"] .num { color: var(--surface); }
+.side .soon { display: flex; align-items: center; gap: .4rem; }
+.side .soon .theory-name { color: var(--muted); padding-right: 0; }
+.shade { position: fixed; inset: 0; z-index: 30; background: color-mix(in srgb, var(--ink) 45%, transparent); }
+@media (max-width: 64rem) {
+  .menu-btn { display: inline-flex; align-items: center; }
+  .shell, .shell.has-rail { grid-template-columns: minmax(0, 1fr); padding: 1rem 1rem 0; }
+  .side { position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; width: min(20rem, 86vw); max-height: none; background: var(--surface); padding: 1.25rem 1rem; transform: translateX(-105%); transition: transform .2s; visibility: hidden; }
+  body.nav-open .side { transform: none; visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .side { transition: none; } }
+/* 경로 (C-19) */
+.crumbs ol { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; margin: 0 0 1rem; padding: 0; font-size: .875rem; color: var(--muted); }
+.crumbs li + li::before { content: "›"; margin-right: .25rem; }
+.crumbs a { color: var(--muted); }
+.crumbs b { color: var(--ink); font-weight: 700; }
+/* 장 머리 띠 (C-20) */
+.page-head { background: var(--surface); border-radius: var(--radius-xl); padding: 1.75rem 1.5rem; margin: 0 0 1.5rem; }
+.page-head .eyebrow { margin: 0; font-weight: 600; color: var(--muted); }
+.page-head h1 { margin: .35rem 0 .75rem; }
+.page-head .opening { margin: 0 0 1rem; }
+.section-pills { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.section-pills a { display: inline-flex; align-items: center; min-height: 40px; padding: .3rem .9rem; border-radius: var(--radius-pill); background: var(--bg); color: var(--ink); text-decoration: none; font-size: .9rem; font-weight: 600; }
+.section-pills a:hover { background: var(--accent-soft); }
+@media (min-width: 48rem) { .page-head { padding: 2.25rem 2.5rem; } }
+/* 오른쪽 보조 칸 (C-18) */
+.rail { position: sticky; top: 4.5rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; padding-bottom: 1rem; }
+.rail section { margin-bottom: 1.25rem; }
+.rail h2 { font-size: .8rem; font-weight: 700; color: var(--muted); margin: 0 0 .5rem; letter-spacing: 0; }
+.rail .mini { display: block; background: var(--surface); border-radius: var(--radius-md); padding: .75rem .9rem; margin-bottom: .5rem; color: var(--ink); text-decoration: none; border: 1px solid transparent; }
+.rail .mini:hover, .rail .mini:focus-visible { border-color: var(--ink); }
+.rail .mini-head { display: block; font-size: .9rem; }
+.rail .mini .math { font-size: .95rem; padding: .15rem 0; }
+.rail .mini .math .katex-display { margin: .35rem 0; text-align: left; }
+.rail .mini .math .katex-display > .katex { text-align: left; }
+.rail .mini-val { display: block; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rail-term { background: var(--surface); border-radius: var(--radius-md); padding: .75rem .9rem; margin: 0; font-size: .9rem; line-height: 1.55; }
+.rail-link { display: block; padding: .45rem .9rem; margin-bottom: .35rem; border-radius: var(--radius-md); background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; font-size: .9rem; }
+.rail-link:hover { background: var(--accent-soft); }
+/* 푸터 (C-17) */
+.footer { background: var(--ink); color: var(--bg); margin-top: 3rem; padding: 3rem 1.5rem; }
+.footer-inner { max-width: 90rem; margin: 0 auto; display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) { .footer-inner { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); } }
+.footer p { margin: 0 0 .5rem; font-size: .9rem; line-height: 1.6; }
+.footer .name { font-weight: 800; font-size: 1.05rem; color: var(--surface); }
+.footer .head { font-weight: 700; color: var(--surface); }
+.footer ul { list-style: none; margin: 0; padding: 0; }
+.footer li { margin: .35rem 0; font-size: .9rem; }
+.footer a { color: var(--surface); }
+.footer :focus-visible { outline-color: var(--surface); }
 
 /* ── 첫 화면: 뼈대 문장 (C-01) ── */
 .hero { background: var(--surface); border-radius: var(--radius-xl); padding: 2rem 1.5rem; margin: 0 0 1.5rem; }
@@ -261,3 +321,5 @@ table.glossary { background: var(--surface); border-radius: var(--radius-xl); ov
 table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); padding: .75rem 1rem; text-align: left; vertical-align: top; }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+.content > .crumbs { max-width: 46rem; margin: 0 auto; }
+.shell.wide .content > .crumbs { max-width: none; }

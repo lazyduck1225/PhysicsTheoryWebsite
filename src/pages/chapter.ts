@@ -4,7 +4,8 @@ import { createSim } from "../sims";
 import { renderBlocks } from "../ui/blocks";
 import { h, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref } from "../ui/formula-card";
-import { layout, pager } from "../ui/layout";
+import { layout, pager, setRail } from "../ui/layout";
+import { railFor } from "../ui/rail";
 import { circled } from "../ui/math";
 import { para } from "../ui/terms";
 import { ctxAfterChapter, ctxAtSection } from "./terms-at";
@@ -12,18 +13,23 @@ import { ctxAfterChapter, ctxAtSection } from "./terms-at";
 export function chapterPage(t: Theory, slug: string): void {
   const n = t.chapters.findIndex((c) => c.slug === slug) + 1;
   const c = t.chapters[n - 1];
-  const { main } = layout({ theory: t, chapter: n });
+  const { main, rail } = layout({ theory: t, chapter: n, here: `${n}장 ${c.title}` });
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
 
   const pieceNames = c.pieces.map((k) => circled(k - 1)).join("");
+  // 장 머리 띠 (FR-W-06, R-6 C-20)
   main.append(
-    h("p", { class: "muted" }, `${n}장 · 맨 위 문장의 조각 ${pieceNames}`),
-    h("h1", {}, c.title),
-    h("p", { class: "opening" }, c.opening, " ", h("a", { href: url(`${t.id}/#piece-${c.pieces[0]}`) }, "첫 화면에서 보기")),
     h(
-      "nav",
-      { "aria-label": "이 장의 섹션" },
-      h("ol", {}, c.sections.map((s, i) => h("li", {}, h("a", { href: `#s${i + 1}` }, s.title)))),
+      "header",
+      { class: "page-head" },
+      h("p", { class: "eyebrow" }, `${n}장 · 맨 위 문장의 조각 ${pieceNames}`),
+      h("h1", {}, c.title),
+      h("p", { class: "opening" }, c.opening, " ", h("a", { href: url(`${t.id}/#piece-${c.pieces[0]}`) }, "첫 화면에서 보기")),
+      h(
+        "nav",
+        { "aria-label": "이 장의 섹션" },
+        h("ol", { class: "section-pills" }, c.sections.map((s, i) => h("li", {}, h("a", { href: `#s${i + 1}` }, `${i + 1}. ${s.title}`)))),
+      ),
     ),
   );
 
@@ -37,6 +43,32 @@ export function chapterPage(t: Theory, slug: string): void {
       renderBlocks(s.blocks, { id: `s${i + 1}`, theoryId: t.id, ctx: ctxAtSection(t, n, i + 1), term: s.term, links }),
     );
   });
+
+  // 오른쪽 보조 칸: 지금 읽는 절을 따라 바뀐다 (FR-W-04)
+  const nextCh = n < t.chapters.length ? [n + 1] : [];
+  const showSection = (i: number) => {
+    const sec = c.sections[i];
+    setRail(rail, railFor(t, { formulas: sec.formulas.length ? sec.formulas : c.formulas, term: sec.term, chapters: nextCh, chaptersTitle: "다음 장" }));
+  };
+  showSection(0);
+  const heads = c.sections.map((_, i) => main.querySelector<HTMLElement>(`#s${i + 1}`)).filter((e) => e !== null);
+  let current = 0;
+  const spy = new IntersectionObserver(
+    () => {
+      // 화면 위쪽 1/3 선을 지난 마지막 절
+      const line = innerHeight / 3;
+      let k = 0;
+      heads.forEach((el, i) => {
+        if (el.getBoundingClientRect().top < line) k = i;
+      });
+      if (k !== current) {
+        current = k;
+        showSection(k);
+      }
+    },
+    { rootMargin: "0px 0px -66% 0px", threshold: [0, 1] },
+  );
+  heads.forEach((el) => spy.observe(el));
 
   main.append(h("h2", {}, "직접 돌려 보기"), createSim(c.sim, { simplified: c.simplified }));
 

@@ -4,12 +4,13 @@ import type { Theory } from "../../content/types";
 import { renderBlocks } from "../ui/blocks";
 import { h, reducedMotion, url } from "../ui/dom";
 import { chapterHref, formulaHref } from "../ui/formula-card";
-import { layout, pager, setLinked } from "../ui/layout";
+import { layout, pager, setLinked, setRail } from "../ui/layout";
+import { railFor } from "../ui/rail";
 import { circled } from "../ui/math";
 import { ctxAtPiece } from "./terms-at";
 
 export function theoryPage(t: Theory): void {
-  const { main, map } = layout({ theory: t });
+  const { main, map, rail } = layout({ theory: t });
   const panel = h("section", { id: "panel", "aria-live": "polite" }, h("p", { class: "muted" }, "조각마다 질문 하나와 실험 하나가 있어요."));
 
   const buttons = t.pieces.map((p, k) => {
@@ -35,6 +36,7 @@ export function theoryPage(t: Theory): void {
     const p = t.pieces[k - 1];
     buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === k - 1)));
     setLinked(map, p.chapters);
+    setRail(rail, railFor(t, { formulas: p.formulas, term: p.term, chapters: p.chapters, chaptersTitle: "이 조각을 펼치는 장" }));
     history.replaceState(null, "", `#piece-${k}`);
     const links = [
       ...p.chapters.map((n) => ({ href: chapterHref(t, n), label: `이 조각 더 보기 → ${n}장 ${t.chapters[n - 1].title}` })),

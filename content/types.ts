@@ -200,6 +200,8 @@ export interface PlainWord {
 export interface Theory {
   id: string;
   title: string;
+  /** 왼쪽 메뉴에서 이 이론이 들어가는 묶음 이름 (R-5 FR-X-07). 예: "상대성이론" */
+  group: string;
   /** 이론의 뼈대 문장 (R-4 1절, D-20). 전제→결론 꼴, 두세 문장까지. pieces의 text를 이어 붙이면 이 문장이 되어야 한다 */
   sentence: string;
   pieces: Piece[];
@@ -209,4 +211,10 @@ export interface Theory {
   symbols: SymbolEntry[];
   /** 용어집에서 "이 사이트에서 쓰는 말"로 보여 줄 개념 (FR-T-03) */
   plainWords: PlainWord[];
+}
+
+/** 아직 없는 이론: 왼쪽 메뉴에 이름만 보인다 (R-5 FR-X-07) */
+export interface UpcomingTheory {
+  group: string;
+  title: string;
 }

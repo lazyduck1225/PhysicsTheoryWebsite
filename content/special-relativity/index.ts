@@ -17,6 +17,7 @@ import { plainWords, symbols } from "./glossary";
 export const specialRelativity: Theory = {
   id: "special-relativity",
   title: "특수상대성이론",
+  group: "상대성이론",
   sentence:
     "빛의 속도는 서 있는 사람이 재도, 달리는 사람이 재도 똑같다. 이걸 받아들이면, 서로 다르게 움직이는 사람들의 시간과 공간은 같을 수 없다.",
   pieces: [
