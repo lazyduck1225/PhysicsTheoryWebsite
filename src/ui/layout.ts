@@ -19,6 +19,8 @@ export interface LayoutOpts {
   /** 경로 표시의 마지막 항목 (FR-W-03). 없으면 경로를 이론까지만 */
   here?: string;
   wide?: boolean;
+  /** 사이트 홈: 왼쪽 메뉴·보조 칸·경로 없이 전체 폭 (FR-X-05, FR-W-01) */
+  home?: boolean;
 }
 
 export interface Frame {
@@ -44,15 +46,16 @@ export function layout(o: LayoutOpts): Frame {
     "header",
     { class: "topbar" },
     h("a", { class: "visually-hidden", href: "#main" }, "본문으로 건너뛰기"),
-    menuBtn,
+    o.home ? null : menuBtn,
     h("a", { class: "brand", href: url("") }, SITE_NAME),
     t ? h("a", { class: "theory", href: url(`${t.id}/`) }, t.title) : null,
     h(
       "nav",
       { "aria-label": "사이트" },
-      t ? navLink("formulas", url(`${t.id}/formulas/`), "수식 지도") : null,
-      t ? navLink("glossary", url(`${t.id}/glossary/`), "용어집") : null,
-      navLink("about", url("about/"), "검증 방식"),
+      // 사이트 메뉴 (FR-W-07). 이론 안 페이지는 왼쪽 메뉴가 맡는다
+      h("a", { href: url("") + "#theories" }, "이론"),
+      h("a", { href: url("about/") + "#verify" }, "검증 방식"),
+      navLink("about", url("about/"), "소개"),
     ),
   );
   const main = h("main", { id: "main", class: o.wide ? "wide" : null, tabindex: -1 });
@@ -60,8 +63,8 @@ export function layout(o: LayoutOpts): Frame {
   const rail = h("aside", { class: "rail", "aria-label": "관련 수식과 이론", hidden: true });
   const shade = h("div", { class: "shade", hidden: true });
   // 본문 영역(본문 + 보조 칸)은 흰 판으로 왼쪽 메뉴와 구분한다 (R-6 DS-07, DS-50)
-  const page = h("div", { class: "page" }, h("div", { class: "content" }, crumbs, main), rail);
-  const shell = h("div", { class: o.wide ? "shell wide" : "shell" }, side, page);
+  const page = o.home ? h("div", { class: "page home" }, main) : h("div", { class: "page" }, h("div", { class: "content" }, crumbs, main), rail);
+  const shell = o.home ? h("div", { class: "shell home" }, page) : h("div", { class: o.wide ? "shell wide" : "shell" }, side, page);
   document.body.replaceChildren(top, shell, shade, footer());
 
   // 모바일 서랍 (NFR-R-03): 메뉴 버튼으로 열고, Esc·막·링크로 닫는다
