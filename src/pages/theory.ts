@@ -10,11 +10,18 @@ import { ctxAtPiece } from "./terms-at";
 
 export function theoryPage(t: Theory): void {
   const { main, map } = layout({ theory: t });
-  const panel = h("section", { id: "panel", "aria-live": "polite" }, h("p", { class: "muted" }, "문장의 조각을 눌러 보세요. 조각마다 질문 하나와 실험 하나가 있어요."));
+  const panel = h("section", { id: "panel", "aria-live": "polite" }, h("p", { class: "muted" }, "조각마다 질문 하나와 실험 하나가 있어요."));
 
   const buttons = t.pieces.map((p, k) => {
-    const b = h("button", { type: "button", class: "piece", "aria-pressed": "false", "aria-controls": "panel" }, p.text.trim(), h("sup", {}, circled(k)));
+    // <button>은 줄바꿈이 안 돼 큰 히어로 글자에서 조각이 상자째 넘어간다. 글줄을 따라 흐르게 span + role="button"으로 두고 키보드를 직접 받는다 (R-6 DS-21)
+    const b = h("span", { class: "piece", role: "button", tabindex: 0, "aria-pressed": "false", "aria-controls": "panel" }, p.text.trim(), h("sup", {}, circled(k)));
     b.addEventListener("click", () => open(k + 1, true));
+    b.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        open(k + 1, true);
+      }
+    });
     return b;
   });
   // 조각 사이 띄어쓰기는 원문 그대로 (조각을 이으면 뼈대 문장, FR-H-01)
@@ -54,8 +61,8 @@ export function theoryPage(t: Theory): void {
 
   main.append(
     h("h1", { class: "visually-hidden" }, t.title),
-    h("p", { class: "muted" }, `${t.title}을 문장 하나로 말하면`),
-    sentence,
+    // 히어로 띠 (R-6 DS-21): 뼈대 문장이 첫 화면의 제목 역할
+    h("section", { class: "hero", "aria-label": "뼈대 문장" }, h("p", { class: "eyebrow" }, `${t.title}을 문장 하나로 말하면`), sentence, h("p", { class: "hint" }, "형광펜 조각을 하나씩 눌러 보세요.")),
     panel,
     pager(undefined, { href: chapterHref(t, 1), label: `1장 ${t.chapters[0].title}` }, h("a", { href: url(`${t.id}/formulas/`) }, "수식 지도")),
   );
