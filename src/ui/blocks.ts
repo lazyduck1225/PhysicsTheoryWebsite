@@ -118,6 +118,14 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
   );
 }
 
+/** 흔한 생각 / 실제로는 짝 (R-6 DS-56). 본문·직관 모음집이 같은 모양을 쓴다 */
+export function pairCells(think: Node | Node[] | string, real: Node | Node[] | string): HTMLElement[] {
+  return [
+    h("div", { class: "think" }, h("span", { class: "label" }, h("span", { "aria-hidden": "true" }, "≈ "), "흔한 생각"), think),
+    h("div", { class: "real" }, h("span", { class: "label" }, h("span", { "aria-hidden": "true" }, "= "), "실제로는"), real),
+  ];
+}
+
 /** 6블록 카드 하나 */
 export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
   const ctx = o.ctx;
@@ -131,8 +139,7 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
     h(
       "div",
       { class: "clash" },
-      h("div", {}, h("span", { class: "label" }, "흔한 생각"), rich(b.clash.intuition, ctx)),
-      h("div", {}, h("span", { class: "label" }, "실제로는"), rich(b.clash.theory, ctx)),
+      ...pairCells(rich(b.clash.intuition, ctx), rich(b.clash.theory, ctx)),
     ),
     h("p", { class: "gap" }, rich(b.clash.gap, ctx)),
   );

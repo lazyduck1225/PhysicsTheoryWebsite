@@ -5,7 +5,7 @@ import { renderBlocks } from "../ui/blocks";
 import { h, reducedMotion, url } from "../ui/dom";
 import { chapterHref, formulaHref } from "../ui/formula-card";
 import { layout, pager, setLinked, setRail } from "../ui/layout";
-import { railFor } from "../ui/rail";
+import { railFor, termsIn } from "../ui/rail";
 import { circled } from "../ui/math";
 import { factsEl } from "./overview";
 import { ctxAtPiece } from "./terms-at";
@@ -37,7 +37,8 @@ export function theoryPage(t: Theory): void {
     const p = t.pieces[k - 1];
     buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === k - 1)));
     setLinked(map, p.chapters);
-    setRail(rail, railFor(t, { formulas: p.formulas, term: p.term, chapters: p.chapters, chaptersTitle: "이 부분을 펼치는 장" }));
+    const known = ctxAtPiece(t, k);
+    setRail(rail, railFor(t, { formulas: p.formulas, term: p.term, terms: termsIn(p.blocks, known.entries.filter((e) => known.allowed.has(e.name))), chapters: p.chapters, chaptersTitle: "이 부분을 펼치는 장" }));
     history.replaceState(null, "", `#piece-${k}`);
     const links = [
       ...p.chapters.map((n) => ({ href: chapterHref(t, n), label: `더 자세히: ${n}장 ${t.chapters[n - 1].title}` })),

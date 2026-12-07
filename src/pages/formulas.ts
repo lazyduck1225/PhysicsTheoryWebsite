@@ -4,7 +4,7 @@ import type { Theory } from "../../content/types";
 import { h, s, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref, formulaSlug } from "../ui/formula-card";
 import { layout, pager, setRail } from "../ui/layout";
-import { railFor } from "../ui/rail";
+import { collectionRail, railFor } from "../ui/rail";
 import { exprStack } from "../ui/math";
 import { fix } from "../ui/num";
 
@@ -26,7 +26,8 @@ export function formulaPage(t: Theory, slug: string): void {
 }
 
 export function formulaMapPage(t: Theory): void {
-  const { main } = layout({ theory: t, nav: "formulas", wide: true, here: "수식 지도" });
+  const { main, rail } = layout({ theory: t, nav: "formulas", wide: true, here: "수식 지도" });
+  setRail(rail, collectionRail(t, "formulas"));
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
   let v = 0.6;
   const vals = new Map<string, HTMLElement>();

@@ -5,7 +5,7 @@ import { renderBlocks } from "../ui/blocks";
 import { h, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref } from "../ui/formula-card";
 import { layout, pager, setRail } from "../ui/layout";
-import { railFor } from "../ui/rail";
+import { railFor, termsIn } from "../ui/rail";
 import { para } from "../ui/terms";
 import { ctxAfterChapter, ctxAtSection } from "./terms-at";
 
@@ -46,7 +46,8 @@ export function chapterPage(t: Theory, slug: string): void {
   const nextCh = n < t.chapters.length ? [n + 1] : [];
   const showSection = (i: number) => {
     const sec = c.sections[i];
-    setRail(rail, railFor(t, { formulas: sec.formulas.length ? sec.formulas : c.formulas, term: sec.term, chapters: nextCh, chaptersTitle: "다음 장" }));
+    const known = ctxAtSection(t, n, i + 1);
+    setRail(rail, railFor(t, { formulas: sec.formulas.length ? sec.formulas : c.formulas, term: sec.term, terms: termsIn(sec.blocks, known.entries.filter((e) => known.allowed.has(e.name))), chapters: nextCh, chaptersTitle: "다음 장" }));
   };
   showSection(0);
   const heads = c.sections.map((_, i) => main.querySelector<HTMLElement>(`#s${i + 1}`)).filter((e) => e !== null);

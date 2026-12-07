@@ -2,10 +2,12 @@
 import { about } from "../../content/about";
 import { theories } from "../../content/theories";
 import { h } from "../ui/dom";
-import { layout } from "../ui/layout";
+import { layout, setRail } from "../ui/layout";
 
 export function aboutPage(): void {
-  const { main } = layout({ theory: theories.length === 1 ? theories[0] : undefined, nav: "about", here: about.title });
+  const { main, rail } = layout({ theory: theories.length === 1 ? theories[0] : undefined, nav: "about", here: about.title });
+  const toc = [...about.sections.filter((s) => s.id).map((s) => ({ id: s.id!, heading: s.heading })), { id: "report", heading: "틀린 곳 알리기" }];
+  setRail(rail, [{ title: "이 페이지 차례", body: [h("ol", { class: "rail-toc" }, toc.map((s) => h("li", {}, h("a", { href: `#${s.id}` }, s.heading))))] }]);
   main.append(
     h("h1", {}, about.title),
     h("p", { class: "opening" }, about.lead),
