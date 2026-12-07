@@ -23,11 +23,11 @@ export function sim1(spec: string, simplified?: string[]): HTMLElement {
       drawTriangle(f, triangleOnly ? 160 : 400, triangleOnly ? 320 : 230);
       const v = f.v;
       f.readout.replaceChildren(
-        cell("① v/c", plain(v, 3)),
-        cell("② 제곱", plain(v * v, 3)),
-        cell("③ 1에서 빼기", plain(1 - v * v, 4)),
-        cell("④ √", plain(Math.sqrt(1 - v * v), 4)),
-        cell("⑤ γ", gammaText(v)),
+        cell("1. v/c", plain(v, 3)),
+        cell("2. 제곱", plain(v * v, 3)),
+        cell("3. 1에서 빼기", plain(1 - v * v, 4)),
+        cell("4. √", plain(Math.sqrt(1 - v * v), 4)),
+        cell("5. γ", gammaText(v)),
         cell("γ − 1", plain(gammaMinusOne(v), 2)),
       );
     },

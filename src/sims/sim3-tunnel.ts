@@ -18,7 +18,7 @@ export function sim3(spec: string, simplified?: string[]): HTMLElement {
     observer: trainOnly ? undefined : { ground: "땅", train: "승객" },
     play: { rate: 1, tMax: 6 },
     legend: trainOnly ? ["train"] : ["ground", "train"],
-    legendNames: { ground: "터널 (땅에 멈춰 있어요)", train: "기차" },
+    legendNames: { ground: "터널 (땅에 멈춰 있습니다)", train: "기차" },
     simplified,
     opt: { off: false },
     formula: (f) => {
@@ -82,13 +82,13 @@ function drawTunnel(f: Frame): void {
   drawTrain(f, front, trainLen, 105);
 
   // 두 일의 순서: 앞끝이 출구에 닿는다 / 뒤끝이 입구를 지난다
-  const order = trainLen > tunnelLen + 1e-9 ? "앞끝이 먼저 출구에 닿아요. 다 들어가지 않아요." : Math.abs(trainLen - tunnelLen) < 1e-9 ? "두 일이 동시예요. 딱 한 순간 꽉 차요." : "뒤끝이 먼저 들어와요. 여유 있게 들어가요.";
+  const order = trainLen > tunnelLen + 1e-9 ? "앞끝이 먼저 출구에 닿습니다. 다 들어가지 않습니다." : Math.abs(trainLen - tunnelLen) < 1e-9 ? "두 일이 동시입니다. 딱 한 순간 꽉 찹니다." : "뒤끝이 먼저 들어옵니다. 여유 있게 들어갑니다.";
   const inside = front <= exit + 0.5 && front - trainLen * PX >= entrance - 0.5;
   f.readout.replaceChildren(
     cell("기준", groundView ? "땅" : "승객"),
     cell("기차", `${fix(trainLen, 1)} m`),
     cell("터널", `${fix(tunnelLen, 1)} m`),
-    cell("지금", inside ? "기차가 터널 안에 다 있어요" : "—"),
+    cell("지금", inside ? "기차가 터널 안에 다 있습니다" : "—"),
     cell("두 일의 순서", order),
   );
 }

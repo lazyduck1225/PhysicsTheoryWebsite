@@ -101,7 +101,7 @@ export function makeFrame(o: FrameOpts): Frame {
     const range = h("input", { type: "range", min, max, step: 0.001, value: f.v, "aria-label": sp.label ?? "속도 (빛 속도의 몇 배)" });
     const sync = () => {
       label.textContent = `${sp.label ?? "속도"} ${f.v === KTX ? `KTX 시속 300 km = ${vText(f.v)}` : vText(f.v)}`;
-      limit.textContent = f.v >= 0.999 ? "여기가 끝이에요. 질량이 있는 물체는 빛의 속도에 닿을 수 없어요." : "";
+      limit.textContent = f.v >= 0.999 ? "여기가 끝입니다. 질량이 있는 물체는 빛의 속도에 닿을 수 없습니다." : "";
     };
     range.addEventListener("input", () => {
       f.v = Number(range.value);
@@ -201,7 +201,7 @@ export function makeFrame(o: FrameOpts): Frame {
     formulaBox,
     // 좁은 화면에서는 그림이 너무 작아지지 않게 최소 폭을 두고 옆으로 밀어 보게 한다 (NFR-R-01, B7-1)
     h("div", { class: "scene" }, svg),
-    h("p", { class: "scene-hint" }, "그림을 옆으로 밀어 볼 수 있어요."),
+    h("p", { class: "scene-hint" }, "그림을 옆으로 밀어 볼 수 있습니다."),
     legend,
     readout,
     controls,

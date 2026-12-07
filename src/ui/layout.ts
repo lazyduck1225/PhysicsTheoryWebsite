@@ -1,4 +1,9 @@
-// 공통 틀 (screens.md 3절, R-6 C-07·C-08): 상단바 + 본문 + 하단 챕터 지도. 모바일은 챕터 지도만 상시 (D-18).
+// 공통 틀 (R-5 FR-W, R-6 C-12·C-17~C-20·DS-50~52, screens.md 3절):
+// 상단바 / [왼쪽 메뉴 │ 본문 │ 오른쪽 보조 칸] / 푸터. 모바일은 왼쪽 메뉴가 서랍 (NFR-R-03).
+// 화면 코드는 이론 이름을 모른다: 메뉴는 content/theories.ts의 theories·upcoming에서 만든다 (FR-X-01, FR-X-07).
+import { about } from "../../content/about";
+import { groups as groupDefs } from "../../content/groups";
+import { theories, upcoming } from "../../content/theories";
 import type { Theory } from "../../content/types";
 import { h, url } from "./dom";
 
@@ -6,102 +11,233 @@ export const SITE_NAME = "물리이론 시뮬레이터 사이트";
 
 export interface LayoutOpts {
   theory?: Theory;
-  /** 상단바에서 지금 페이지 */
-  nav?: "formulas" | "glossary" | "about";
-  /** 챕터 지도에서 지금 챕터 (1부터) */
+  /** 상단바·왼쪽 메뉴에서 지금 페이지 */
+  nav?: "formulas" | "glossary" | "about" | "overview" | "group";
+  /** 묶음 개요 페이지의 묶음 이름 (FR-X-08) */
+  group?: string;
+  /** 왼쪽 메뉴에서 지금 챕터 (1부터) */
   chapter?: number;
-  /** 챕터 지도에서 강조할 챕터 (연결된 챕터, FR-N) */
+  /** 왼쪽 메뉴에서 강조할 챕터 (연결된 챕터, FR-H-06) */
   linked?: number[];
+  /** 경로 표시의 마지막 항목 (FR-W-03). 없으면 경로를 이론까지만 */
+  here?: string;
   wide?: boolean;
+  /** 사이트 홈: 왼쪽 메뉴·보조 칸·경로 없이 전체 폭 (FR-X-05, FR-W-01) */
+  home?: boolean;
 }
 
-/** 페이지 틀을 만들고 본문 요소(main)를 돌려준다 */
-export function layout(o: LayoutOpts): { main: HTMLElement; map: HTMLElement | null } {
+export interface Frame {
+  main: HTMLElement;
+  /** 왼쪽 메뉴 (setLinked에 넘긴다) */
+  map: HTMLElement | null;
+  /** 오른쪽 보조 칸 (setRail에 넘긴다). 쓰지 않는 페이지는 비워 두면 숨는다 */
+  rail: HTMLElement;
+}
+
+/** 페이지 틀을 만들고 본문·메뉴·보조 칸을 돌려준다 */
+export function layout(o: LayoutOpts): Frame {
   const t = o.theory;
+  const side = sideNav(o);
+  const menuBtn = h(
+    "button",
+    { type: "button", class: "menu-btn", "aria-expanded": "false", "aria-controls": "side-nav" },
+    h("span", { "aria-hidden": "true" }, "☰ "),
+    "메뉴",
+  );
   const navLink = (key: LayoutOpts["nav"], href: string, name: string) => h("a", { href, "aria-current": o.nav === key ? "page" : null }, name);
   const top = h(
     "header",
     { class: "topbar" },
     h("a", { class: "visually-hidden", href: "#main" }, "본문으로 건너뛰기"),
+    o.home ? null : menuBtn,
     h("a", { class: "brand", href: url("") }, SITE_NAME),
     t ? h("a", { class: "theory", href: url(`${t.id}/`) }, t.title) : null,
     h(
       "nav",
       { "aria-label": "사이트" },
-      t ? navLink("formulas", url(`${t.id}/formulas/`), "수식 지도") : null,
-      t ? navLink("glossary", url(`${t.id}/glossary/`), "용어집") : null,
-      navLink("about", url("about/"), "검증 방식"),
+      // 사이트 메뉴 (FR-W-07). 이론 안 페이지는 왼쪽 메뉴가 맡는다
+      h("a", { href: url("") + "#theories" }, "이론"),
+      h("a", { href: url("about/") + "#verify" }, "검증 방식"),
+      navLink("about", url("about/"), "소개"),
     ),
   );
   const main = h("main", { id: "main", class: o.wide ? "wide" : null, tabindex: -1 });
-  const map = t ? chapterMap(t, o) : null;
-  document.body.replaceChildren(top, main, ...(map ? [map] : []));
-  return { main, map };
+  const crumbs = breadcrumb(o);
+  const rail = h("aside", { class: "rail", "aria-label": "관련 수식과 이론", hidden: true });
+  const shade = h("div", { class: "shade", hidden: true });
+  // 본문 영역(본문 + 보조 칸)은 흰 판으로 왼쪽 메뉴와 구분한다 (R-6 DS-07, DS-50)
+  const page = o.home ? h("div", { class: "page home" }, main) : h("div", { class: "page" }, h("div", { class: "content" }, crumbs, main), rail);
+  const shell = o.home ? h("div", { class: "shell home" }, page) : h("div", { class: o.wide ? "shell wide" : "shell" }, side, page);
+  document.body.replaceChildren(top, shell, shade, footer());
+
+  // 모바일 서랍 (NFR-R-03): 메뉴 버튼으로 열고, Esc·막·링크로 닫는다
+  const setOpen = (open: boolean) => {
+    document.body.classList.toggle("nav-open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    shade.hidden = !open;
+    if (open) side.querySelector<HTMLElement>("a")?.focus();
+  };
+  menuBtn.addEventListener("click", () => setOpen(!document.body.classList.contains("nav-open")));
+  shade.addEventListener("click", () => setOpen(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("nav-open")) {
+      setOpen(false);
+      menuBtn.focus();
+    }
+  });
+  return { main, map: t ? side : null, rail };
 }
 
-function chapterMap(t: Theory, o: LayoutOpts): HTMLElement {
+/** 왼쪽 메뉴 (FR-W-02): 묶음 › 이론 › 첫 화면, 챕터, 수식 지도, 용어집 */
+function sideNav(o: LayoutOpts): HTMLElement {
   const linked = new Set(o.linked ?? []);
-  const list = h(
-    "ol",
-    { id: "chapter-map-list" },
-    h("li", { class: "label", "aria-hidden": "true" }, "챕터"),
-    t.chapters.map((c, k) =>
+  const groups = [...new Set([...theories.map((t) => t.group), ...upcoming.map((u) => u.group)])];
+  const item = (href: string, label: Node | string, current: boolean, cls?: string) =>
+    h("li", {}, h("a", { href, class: cls ?? null, "aria-current": current ? "page" : null }, label));
+  const tree = groups.map((g, gi) => {
+    // 묶음 이름을 누르면 접고 편다 (FR-W-02). 접힘은 이 브라우저에만 기억한다
+    const key = `nav-collapsed:${g}`;
+    let collapsed = false;
+    try {
+      collapsed = localStorage.getItem(key) === "1";
+    } catch {
+      /* 저장소를 못 쓰면 늘 펼침 */
+    }
+    const listId = `nav-group-${gi}`;
+    const arrow = h("span", { class: "arrow", "aria-hidden": "true" }, collapsed ? "▸" : "▾");
+    const btn = h("button", { type: "button", class: "group-name", "aria-expanded": String(!collapsed), "aria-controls": listId }, arrow, g);
+    const gr = groupDefs.find((x) => x.name === g);
+    const list = h(
+        "ul",
+        { id: listId, hidden: collapsed },
+        // 묶음 개요 (FR-X-08)
+        gr ? h("li", { class: "theory-item" }, h("ul", { class: "pages" }, item(url(`${gr.id}/`), "개요", o.nav === "group" && o.group === g))) : null,
+        theories
+          .filter((t) => t.group === g)
+          .map((t) => {
+            const isThis = o.theory?.id === t.id;
+            return h(
+              "li",
+              { class: "theory-item" },
+              h("a", { class: "theory-name", href: url(`${t.id}/`) }, t.title),
+              h(
+                "ul",
+                { class: "pages" },
+                item(url(`${t.id}/overview/`), "개요", isThis && o.nav === "overview"),
+                item(url(`${t.id}/`), "첫 화면", isThis && !o.chapter && !o.nav),
+                t.chapters.map((c, k) =>
+                  item(
+                    url(`${t.id}/ch/${c.slug}/`),
+                    h("span", {}, h("span", { class: "num" }, String(k + 1)), c.title),
+                    isThis && o.chapter === k + 1,
+                    isThis && linked.has(k + 1) ? "chapter linked" : "chapter",
+                  ),
+                ),
+                item(url(`${t.id}/formulas/`), "수식 지도", isThis && o.nav === "formulas"),
+                item(url(`${t.id}/glossary/`), "용어집", isThis && o.nav === "glossary"),
+              ),
+            );
+          }),
+        upcoming
+          .filter((u) => u.group === g)
+          .map((u) => h("li", { class: "theory-item soon" }, h("span", { class: "theory-name" }, u.title), h("span", { class: "badge" }, "준비 중"))),
+      );
+    btn.addEventListener("click", () => {
+      const open = list.hidden;
+      list.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      arrow.textContent = open ? "▾" : "▸";
+      try {
+        localStorage.setItem(key, open ? "0" : "1");
+      } catch {
+        /* 기억 못 해도 접기는 된다 */
+      }
+    });
+    return h("li", { class: "group" }, btn, list);
+  });
+  return h("nav", { class: "side", id: "side-nav", "aria-label": "이론과 챕터" }, h("ul", {}, tree));
+}
+
+/** 경로 표시 (FR-W-03) */
+function breadcrumb(o: LayoutOpts): HTMLElement | null {
+  const t = o.theory;
+  if (!t && !o.here) return null;
+  const parts: Node[] = [];
+  if (!t && o.group) parts.push(h("li", {}, o.group));
+  if (t) {
+    parts.push(h("li", {}, t.group));
+    parts.push(h("li", {}, o.here ? h("a", { href: url(`${t.id}/`) }, t.title) : h("b", { "aria-current": "page" }, t.title)));
+  }
+  if (o.here) parts.push(h("li", {}, h("b", { "aria-current": "page" }, o.here)));
+  return h("nav", { class: "crumbs", "aria-label": "지금 위치" }, h("ol", {}, parts));
+}
+
+/** 푸터 (FR-W-05). 소개 문장은 검증 방식 페이지의 첫 문장을 그대로 쓴다 */
+function footer(): HTMLElement {
+  const year = new Date().getFullYear();
+  return h(
+    "footer",
+    { class: "footer" },
+    h(
+      "div",
+      { class: "footer-inner" },
       h(
-        "li",
-        {},
+        "div",
+        { class: "footer-top" },
         h(
-          "a",
-          {
-            href: url(`${t.id}/ch/${c.slug}/`),
-            class: linked.has(k + 1) ? "linked" : null,
-            "aria-current": o.chapter === k + 1 ? "page" : null,
-            title: c.title,
-          },
-          `${k + 1} ${c.title}`,
+          "div",
+          { class: "about" },
+          h("p", { class: "name" }, `${SITE_NAME}(가제)`, h("span", { class: "badge" }, "시험판")),
+          h("p", { class: "lead" }, about.lead),
         ),
+        h(
+          "nav",
+          { "aria-label": "이론" },
+          h("p", { class: "head" }, "이론"),
+          h(
+            "ul",
+            {},
+            theories.map((t) => h("li", {}, h("a", { href: url(`${t.id}/`) }, t.title))),
+            upcoming.map((u) => h("li", {}, h("span", { class: "soon" }, `${u.title} (준비 중)`))),
+          ),
+        ),
+        h(
+          "nav",
+          { "aria-label": "사이트" },
+          h("p", { class: "head" }, "사이트"),
+          h(
+            "ul",
+            {},
+            h("li", {}, h("a", { href: url("about/") }, "이 사이트 소개")),
+            h("li", {}, h("a", { href: url("about/") + "#verify" }, "검증 방식")),
+            h("li", {}, h("a", { href: url("about/") + "#sources" }, "자료 출처")),
+            h("li", {}, h("a", { href: url("about/") + "#report" }, "틀린 곳 알리기")),
+          ),
+        ),
+      ),
+      h(
+        "div",
+        { class: "footer-bottom" },
+        h("p", {}, `© ${year} ${SITE_NAME}(가제) · 돈을 받지 않고 만듭니다`),
+        h("p", {}, "전공자 감수 전입니다. ", h("a", { href: url("about/") + "#verify" }, "어떻게 확인합니까")),
       ),
     ),
   );
-  // 모바일 (D-18, NFR-R-03): 접힌 한 줄로 두고 누르면 펼친다. 넓은 화면에서는 버튼이 안 보이고 목록이 늘 펼쳐져 있다
-  const here = o.chapter ? `${o.chapter}장 ${t.chapters[o.chapter - 1].title}` : "";
-  const toggle = h(
-    "button",
-    { type: "button", class: "map-toggle", "aria-expanded": "false", "aria-controls": "chapter-map-list" },
-    h("span", {}, `챕터 지도 (${t.chapters.length}장)`, here ? ` · 지금 ${here}` : ""),
-    h("span", { class: "linked-count" }),
-  );
-  const arrow = h("span", { "aria-hidden": "true" }, " ▴");
-  toggle.append(arrow);
-  const nav = h("nav", { class: "chapter-map", "aria-label": "챕터 지도" }, toggle, list);
-  const setOpen = (open: boolean) => {
-    nav.classList.toggle("open", open);
-    toggle.setAttribute("aria-expanded", String(open));
-    arrow.textContent = open ? " ▾" : " ▴";
-  };
-  toggle.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
-  nav.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && nav.classList.contains("open")) {
-      setOpen(false);
-      toggle.focus();
-    }
-  });
-  countLinked(nav);
-  return nav;
 }
 
-/** 접힌 바에 "이어진 장 n개"를 적는다 */
-function countLinked(map: HTMLElement): void {
-  const n = map.querySelectorAll("a.linked").length;
-  const out = map.querySelector(".linked-count");
-  if (out) out.textContent = n ? ` · 이어진 장 ${n}개` : "";
-}
-
-/** 챕터 지도의 강조를 바꾼다 (첫 화면에서 조각을 고를 때) */
+/** 왼쪽 메뉴의 연결 강조를 바꾼다 (첫 화면에서 조각을 고를 때) */
 export function setLinked(map: HTMLElement | null, chapters: number[]): void {
   if (!map) return;
   const set = new Set(chapters);
-  map.querySelectorAll("a").forEach((a, k) => a.classList.toggle("linked", set.has(k + 1)));
-  countLinked(map);
+  map.querySelectorAll("a.chapter").forEach((a, k) => a.classList.toggle("linked", set.has(k + 1)));
+}
+
+/** 오른쪽 보조 칸 내용을 바꾼다 (FR-W-04). 빈 목록이면 숨긴다 */
+export function setRail(rail: HTMLElement, sections: { title: string; body: Node[] }[]): void {
+  const shown = sections.filter((s) => s.body.length);
+  rail.replaceChildren(...shown.map((s) => h("section", {}, h("h2", {}, s.title), ...s.body)));
+  rail.hidden = shown.length === 0;
+  rail.parentElement?.classList.toggle("has-rail", !rail.hidden);
 }
 
 /** 이전 / 다음 */
@@ -111,6 +247,6 @@ export function pager(prev?: { href: string; label: string }, next?: { href: str
     { class: "next-prev", "aria-label": "이전과 다음" },
     prev ? h("a", { class: "btn", href: prev.href, rel: "prev" }, `◀ ${prev.label}`) : h("span", {}),
     middle ?? null,
-    next ? h("a", { class: "btn", href: next.href, rel: "next" }, `${next.label} ▶`) : h("span", {}),
+    next ? h("a", { class: "btn primary", href: next.href, rel: "next" }, `${next.label} ▶`) : h("span", {}),
   );
 }

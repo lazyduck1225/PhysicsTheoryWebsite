@@ -1,4 +1,4 @@
-// 6블록 카드 (R-2 3절, R-5 FR-P, R-6 C-02~C-05, C-13). 조각과 챕터 섹션이 같이 쓴다 (FR-C-02).
+// 6블록 카드 (R-2 3절·CW-26, R-5 FR-P, R-6 C-02~C-05, C-13). 화면에는 블록 번호를 찍지 않는다. 조각과 챕터 섹션이 같이 쓴다 (FR-C-02).
 import type { Blocks, Term, Unknown } from "../../content/types";
 import { createSim } from "../sims";
 import { h, url } from "./dom";
@@ -20,9 +20,9 @@ export interface BlockOpts {
 }
 
 const KIND: Record<Unknown["kind"], { icon: string; label: string; cls: string }> = {
-  "later-chapter": { icon: "→", label: "뒤에서 다뤄요", cls: "badge later" },
+  "later-chapter": { icon: "→", label: "뒤에서 다룹니다", cls: "badge later" },
   premise: { icon: "⚓", label: "이론의 출발점", cls: "badge" },
-  "nobody-knows": { icon: "?", label: "물리학도 아직 몰라요", cls: "badge" },
+  "nobody-knows": { icon: "?", label: "물리학도 아직 모릅니다", cls: "badge" },
   "out-of-scope": { icon: "⊘", label: "이 사이트 범위 밖", cls: "badge" },
 };
 
@@ -41,8 +41,9 @@ export function josaRago(word: string): string {
   return code >= 0 && code < 11172 && code % 28 !== 0 ? "이라고" : "라고";
 }
 
+/** 블록 하나. 머리가 빈 문자열이면 머리 줄을 만들지 않는다 (R-2 CW-26: 번호를 찍지 않고, 블록마다 다르게) */
 function block(cls: string, head: string, ...kids: (Node | null)[]): HTMLElement {
-  return h("section", { class: `block ${cls}` }, h("div", { class: "head" }, head), ...kids);
+  return h("section", { class: `block ${cls}` }, head ? h("div", { class: "head" }, head) : null, ...kids);
 }
 
 function experiment(b: Blocks, o: BlockOpts): HTMLElement {
@@ -51,6 +52,8 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
   let picked = -1;
   const reveal = h("button", { type: "button", class: "btn primary", disabled: true }, "결과 보기");
   const skip = h("button", { type: "button", class: "btn" }, "예측 없이 보기");
+  const pickHint = h("span", { class: "pick-hint", id: `${o.id}-hint` }, "답을 하나 고르면 결과를 볼 수 있습니다.");
+  reveal.setAttribute("aria-describedby", `${o.id}-hint`);
   const verdict = h("p", { class: "verdict", "aria-live": "polite" });
   const after = h("div", { hidden: true });
 
@@ -59,6 +62,7 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
     input.addEventListener("change", () => {
       picked = k;
       reveal.disabled = false;
+      pickHint.remove();
       labels.forEach((l, j) => l.classList.toggle("picked", j === k));
     });
     return h("label", { class: "choice" }, input, h("span", {}, c.text));
@@ -68,6 +72,7 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
     after.hidden = false;
     reveal.disabled = true;
     skip.remove();
+    pickHint.remove();
     ex.choices.forEach((c, k) => {
       labels[k].classList.toggle("correct", !!c.correct);
       labels[k].classList.toggle("wrong", k === picked && !c.correct);
@@ -77,8 +82,8 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
     if (!withVerdict || picked < 0) return;
     const c = ex.choices[picked];
     verdict.className = `verdict ${c.correct ? "ok" : "bad"}`;
-    verdict.textContent = c.correct ? "맞았어요." : "예상과 달라요.";
-    if (!c.correct && c.misconception) verdict.append(h("span", { class: "misconception" }, ` 흔히 이렇게 생각해요: "${c.misconception}"`));
+    verdict.textContent = c.correct ? "맞았습니다." : "예상과 다릅니다.";
+    if (!c.correct && c.misconception) verdict.append(h("span", { class: "misconception" }, ` 흔히 이렇게 생각합니다: "${c.misconception}"`));
   };
   reveal.addEventListener("click", () => show(true));
   skip.addEventListener("click", () => show(false));
@@ -104,10 +109,10 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
 
   return block(
     "experiment",
-    "③ 먼저 예상해 보세요",
+    "먼저 예상해 보세요",
     para(ex.prompt, o.ctx),
     h("fieldset", { class: "choices" }, h("legend", { class: "visually-hidden" }, "예상 고르기"), labels),
-    h("div", { class: "btn-row" }, reveal, skip),
+    h("div", { class: "btn-row" }, reveal, skip, pickHint),
     verdict,
     after,
   );
@@ -118,27 +123,27 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
   const ctx = o.ctx;
   const fresh = () => ctx && ctx.used.clear();
   fresh();
-  const q = block("question", "① 질문", h("p", {}, rich(b.question, ctx)));
+  const q = block("question", "", h("p", {}, rich(b.question, ctx)));
   fresh();
   const clash = block(
     "clash-block",
-    "② 직관과 부딪히는 곳",
+    "",
     h(
       "div",
       { class: "clash" },
-      h("div", {}, h("span", { class: "label" }, "일상의 직관"), rich(b.clash.intuition, ctx)),
-      h("div", {}, h("span", { class: "label" }, "상대성이론"), rich(b.clash.theory, ctx)),
-      h("div", { class: "gap" }, h("span", { class: "label" }, "차이 한 줄"), rich(b.clash.gap, ctx)),
+      h("div", {}, h("span", { class: "label" }, "흔한 생각"), rich(b.clash.intuition, ctx)),
+      h("div", {}, h("span", { class: "label" }, "실제로는"), rich(b.clash.theory, ctx)),
     ),
+    h("p", { class: "gap" }, rich(b.clash.gap, ctx)),
   );
   fresh();
   const ex = experiment(b, o);
   fresh();
   const explain = block(
     "explain",
-    "④ 짧은 설명",
+    "",
     h("div", {}, b.explain.what.map((t) => para(t, ctx))),
-    h("details", {}, h("summary", {}, "왜 그런가"), h("div", { class: "why" }, b.explain.why.map((t) => para(t, ctx)))),
+    b.explain.why.length ? h("details", { class: "why-more" }, h("summary", {}, "왜 그렇게 되는지"), h("div", { class: "why" }, b.explain.why.map((t) => para(t, ctx)))) : null,
     b.analogy
       ? h(
           "div",
@@ -151,13 +156,13 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
   );
   const keep = block(
     "keep",
-    "⑤ 가져갈 것",
+    "정리",
     h("ul", {}, b.keep.map((k) => h("li", {}, k))),
     b.unknowns.length
       ? h(
           "div",
           {},
-          h("div", { class: "head" }, "몰라도 되는 것"),
+          h("div", { class: "head" }, "지금은 몰라도 됩니다"),
           h(
             "ul",
             { class: "unknowns" },
@@ -176,7 +181,7 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
       : null,
   );
   const term = o.term
-    ? block("new-term", "⑥ 새로 나온 말", h("div", { class: "term-def" }, h("p", {}, o.term.plain, " 이걸 ", h("b", {}, o.term.name), `${josaRago(o.term.name)} 불러요.`), o.term.more ? h("p", { class: "muted" }, o.term.more) : null))
+    ? block("new-term", "새로 나온 말", h("div", { class: "term-def" }, h("p", {}, o.term.plain, " 이걸 ", h("b", {}, o.term.name), `${josaRago(o.term.name)} 부릅니다.`), o.term.more ? h("p", { class: "muted" }, o.term.more) : null))
     : null;
   const back = o.back ? h("p", { class: "back" }, o.back) : null;
   const links = o.links?.length ? h("div", { class: "links" }, o.links.map((l) => h("a", { class: "btn", href: l.href }, l.label))) : null;

@@ -3,14 +3,16 @@
 import type { Theory } from "../../content/types";
 import { h, s, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref, formulaSlug } from "../ui/formula-card";
-import { layout, pager } from "../ui/layout";
-import { exprEl } from "../ui/math";
+import { layout, pager, setRail } from "../ui/layout";
+import { railFor } from "../ui/rail";
+import { exprStack } from "../ui/math";
 import { fix } from "../ui/num";
 
 export function formulaPage(t: Theory, slug: string): void {
   const k = t.formulas.findIndex((f) => formulaSlug(f.id) === slug);
   const f = t.formulas[k];
-  const { main } = layout({ theory: t, nav: "formulas", linked: f.chapters });
+  const { main, rail } = layout({ theory: t, nav: "formulas", linked: f.chapters, here: `${f.code} ${f.name}` });
+  setRail(rail, railFor(t, { formulas: (f.links ?? []).map((l) => l.to), chapters: f.chapters, chaptersTitle: "이 수식이 나오는 장" }));
   const prev = t.formulas[k - 1];
   const next = t.formulas[k + 1];
   main.append(
@@ -24,7 +26,7 @@ export function formulaPage(t: Theory, slug: string): void {
 }
 
 export function formulaMapPage(t: Theory): void {
-  const { main } = layout({ theory: t, nav: "formulas", wide: true });
+  const { main } = layout({ theory: t, nav: "formulas", wide: true, here: "수식 지도" });
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
   let v = 0.6;
   const vals = new Map<string, HTMLElement>();
@@ -48,7 +50,7 @@ export function formulaMapPage(t: Theory): void {
       h(
         "div",
         { class: "item", "data-id": f.id },
-        h("a", { class: "node", href: formulaHref(t.id, f.id) }, h("b", {}, `${f.code} ${f.name}`), exprEl(f.expr, f.spoken), h("div", {}, f.meaning), val),
+        h("a", { class: "node", href: formulaHref(t.id, f.id) }, h("b", {}, `${f.code} ${f.name}`), exprStack(f.expr, f.spoken), h("div", {}, f.meaning), val),
         f.links?.length
           ? h(
               "ul",
@@ -122,7 +124,7 @@ export function formulaMapPage(t: Theory): void {
 
   main.append(
     h("h1", {}, "수식 지도"),
-    h("p", {}, "이 이론의 수식은 이렇게 이어져요. 속도를 바꾸면 모든 수식의 값이 같이 바뀌어요. 수식을 누르면 수식 카드가 열려요."),
+    h("p", {}, "이 이론의 수식은 이렇게 이어집니다. 속도를 바꾸면 모든 수식의 값이 같이 바뀝니다. 수식을 누르면 수식 카드가 열립니다."),
     h("div", { class: "controls" }, h("div", { class: "v-label" }, out), range),
     map,
   );

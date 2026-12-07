@@ -142,12 +142,25 @@ export function toTex(src: string): string {
 }
 
 const CIRCLED = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"];
+/** 항 묶음 이름표. 동그라미 숫자는 뼈대 문장 조각에만 쓴다 (R-2 CW-26) */
+const TERM_LABEL = ["가", "나", "다", "라", "마", "바", "사", "아"];
+export const termLabel = (k: number): string => TERM_LABEL[k] ?? String(k + 1);
 
 /**
  * 항 브래킷 주석을 단 TeX (C-14). parts는 작은 묶음 → 큰 묶음 순서.
  * 각 묶음을 식 안에서 찾아 \overbrace로 감싸고 번호를 단다. 못 찾은 묶음은 번호 목록에만 남는다.
  */
-export function bracedTex(expr: string, parts: string[]): { tex: string; found: boolean[] } {
+export function bracedTex(expr: string, parts: string[], only?: number): { tex: string; found: boolean[] } {
+  if (only !== undefined) {
+    // 한 묶음만: 브래킷 하나와 색. 겹친 묶음의 브래킷이 서로 부딪히지 않는다 (C-14)
+    const plain = toTex(expr);
+    const cands = parts.map((p) => [p, ...p.split(" = ")].map(toTex).find((c) => c && plain.includes(c)));
+    const hit = cands[only];
+    if (!hit) return { tex: plain, found: cands.map(Boolean) };
+    const at = plain.indexOf(hit);
+    const tex = `${plain.slice(0, at)}{\\color{#0066cc}\\overbrace{${hit}}^{\\text{\\rule{0pt}{0.85em}${termLabel(only)}}}}${plain.slice(at + hit.length)}`;
+    return { tex, found: cands.map(Boolean) };
+  }
   let tex = toTex(expr);
   const cand = parts.map((p) => [p, ...p.split(" = ")].map(toTex));
   const found = parts.map(() => false);
@@ -158,7 +171,7 @@ export function bracedTex(expr: string, parts: string[]): { tex: string; found: 
     if (!hit) continue;
     const at = tex.indexOf(hit);
     // 한 묶음으로 감싸 둔다: 바로 뒤에 ^{2}가 오면(E²의 E) 위첨자가 겹치지 않게
-    tex = `${tex.slice(0, at)}{\\overbrace{${hit}}^{\\text{${CIRCLED[k]}}}}${tex.slice(at + hit.length)}`;
+    tex = `${tex.slice(0, at)}{\\overbrace{${hit}}^{\\text{${termLabel(k)}}}}${tex.slice(at + hit.length)}`;
     found[k] = true;
   }
   return { tex, found };
@@ -191,3 +204,16 @@ export function inlineMath(tex: string): HTMLElement {
 
 /** 데이터 expr를 바로 그린다 */
 export const exprEl = (expr: string, spoken?: string, big = false): HTMLElement => mathEl(toTex(expr), { display: true, spoken, big });
+
+/** 좁은 칸(수식 지도 노드, 보조 칸)용: 식이 두 줄(쉼표 + 두 칸 띄움)이면 줄마다 따로 그린다. F4가 칸 밖으로 넘치던 문제 */
+export function exprStack(expr: string, spoken?: string): HTMLElement {
+  const lines = expr.split(/,\s{2,}/);
+  if (lines.length < 2) return exprEl(expr, spoken);
+  const box = h("div", { class: "math-stack", role: "img", "aria-label": spoken ?? expr });
+  for (const l of lines) {
+    const el = exprEl(l);
+    el.setAttribute("aria-hidden", "true");
+    box.append(el);
+  }
+  return box;
+}

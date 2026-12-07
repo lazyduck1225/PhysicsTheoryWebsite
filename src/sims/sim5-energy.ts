@@ -35,7 +35,7 @@ export function sim5(spec: string, simplified?: string[]): HTMLElement {
       const { E, pc } = energy(1, f.v);
       f.readout.replaceChildren(
         ...(tri && f.opt.massless
-          ? [cell("질량 몫 mc²", "0"), cell("전체 에너지", "운동량 몫 pc와 같아요")]
+          ? [cell("질량 몫 mc²", "0"), cell("전체 에너지", "운동량 몫 pc와 같습니다")]
           : [
               cell("질량 몫 mc²", "1 (그대로)"),
               cell("운동량 몫 pc", plain(pc, 4)),
@@ -70,7 +70,7 @@ function drawTriangle(f: Frame, x0: number, w: number): void {
     label(B[0] + 8, (B[1] + C[1]) / 2, `운동량 몫 pc = ${plain(pc, 3)}`, "small"),
     label((A[0] + C[0]) / 2 - 10, (A[1] + C[1]) / 2 - 8, `전체 E = ${plain(E, 3)}`, "small", "end"),
   );
-  if (!massless && pc * unit > room - 2) f.svg.append(label(x0 + 10, 16, "칸에 맞게 줄였어요", "small"));
+  if (!massless && pc * unit > room - 2) f.svg.append(label(x0 + 10, 16, "칸에 맞게 줄였습니다", "small"));
 }
 
 /** 실제 운동 에너지 (γ − 1)mc² 와 ½mv² 막대 */
@@ -91,7 +91,7 @@ function drawBars(f: Frame, x0: number, w: number): void {
     );
   });
   const ratio = school > 0 ? real / school : 1;
-  f.svg.append(label(x0, f.H - 30, f.v < 0.05 ? "느릴 때는 둘이 거의 같아요" : `실제 값이 ½mv²의 ${fix(ratio, 2)}배`, "small"));
+  f.svg.append(label(x0, f.H - 30, f.v < 0.05 ? "느릴 때는 둘이 거의 같습니다" : `실제 값이 ½mv²의 ${fix(ratio, 2)}배`, "small"));
 }
 
 /** 멈춘 물체: E = mc² (J, TNT 톤) */
@@ -119,7 +119,7 @@ function rest(simplified?: string[]): HTMLElement {
         const row = Math.floor(k / 20);
         f.svg.append(s("rect", { x: 130 + col * 24, y: 40 + row * 30, width: 18, height: 20, rx: 2, class: "fill-train", opacity: 0.85 }));
       }
-      f.svg.append(label(130, 150, boxes > shown ? `상자 하나 = TNT 1천 톤 (${shown}개만 그렸어요, 실제 ${korean(boxes)}개)` : "상자 하나 = TNT 1천 톤", "small"));
+      f.svg.append(label(130, 150, boxes > shown ? `상자 하나 = TNT 1천 톤 (${shown}개만 그렸습니다, 실제 ${korean(boxes)}개)` : "상자 하나 = TNT 1천 톤", "small"));
       f.readout.replaceChildren(cell("질량", m === 1 ? "1 kg" : "1 g"), cell("에너지", `약 ${korean(E)} J`), cell("TNT로 치면", `약 ${korean(tons)} 톤`));
     },
     extra: (f) => {

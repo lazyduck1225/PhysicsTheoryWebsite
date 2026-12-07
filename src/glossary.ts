@@ -20,7 +20,7 @@ export function glossary(theory: Theory): GlossaryEntry[] {
   theory.pieces.forEach((p, i) => {
     if (seen.has(p.term.name)) return;
     seen.add(p.term.name);
-    out.push({ ...p.term, firstAt: `조각 ${CIRCLED[i]}`, anchor: `piece-${i + 1}`, formulas: p.formulas });
+    out.push({ ...p.term, firstAt: `첫 화면 ${CIRCLED[i]}`, anchor: `piece-${i + 1}`, formulas: p.formulas });
   });
   theory.chapters.forEach((c, ci) => {
     c.sections.forEach((s, si) => {

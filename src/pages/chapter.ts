@@ -4,26 +4,30 @@ import { createSim } from "../sims";
 import { renderBlocks } from "../ui/blocks";
 import { h, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref } from "../ui/formula-card";
-import { layout, pager } from "../ui/layout";
-import { circled } from "../ui/math";
+import { layout, pager, setRail } from "../ui/layout";
+import { railFor } from "../ui/rail";
 import { para } from "../ui/terms";
 import { ctxAfterChapter, ctxAtSection } from "./terms-at";
 
 export function chapterPage(t: Theory, slug: string): void {
   const n = t.chapters.findIndex((c) => c.slug === slug) + 1;
   const c = t.chapters[n - 1];
-  const { main } = layout({ theory: t, chapter: n });
+  const { main, rail } = layout({ theory: t, chapter: n, here: `${n}장 ${c.title}` });
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
 
-  const pieceNames = c.pieces.map((k) => circled(k - 1)).join("");
+  // 장 머리 띠 (FR-W-06, R-6 C-20)
   main.append(
-    h("p", { class: "muted" }, `${n}장 · 맨 위 문장의 조각 ${pieceNames}`),
-    h("h1", {}, c.title),
-    h("p", { class: "opening" }, c.opening, " ", h("a", { href: url(`${t.id}/#piece-${c.pieces[0]}`) }, "첫 화면에서 보기")),
     h(
-      "nav",
-      { "aria-label": "이 장의 섹션" },
-      h("ol", {}, c.sections.map((s, i) => h("li", {}, h("a", { href: `#s${i + 1}` }, s.title)))),
+      "header",
+      { class: "page-head" },
+      h("p", { class: "eyebrow" }, `${t.title} · ${n}장`),
+      h("h1", {}, c.title),
+      h("p", { class: "opening" }, c.opening, " ", h("a", { href: url(`${t.id}/#piece-${c.pieces[0]}`) }, "첫 화면에서 보기")),
+      h(
+        "nav",
+        { "aria-label": "이 장의 섹션" },
+        h("ol", { class: "section-pills" }, c.sections.map((s, i) => h("li", {}, h("a", { href: `#s${i + 1}` }, `${i + 1}. ${s.title}`)))),
+      ),
     ),
   );
 
@@ -37,6 +41,32 @@ export function chapterPage(t: Theory, slug: string): void {
       renderBlocks(s.blocks, { id: `s${i + 1}`, theoryId: t.id, ctx: ctxAtSection(t, n, i + 1), term: s.term, links }),
     );
   });
+
+  // 오른쪽 보조 칸: 지금 읽는 절을 따라 바뀐다 (FR-W-04)
+  const nextCh = n < t.chapters.length ? [n + 1] : [];
+  const showSection = (i: number) => {
+    const sec = c.sections[i];
+    setRail(rail, railFor(t, { formulas: sec.formulas.length ? sec.formulas : c.formulas, term: sec.term, chapters: nextCh, chaptersTitle: "다음 장" }));
+  };
+  showSection(0);
+  const heads = c.sections.map((_, i) => main.querySelector<HTMLElement>(`#s${i + 1}`)).filter((e) => e !== null);
+  let current = 0;
+  const spy = new IntersectionObserver(
+    () => {
+      // 화면 위쪽 1/3 선을 지난 마지막 절
+      const line = innerHeight / 3;
+      let k = 0;
+      heads.forEach((el, i) => {
+        if (el.getBoundingClientRect().top < line) k = i;
+      });
+      if (k !== current) {
+        current = k;
+        showSection(k);
+      }
+    },
+    { rootMargin: "0px 0px -66% 0px", threshold: [0, 1] },
+  );
+  heads.forEach((el) => spy.observe(el));
 
   main.append(h("h2", {}, "직접 돌려 보기"), createSim(c.sim, { simplified: c.simplified }));
 
@@ -61,7 +91,7 @@ export function chapterPage(t: Theory, slug: string): void {
       { class: "explain-back", "aria-labelledby": "eb" },
       h("h2", { id: "eb" }, "자기 말로 설명해 보기"),
       para(c.explainBack.prompt, ctx),
-      h("textarea", { "aria-label": "내 설명", placeholder: "여기에 적어 보세요. 적은 글은 어디에도 저장되지 않아요." }),
+      h("textarea", { "aria-label": "내 설명", placeholder: "여기에 적어 보세요. 적은 글은 어디에도 저장되지 않습니다." }),
       h("div", { class: "btn-row" }, showEx),
       ex,
     ),
@@ -69,7 +99,7 @@ export function chapterPage(t: Theory, slug: string): void {
   );
 
   if (c.footnotes?.length) main.append(h("h2", {}, "각주"), h("ol", { class: "footnotes" }, c.footnotes.map((f) => h("li", {}, f))));
-  if (c.sources.length) main.append(h("details", { class: "footnotes" }, h("summary", {}, "출처"), h("ul", {}, c.sources.map((s) => h("li", {}, s)))));
+  if (c.sources.length) main.append(h("details", { class: "footnotes" }, h("summary", {}, `이 장의 출처 ${c.sources.length}개`), h("ul", {}, c.sources.map((s) => h("li", {}, s)))));
 
   const prev = n > 1 ? { href: chapterHref(t, n - 1), label: `${n - 1}장 ${t.chapters[n - 2].title}` } : { href: url(`${t.id}/`), label: "첫 화면" };
   const next = n < t.chapters.length ? { href: chapterHref(t, n + 1), label: `${n + 1}장 ${t.chapters[n].title}` } : { href: url(`${t.id}/formulas/`), label: "수식 지도" };

@@ -32,5 +32,5 @@ export function createSim(spec: string, o: { simplified?: string[] } = {}): HTML
 
 /** 아직 그리지 않은 그림 자리 */
 function placeholder(spec: string): HTMLElement {
-  return h("div", { class: "sim" }, h("div", { class: "sim-title" }, spec.replace(/^비교 그림:\s*/, "비교 그림: ")), h("p", { class: "placeholder" }, "그림을 준비하고 있어요."));
+  return h("div", { class: "sim" }, h("div", { class: "sim-title" }, spec.replace(/^비교 그림:\s*/, "비교 그림: ")), h("p", { class: "placeholder" }, "그림을 준비하고 있습니다."));
 }

@@ -101,7 +101,7 @@ function muon(simplified?: string[]): HTMLElement {
       f.svg.append(
         line(40, ground, 600, ground, "stroke-ink", 3),
         label(44, ground + 18, "땅", "small"),
-        label(44, yKm(startKm) - 8, "약 10 km 위에서 생겨요", "small"),
+        label(44, yKm(startKm) - 8, "약 10 km 위에서 생깁니다", "small"),
       );
       // 두 경우: 시간 지연이 없다면 / 실제
       const lanes: [number, string, number, string][] = [
@@ -114,7 +114,7 @@ function muon(simplified?: string[]): HTMLElement {
           line(x, yKm(startKm), x, yKm(startKm - Math.min(reach, startKm)), cls, 2),
           s("circle", { cx: x, cy: yKm(startKm - fallen), r: 7, class: reach >= startKm || f.t < 1 ? "fill-train" : "fill-muted" }),
           label(x + 12, yKm(startKm) + 4, name, "small"),
-          label(x + 12, yKm(startKm - Math.min(reach, startKm)) + 4, reach >= startKm ? `땅에 닿아요 (사는 동안 ${fix(reach, 1)} km 갈 수 있어요)` : `여기서 사라져요 (${plain(reach * 1000, 3)} m)`, "small"),
+          label(x + 12, yKm(startKm - Math.min(reach, startKm)) + 4, reach >= startKm ? `땅에 닿습니다 (사는 동안 ${fix(reach, 1)} km 갈 수 있습니다)` : `여기서 사라집니다 (${plain(reach * 1000, 3)} m)`, "small"),
         );
       }
       f.readout.replaceChildren(

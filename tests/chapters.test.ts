@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import glossaryMd from "../docs/rules/glossary.md?raw";
 import theoryMd from "../docs/rules/theory-special-relativity.md?raw";
+import { groups } from "../content/groups";
 import { specialRelativity as sr } from "../content/special-relativity";
 import type { Blocks } from "../content/types";
 import { glossary } from "../src/glossary";
@@ -75,7 +76,11 @@ describe("챕터 7개 (R-5 FR-C)", () => {
 
   describe.each(sr.chapters.map((c, i) => [i + 1, c] as const))("%i장", (_n, ch) => {
     it("첫머리와 끝이 펼친 조각을 가리킨다 (CW-10)", () => {
-      expect(ch.opening).toContain("맨 위 문장");
+      // 제작 용어("맨 위 문장", "조각")는 화면에 내보이지 않고, 펼치는 부분을 직접 인용한다 (R-2 AVOID-06)
+      expect(ch.opening).not.toMatch(/맨 위 문장|조각|뼈대/);
+      const opened = [...ch.opening.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+      expect(opened.length).toBeGreaterThan(0);
+      for (const q of opened) expect(sr.sentence, `뼈대 문장에 "${q}"`).toContain(q);
       const quotes = [...ch.back.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
       expect(quotes.length).toBeGreaterThan(0);
       for (const q of quotes) expect(sr.sentence, `뼈대 문장에 "${q}"`).toContain(q);
@@ -176,7 +181,7 @@ describe("용어집·기호 (A3-11, R-3)", () => {
 
   it("용어집 순서는 처음 나온 순서: 조각 ①~⑤ 다음 1장부터", () => {
     const g = glossary(sr);
-    expect(g.slice(0, 5).map((e) => e.firstAt)).toEqual(["조각 ①", "조각 ②", "조각 ③", "조각 ④", "조각 ⑤"]);
+    expect(g.slice(0, 5).map((e) => e.firstAt)).toEqual(["첫 화면 ①", "첫 화면 ②", "첫 화면 ③", "첫 화면 ④", "첫 화면 ⑤"]);
     expect(g.find((e) => e.name === "속도 합성")?.firstAt).toMatch(/^1장/);
     expect(g.find((e) => e.name === "운동량")?.firstAt).toMatch(/^7장/);
   });
@@ -191,5 +196,17 @@ describe("용어집·기호 (A3-11, R-3)", () => {
     const table = md.slice(md.indexOf("### 용어로 세우지 않는 것"));
     const want = rows(table, "").filter((c) => c[0] !== "개념");
     expect(sr.plainWords.map((w) => [w.concept, w.siteWord])).toEqual(want.map((c) => [c[0], c[1]]));
+  });
+});
+
+// 개요 (R-5 FR-X-08·09): 문장이 기대는 진술이 R-4에 있다
+describe("개요", () => {
+  const all = [{ name: sr.title, o: sr.overview }, ...groups.map((g) => ({ name: g.name, o: g.overview }))];
+  it.each(all)("$name 개요의 claims가 R-4에 있다", ({ o }) => {
+    for (const s of o.sections) for (const id of s.claims) expect(claimIds, `${s.heading}: ${id}`).toContain(id);
+  });
+  it.each(all)("$name 개요에 사실 칸과 절이 있다", ({ o }) => {
+    expect(o.facts.length).toBeGreaterThanOrEqual(3);
+    expect(o.sections.length).toBeGreaterThanOrEqual(3);
   });
 });

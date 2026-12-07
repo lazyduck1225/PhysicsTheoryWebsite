@@ -3,7 +3,7 @@
 import type { Formula, Theory } from "../../content/types";
 import { createSim } from "../sims";
 import { h, url } from "./dom";
-import { bracedTex, circled, exprEl, inlineMath, mathEl, toTex } from "./math";
+import { bracedTex, termLabel, exprEl, inlineMath, mathEl, toTex } from "./math";
 
 /** 수식 페이지 주소 (sitemap.md). 속도 합성만 주소 이름이 다르다 */
 export const formulaSlug = (id: string): string => (id === "add" ? "velocity-add" : id);
@@ -61,21 +61,32 @@ function readTab(f: Formula): HTMLElement {
       at = (at + 1) % items.length;
       items.forEach((li, k) => li.classList.toggle("on", k === at));
     });
-    wrap.append(h("h3", {}, "① 기호"), h("ul", { class: "symbols" }, items), h("div", { class: "btn-row" }, stepBtn));
+    wrap.append(h("h3", {}, "기호 하나씩"), h("ul", { class: "symbols" }, items), h("div", { class: "btn-row" }, stepBtn));
   }
   if (f.groups?.length) {
-    const { tex } = bracedTex(f.expr, f.groups.map((g) => g.part));
-    const shown = h("div", {});
-    const list = h(
-      "ol",
-      { class: "groups" },
-      f.groups.map((g, k) =>
-        h("li", {}, h("span", { class: "num" }, circled(k)), h("div", {}, inlineMath(toTex(g.part)), " ", h("span", { class: "plain" }, g.plain), " ", h("span", { class: "muted" }, `0.6c에서 ${g.at06}`))),
-      ),
-    );
+    // 묶음을 하나씩 골라 식 위에 브래킷 하나로 보인다. 전부 한꺼번에 두르면 분수·근호 안에서 서로 겹친다 (C-14)
+    const parts = f.groups.map((g) => g.part);
+    const { found } = bracedTex(f.expr, parts);
+    let sel = Math.max(0, found.indexOf(true));
     let on = true;
+    const shown = h("div", { class: "groups-shown" });
+    const rows = f.groups.map((g, k) => {
+      const btn = h(
+        "button",
+        { type: "button", class: "group-row", "aria-pressed": "false" },
+        h("span", { class: "num" }, termLabel(k)),
+        h("span", {}, inlineMath(toTex(g.part)), " ", h("span", { class: "plain" }, g.plain), " ", h("span", { class: "muted" }, `0.6c에서 ${g.at06}`), found[k] ? null : h("span", { class: "muted" }, " (식 안에서는 다른 꼴로 들어 있습니다)")),
+      );
+      btn.addEventListener("click", () => {
+        sel = k;
+        render();
+      });
+      return btn;
+    });
+    const list = h("ol", { class: "groups" }, rows.map((r) => h("li", {}, r)));
     const render = () => {
-      shown.replaceChildren(on ? mathEl(tex, { display: true, spoken: f.spoken, big: true }) : exprEl(f.expr, f.spoken, true));
+      shown.replaceChildren(on ? mathEl(bracedTex(f.expr, parts, sel).tex, { display: true, spoken: f.spoken, big: true }) : exprEl(f.expr, f.spoken, true));
+      rows.forEach((r, k) => r.setAttribute("aria-pressed", String(k === sel)));
       list.querySelectorAll(".plain").forEach((el) => el.classList.toggle("hidden", !on));
     };
     const toggleBtn = h("button", { type: "button", class: "btn", "aria-pressed": "false" }, "뜻 가리고 말해 보기");
@@ -85,9 +96,9 @@ function readTab(f: Formula): HTMLElement {
       render();
     });
     render();
-    wrap.append(h("h3", {}, "② 항: 묶음마다 뜻"), shown, list, h("div", { class: "btn-row" }, toggleBtn));
+    wrap.append(h("h3", {}, "묶음마다 뜻"), h("p", { class: "muted" }, "아래 묶음을 누르면 식 위에 그 부분이 표시됩니다."), shown, list, h("div", { class: "btn-row" }, toggleBtn));
   }
-  wrap.append(h("h3", {}, "③ 식 전체"), h("p", { class: "meaning" }, f.meaning));
+  wrap.append(h("h3", {}, "식 전체가 말하는 것"), h("p", { class: "meaning" }, f.meaning));
   return wrap;
 }
 
@@ -106,7 +117,7 @@ function followTab(f: Formula): HTMLElement {
       input.addEventListener("input", () => {
         const v = Number(input.value);
         if (!(v >= 0 && v < 1)) {
-          note.textContent = v >= 1 ? " 빛의 속도 이상은 넣을 수 없어요." : "";
+          note.textContent = v >= 1 ? " 빛의 속도 이상은 넣을 수 없습니다." : "";
           return;
         }
         note.textContent = "";

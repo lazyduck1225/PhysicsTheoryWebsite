@@ -126,7 +126,7 @@ function drawEvent(f: Frame, fixedInterval: boolean): void {
     cell("기차가 잰 (시각, 위치)", `(${fix(tr.t, 2)}년, ${fix(tr.x, 2)}광년)`),
   );
   if (fixedInterval) f.readout.append(cell("시간² − 거리² (누가 재도)", fix(interval(t, x), 2)));
-  f.readout.append(h("span", { class: "muted" }, "그림을 눌러 사건을 옮겨 보세요. 화살표 키도 돼요."));
+  f.readout.append(h("span", { class: "muted" }, "그림을 눌러 사건을 옮겨 보세요. 화살표 키도 됩니다."));
 }
 
 /** 그림을 누르거나 화살표 키로 사건을 옮긴다 (FR-S-08) */

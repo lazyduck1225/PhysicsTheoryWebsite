@@ -35,6 +35,12 @@ describe("항 브래킷", () => {
       expect(() => katex.renderToString(tex, { throwOnError: true, strict: "ignore" }), f.id).not.toThrow();
     }
   });
+  it("묶음 하나만 골라 그린 식도 KaTeX가 오류 없이 그린다 (C-14 하나씩 보기)", () => {
+    for (const f of sr.formulas) {
+      const parts = (f.groups ?? []).map((x) => x.part);
+      parts.forEach((_, k) => expect(() => katex.renderToString(bracedTex(f.expr, parts, k).tex, { throwOnError: true, strict: "ignore" }), `${f.id} ${k}`).not.toThrow());
+    }
+  });
   it("로렌츠 변환 묶음 다섯 개를 모두 찾는다", () => {
     const f = sr.formulas.find((x) => x.id === "lorentz")!;
     expect(bracedTex(f.expr, f.groups!.map((x) => x.part)).found.every(Boolean)).toBe(true);

@@ -4,17 +4,26 @@ import type { Theory } from "../../content/types";
 import { renderBlocks } from "../ui/blocks";
 import { h, reducedMotion, url } from "../ui/dom";
 import { chapterHref, formulaHref } from "../ui/formula-card";
-import { layout, pager, setLinked } from "../ui/layout";
+import { layout, pager, setLinked, setRail } from "../ui/layout";
+import { railFor } from "../ui/rail";
 import { circled } from "../ui/math";
+import { factsEl } from "./overview";
 import { ctxAtPiece } from "./terms-at";
 
 export function theoryPage(t: Theory): void {
-  const { main, map } = layout({ theory: t });
-  const panel = h("section", { id: "panel", "aria-live": "polite" }, h("p", { class: "muted" }, "문장의 조각을 눌러 보세요. 조각마다 질문 하나와 실험 하나가 있어요."));
+  const { main, map, rail } = layout({ theory: t });
+  const panel = h("section", { id: "panel", "aria-live": "polite" }, h("p", { class: "muted" }, "형광펜 부분마다 질문 하나와 실험 하나가 있습니다."));
 
   const buttons = t.pieces.map((p, k) => {
-    const b = h("button", { type: "button", class: "piece", "aria-pressed": "false", "aria-controls": "panel" }, p.text.trim(), h("sup", {}, circled(k)));
+    // <button>은 줄바꿈이 안 돼 큰 히어로 글자에서 조각이 상자째 넘어간다. 글줄을 따라 흐르게 span + role="button"으로 두고 키보드를 직접 받는다 (R-6 DS-21)
+    const b = h("span", { class: "piece", role: "button", tabindex: 0, "aria-pressed": "false", "aria-controls": "panel" }, p.text.trim(), h("sup", {}, circled(k)));
     b.addEventListener("click", () => open(k + 1, true));
+    b.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        open(k + 1, true);
+      }
+    });
     return b;
   });
   // 조각 사이 띄어쓰기는 원문 그대로 (조각을 이으면 뼈대 문장, FR-H-01)
@@ -28,19 +37,20 @@ export function theoryPage(t: Theory): void {
     const p = t.pieces[k - 1];
     buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === k - 1)));
     setLinked(map, p.chapters);
+    setRail(rail, railFor(t, { formulas: p.formulas, term: p.term, chapters: p.chapters, chaptersTitle: "이 부분을 펼치는 장" }));
     history.replaceState(null, "", `#piece-${k}`);
     const links = [
-      ...p.chapters.map((n) => ({ href: chapterHref(t, n), label: `이 조각 더 보기 → ${n}장 ${t.chapters[n - 1].title}` })),
+      ...p.chapters.map((n) => ({ href: chapterHref(t, n), label: `더 자세히: ${n}장 ${t.chapters[n - 1].title}` })),
       ...p.formulas.map((id) => {
         const f = t.formulas.find((x) => x.id === id)!;
         return { href: formulaHref(t.id, id), label: `수식 카드 ${f.code}` };
       }),
     ];
-    const prev = k > 1 ? h("button", { type: "button", class: "btn" }, "◀ 이전 조각") : h("span", {});
+    const prev = k > 1 ? h("button", { type: "button", class: "btn" }, "◀ 이전 부분") : h("span", {});
     prev.addEventListener("click", () => open(k - 1, true));
     const next =
       k < t.pieces.length
-        ? h("button", { type: "button", class: "btn primary" }, "다음 조각 ▶")
+        ? h("button", { type: "button", class: "btn primary" }, "다음 부분 ▶")
         : h("a", { class: "btn primary", href: chapterHref(t, 1) }, `다음: 1장 ${t.chapters[0].title} ▶`);
     if (k < t.pieces.length) next.addEventListener("click", () => open(k + 1, true));
     panel.replaceChildren(
@@ -54,8 +64,15 @@ export function theoryPage(t: Theory): void {
 
   main.append(
     h("h1", { class: "visually-hidden" }, t.title),
-    h("p", { class: "muted" }, `${t.title}을 문장 하나로 말하면`),
-    sentence,
+    // "이 이론은" 사실 칸 (FR-X-09): 뼈대 문장 앞에 누가·언제·무엇을 먼저 쥐여 준다
+    h(
+      "section",
+      { class: "intro-facts", "aria-labelledby": "intro-h" },
+      h("div", { class: "intro-head" }, h("h2", { id: "intro-h" }, `${t.title}은`), h("a", { href: url(`${t.id}/overview/`) }, "개요 자세히 읽기 →")),
+      factsEl(t.overview, "facts compact"),
+    ),
+    // 히어로 띠 (R-6 DS-21): 뼈대 문장이 첫 화면의 제목 역할
+    h("section", { class: "hero", "aria-label": "이론 한 문장" }, h("p", { class: "eyebrow" }, "이 이론을 한 문장으로 줄이면"), sentence, h("p", { class: "hint" }, "형광펜 부분을 하나씩 눌러 보세요.")),
     panel,
     pager(undefined, { href: chapterHref(t, 1), label: `1장 ${t.chapters[0].title}` }, h("a", { href: url(`${t.id}/formulas/`) }, "수식 지도")),
   );
