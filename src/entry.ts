@@ -9,9 +9,10 @@ import { chapterPage } from "./pages/chapter";
 import { formulaMapPage, formulaPage } from "./pages/formulas";
 import { glossaryPage } from "./pages/glossary";
 import { homePage } from "./pages/home";
+import { groupPage, overviewPage } from "./pages/overview";
 import { theoryPage } from "./pages/theory";
 
-const { page, theory: theoryId, slug = "" } = document.body.dataset;
+const { page, theory: theoryId, slug = "", group = "" } = document.body.dataset;
 const theory = theories.find((t) => t.id === theoryId);
 
 switch (page) {
@@ -29,6 +30,12 @@ switch (page) {
     break;
   case "glossary":
     glossaryPage(theory!);
+    break;
+  case "overview":
+    overviewPage(theory!);
+    break;
+  case "group":
+    groupPage(group);
     break;
   case "about":
     aboutPage();

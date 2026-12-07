@@ -1,4 +1,5 @@
 // S-H 사이트 홈 (R-5 FR-X-05, R-6 C-21~C-23·DS-53, screens.md 3-1). 이론이 하나여도 바로 보내지 않는다.
+import { groups } from "../../content/groups";
 import { site } from "../../content/site";
 import { theories, upcoming } from "../../content/theories";
 import { h, url } from "../ui/dom";
@@ -31,11 +32,16 @@ export function homePage(): void {
           h(
             "li",
             { class: "theory-card" },
-            h("p", { class: "eyebrow" }, t.group),
+            h("p", { class: "eyebrow" }, ((g) => (g ? h("a", { href: url(`${g.id}/`) }, `${t.group} 개요`) : t.group))(groups.find((x) => x.name === t.group))),
             h("h3", {}, h("a", { href: url(`${t.id}/`) }, t.title)),
             h("p", { class: "sentence-quote" }, `“${t.sentence}”`),
             h("p", { class: "meta" }, `${t.chapters.length}장 · 수식 ${t.formulas.length}개 · 시뮬레이터로 직접 돌려 보기`),
-            h("a", { class: "btn primary", href: url(`${t.id}/`), "aria-label": `${t.title} 시작하기` }, "시작하기"),
+            h(
+              "div",
+              { class: "btn-row" },
+              h("a", { class: "btn primary", href: url(`${t.id}/`), "aria-label": `${t.title} 시작하기` }, "시작하기"),
+              h("a", { class: "btn", href: url(`${t.id}/overview/`) }, "개요 먼저 읽기"),
+            ),
           ),
         ),
         upcoming.map((u) =>

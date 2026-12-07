@@ -1,5 +1,6 @@
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { groups } from "./content/groups";
 import { theories } from "./content/theories";
 
 // GitHub Pages 주소가 https://lazyduck1225.github.io/PhysicsTheoryWebsite/ 라서 base가 필요하다.
@@ -20,9 +21,12 @@ const formulaSlug = (id: string) => (id === "add" ? "velocity-add" : id);
 
 function pages(): Page[] {
   const out: Page[] = [{ path: "about/", title: `검증 방식 · ${SITE}`, data: { page: "about" } }];
+  // 묶음 개요 (FR-X-08)
+  for (const g of groups) out.push({ path: `${g.id}/`, title: `${g.name} 개요 · ${SITE}`, data: { page: "group", group: g.id } });
   for (const t of theories) {
     const th = { theory: t.id };
     out.push({ path: `${t.id}/`, title: `${t.title} · ${SITE}`, data: { page: "theory", ...th } });
+    out.push({ path: `${t.id}/overview/`, title: `개요 · ${t.title}`, data: { page: "overview", ...th } });
     t.chapters.forEach((c, k) => out.push({ path: `${t.id}/ch/${c.slug}/`, title: `${k + 1}장 ${c.title} · ${t.title}`, data: { page: "chapter", ...th, slug: c.slug } }));
     out.push({ path: `${t.id}/formulas/`, title: `수식 지도 · ${t.title}`, data: { page: "formulas", ...th } });
     for (const f of t.formulas)

@@ -211,6 +211,35 @@ export interface Theory {
   symbols: SymbolEntry[];
   /** 용어집에서 "이 사이트에서 쓰는 말"로 보여 줄 개념 (FR-T-03) */
   plainWords: PlainWord[];
+  /** 이론 개요 (R-5 FR-X-09). 문장이 기대는 진술은 R-4 소개 진술(SR-H) */
+  overview: Overview;
+}
+
+/** 개요 페이지 (R-5 FR-X-08·09). 묶음 개요와 이론 개요가 같은 모양을 쓴다 */
+export interface Overview {
+  /** 페이지 첫머리 한두 문장 */
+  lead: string;
+  /** 사실 칸: 이론 첫 화면 "이 이론은"과 개요 머리에 함께 쓴다 */
+  facts: { label: string; value: string }[];
+  sections: OverviewSection[];
+}
+
+export interface OverviewSection {
+  id: string;
+  heading: string;
+  paras: string[];
+  list?: string[];
+  /** 이 절의 물리·역사 진술이 기대는 R-4 ID (SR-P, SR-S, SR-H). 사이트 안내만 있는 절은 빈 배열 */
+  claims: string[];
+}
+
+/** 이론 묶음 (R-5 FR-X-07·08). 예: 상대성이론 */
+export interface TheoryGroup {
+  /** 주소 (/<id>/) */
+  id: string;
+  /** Theory.group과 같은 이름 */
+  name: string;
+  overview: Overview;
 }
 
 /** 아직 없는 이론: 왼쪽 메뉴에 이름만 보인다 (R-5 FR-X-07) */

@@ -7,6 +7,7 @@ import { chapterHref, formulaHref } from "../ui/formula-card";
 import { layout, pager, setLinked, setRail } from "../ui/layout";
 import { railFor } from "../ui/rail";
 import { circled } from "../ui/math";
+import { factsEl } from "./overview";
 import { ctxAtPiece } from "./terms-at";
 
 export function theoryPage(t: Theory): void {
@@ -63,8 +64,15 @@ export function theoryPage(t: Theory): void {
 
   main.append(
     h("h1", { class: "visually-hidden" }, t.title),
+    // "이 이론은" 사실 칸 (FR-X-09): 뼈대 문장 앞에 누가·언제·무엇을 먼저 쥐여 준다
+    h(
+      "section",
+      { class: "intro-facts", "aria-labelledby": "intro-h" },
+      h("div", { class: "intro-head" }, h("h2", { id: "intro-h" }, `${t.title}은`), h("a", { href: url(`${t.id}/overview/`) }, "개요 자세히 읽기 →")),
+      factsEl(t.overview, "facts compact"),
+    ),
     // 히어로 띠 (R-6 DS-21): 뼈대 문장이 첫 화면의 제목 역할
-    h("section", { class: "hero", "aria-label": "뼈대 문장" }, h("p", { class: "eyebrow" }, `${t.title}을 문장 하나로 말하면`), sentence, h("p", { class: "hint" }, "형광펜 조각을 하나씩 눌러 보세요.")),
+    h("section", { class: "hero", "aria-label": "뼈대 문장" }, h("p", { class: "eyebrow" }, "이 이론을 한 문장으로 줄이면"), sentence, h("p", { class: "hint" }, "형광펜 조각을 하나씩 눌러 보세요.")),
     panel,
     pager(undefined, { href: chapterHref(t, 1), label: `1장 ${t.chapters[0].title}` }, h("a", { href: url(`${t.id}/formulas/`) }, "수식 지도")),
   );

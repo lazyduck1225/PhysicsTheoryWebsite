@@ -2,6 +2,7 @@
 // 상단바 / [왼쪽 메뉴 │ 본문 │ 오른쪽 보조 칸] / 푸터. 모바일은 왼쪽 메뉴가 서랍 (NFR-R-03).
 // 화면 코드는 이론 이름을 모른다: 메뉴는 content/theories.ts의 theories·upcoming에서 만든다 (FR-X-01, FR-X-07).
 import { about } from "../../content/about";
+import { groups as groupDefs } from "../../content/groups";
 import { theories, upcoming } from "../../content/theories";
 import type { Theory } from "../../content/types";
 import { h, url } from "./dom";
@@ -11,7 +12,9 @@ export const SITE_NAME = "물리이론 시뮬레이터 사이트";
 export interface LayoutOpts {
   theory?: Theory;
   /** 상단바·왼쪽 메뉴에서 지금 페이지 */
-  nav?: "formulas" | "glossary" | "about";
+  nav?: "formulas" | "glossary" | "about" | "overview" | "group";
+  /** 묶음 개요 페이지의 묶음 이름 (FR-X-08) */
+  group?: string;
   /** 왼쪽 메뉴에서 지금 챕터 (1부터) */
   chapter?: number;
   /** 왼쪽 메뉴에서 강조할 챕터 (연결된 챕터, FR-H-06) */
@@ -103,9 +106,12 @@ function sideNav(o: LayoutOpts): HTMLElement {
     const listId = `nav-group-${gi}`;
     const arrow = h("span", { class: "arrow", "aria-hidden": "true" }, collapsed ? "▸" : "▾");
     const btn = h("button", { type: "button", class: "group-name", "aria-expanded": String(!collapsed), "aria-controls": listId }, arrow, g);
+    const gr = groupDefs.find((x) => x.name === g);
     const list = h(
         "ul",
         { id: listId, hidden: collapsed },
+        // 묶음 개요 (FR-X-08)
+        gr ? h("li", { class: "theory-item" }, h("ul", { class: "pages" }, item(url(`${gr.id}/`), "개요", o.nav === "group" && o.group === g))) : null,
         theories
           .filter((t) => t.group === g)
           .map((t) => {
@@ -117,6 +123,7 @@ function sideNav(o: LayoutOpts): HTMLElement {
               h(
                 "ul",
                 { class: "pages" },
+                item(url(`${t.id}/overview/`), "개요", isThis && o.nav === "overview"),
                 item(url(`${t.id}/`), "첫 화면", isThis && !o.chapter && !o.nav),
                 t.chapters.map((c, k) =>
                   item(
@@ -156,6 +163,7 @@ function breadcrumb(o: LayoutOpts): HTMLElement | null {
   const t = o.theory;
   if (!t && !o.here) return null;
   const parts: Node[] = [];
+  if (!t && o.group) parts.push(h("li", {}, o.group));
   if (t) {
     parts.push(h("li", {}, t.group));
     parts.push(h("li", {}, o.here ? h("a", { href: url(`${t.id}/`) }, t.title) : h("b", { "aria-current": "page" }, t.title)));

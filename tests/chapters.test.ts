@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import glossaryMd from "../docs/rules/glossary.md?raw";
 import theoryMd from "../docs/rules/theory-special-relativity.md?raw";
+import { groups } from "../content/groups";
 import { specialRelativity as sr } from "../content/special-relativity";
 import type { Blocks } from "../content/types";
 import { glossary } from "../src/glossary";
@@ -191,5 +192,17 @@ describe("용어집·기호 (A3-11, R-3)", () => {
     const table = md.slice(md.indexOf("### 용어로 세우지 않는 것"));
     const want = rows(table, "").filter((c) => c[0] !== "개념");
     expect(sr.plainWords.map((w) => [w.concept, w.siteWord])).toEqual(want.map((c) => [c[0], c[1]]));
+  });
+});
+
+// 개요 (R-5 FR-X-08·09): 문장이 기대는 진술이 R-4에 있다
+describe("개요", () => {
+  const all = [{ name: sr.title, o: sr.overview }, ...groups.map((g) => ({ name: g.name, o: g.overview }))];
+  it.each(all)("$name 개요의 claims가 R-4에 있다", ({ o }) => {
+    for (const s of o.sections) for (const id of s.claims) expect(claimIds, `${s.heading}: ${id}`).toContain(id);
+  });
+  it.each(all)("$name 개요에 사실 칸과 절이 있다", ({ o }) => {
+    expect(o.facts.length).toBeGreaterThanOrEqual(3);
+    expect(o.sections.length).toBeGreaterThanOrEqual(3);
   });
 });

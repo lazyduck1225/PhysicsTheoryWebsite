@@ -13,6 +13,7 @@ import { chapter6 } from "./chapters/6-twins";
 import { chapter7 } from "./chapters/7-energy";
 import { formulas } from "./formulas";
 import { plainWords, symbols } from "./glossary";
+import { overview } from "./overview";
 
 export const specialRelativity: Theory = {
   id: "special-relativity",
@@ -298,4 +299,5 @@ export const specialRelativity: Theory = {
   formulas,
   symbols,
   plainWords,
+  overview,
 };
