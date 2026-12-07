@@ -4,18 +4,11 @@ import { theories, upcoming } from "../../content/theories";
 import type { Overview, Theory } from "../../content/types";
 import { h, url } from "../ui/dom";
 import { layout, pager, setRail } from "../ui/layout";
+import { basicsRail } from "../ui/rail";
 
 /** 사실 칸: 이론 첫 화면 "이 이론은"도 같은 모양을 쓴다 */
 export function factsEl(o: Overview, cls = "facts"): HTMLElement {
   return h("dl", { class: cls }, o.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.value))));
-}
-
-/** 해설 칸: 차례(DS-55 ⑤, 본문에서 뺌)와 관련 페이지 (FR-W-04) */
-function overviewRail(rail: HTMLElement, o: Overview, related: { href: string; label: string }[]): void {
-  setRail(rail, [
-    { title: "이 페이지 차례", body: [h("ol", { class: "rail-toc" }, o.sections.map((s) => h("li", {}, h("a", { href: `#${s.id}` }, s.heading))))] },
-    { title: "이어서 볼 곳", body: related.map((r) => h("a", { class: "rail-link", href: r.href }, r.label)) },
-  ]);
 }
 
 function body(o: Overview): HTMLElement[] {
@@ -36,12 +29,7 @@ function body(o: Overview): HTMLElement[] {
 
 export function overviewPage(t: Theory): void {
   const { main, rail } = layout({ theory: t, nav: "overview", here: "개요" });
-  overviewRail(rail, t.overview, [
-    { href: url(`${t.id}/`), label: "첫 화면: 한 문장으로 줄이면" },
-    { href: url(`${t.id}/formulas/`), label: "수식집" },
-    { href: url(`${t.id}/glossary/`), label: "용어집" },
-    { href: url(`${t.id}/intuitions/`), label: "직관 모음" },
-  ]);
+  setRail(rail, basicsRail(t, "overview"));
   main.append(
     h("header", { class: "page-head" }, h("h1", {}, `${t.title} 개요`)),
     ...body(t.overview),
@@ -53,7 +41,7 @@ export function groupPage(id: string): void {
   const g = groups.find((x) => x.id === id)!;
   const { main, rail } = layout({ group: g.name, nav: "group", here: "개요" });
   const members = theories.filter((t) => t.group === g.name);
-  overviewRail(rail, g.overview, members.map((t) => ({ href: url(`${t.id}/overview/`), label: `${t.title} 개요` })));
+  if (members[0]) setRail(rail, basicsRail(members[0], "overview"));
   main.append(
     h("header", { class: "page-head" }, h("h1", {}, `${g.name} 개요`)),
     ...body(g.overview),

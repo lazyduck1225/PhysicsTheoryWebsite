@@ -38,7 +38,7 @@ export function theoryPage(t: Theory): void {
     buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === k - 1)));
     setLinked(map, p.chapters);
     const known = ctxAtPiece(t, k);
-    setRail(rail, railFor(t, { formulas: p.formulas, term: p.term, terms: termsIn(p.blocks, known.entries.filter((e) => known.allowed.has(e.name))), chapters: p.chapters, chaptersTitle: "이 부분을 펼치는 장" }));
+    setRail(rail, railFor(t, { formulas: p.formulas, term: p.term, terms: termsIn(p.blocks, known.entries.filter((e) => known.allowed.has(e.name))), claims: p.claims, claimsTitle: "이 부분에 적용되는 원리", formulasTitle: "이 부분의 수식" }), `${circled(k - 1)} ${p.text.trim()}`);
     history.replaceState(null, "", `#piece-${k}`);
     const links = [
       ...p.chapters.map((n) => ({ href: chapterHref(t, n), label: `더 자세히: ${n}장 ${t.chapters[n - 1].title}` })),

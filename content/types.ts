@@ -84,6 +84,8 @@ export interface Piece {
   formulas: string[];
   /** 연결된 챕터 번호 (1부터) */
   chapters: number[];
+  /** 이 조각 문장이 기대는 R-4 진술 ID. 해설 칸 "이 부분에 적용되는 원리"에 보인다 (FR-W-04) */
+  claims: string[];
   /** 조각 6블록 본문 */
   blocks: PieceBlocks;
 }
@@ -95,7 +97,7 @@ export interface Section {
   term?: Term;
   /** 이 섹션에 붙는 수식 카드 (formulas의 id) */
   formulas: string[];
-  /** 이 섹션 문장이 기대는 R-4 진술 ID (화면에는 안 보인다. 정확성 검증 A5-1용) */
+  /** 이 섹션 문장이 기대는 R-4 진술 ID. 정확성 검증 A5-1용이고, 해설 칸 "이 절에 적용되는 원리"에 앞 세 개가 보인다 (FR-W-04) */
   claims: string[];
   blocks: Blocks;
 }
@@ -115,8 +117,8 @@ export interface Chapter {
   sections: Section[];
   /** 시뮬레이터 아래 "단순화한 점" (CW-41, FR-S-12) */
   simplified: string[];
-  /** 각주 (예: 3장 비행기 시계, D-12) */
-  footnotes?: string[];
+  /** 주석 (예: 3장 비행기 시계, D-12). at = 붙는 섹션 번호(1부터). 본문에는 표시만, 내용은 해설 칸에 (FR-W-04) */
+  footnotes?: { at: number; text: string }[];
   /** 끝: 자기 말로 설명해 보기. 입력은 저장하지 않고 예시 답과 비교한다 (FR-C-03, D-17) */
   explainBack: { prompt: string; example: string };
   /** 끝: 펼친 조각으로 돌아가는 한 줄. 따옴표 안은 뼈대 문장 글자 그대로 (CW-10) */
@@ -215,6 +217,8 @@ export interface Theory {
   plainWords: PlainWord[];
   /** 이론 개요 (R-5 FR-X-09). 문장이 기대는 진술은 R-4 소개 진술(SR-H) */
   overview: Overview;
+  /** R-4 진술의 사이트 문장 (해설 칸 원리 카드, FR-W-04). 키는 R-4 ID */
+  principles: Record<string, string>;
 }
 
 /** 개요 페이지 (R-5 FR-X-08·09). 묶음 개요와 이론 개요가 같은 모양을 쓴다 */

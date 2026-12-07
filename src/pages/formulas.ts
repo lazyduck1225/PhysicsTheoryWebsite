@@ -4,7 +4,7 @@ import type { Theory } from "../../content/types";
 import { h, s, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref, formulaSlug } from "../ui/formula-card";
 import { layout, pager, setRail } from "../ui/layout";
-import { collectionRail, railFor } from "../ui/rail";
+import { basicsRail, railFor } from "../ui/rail";
 import { circled, exprStack, inlineMath, toTex } from "../ui/math";
 import { fix } from "../ui/num";
 
@@ -12,7 +12,7 @@ export function formulaPage(t: Theory, slug: string): void {
   const k = t.formulas.findIndex((f) => formulaSlug(f.id) === slug);
   const f = t.formulas[k];
   const { main, rail } = layout({ theory: t, nav: "formulas", linked: f.chapters, here: `${f.code} ${f.name}` });
-  setRail(rail, railFor(t, { formulas: (f.links ?? []).map((l) => l.to), chapters: f.chapters, chaptersTitle: "이 수식이 나오는 장" }));
+  setRail(rail, railFor(t, { formulas: (f.links ?? []).map((l) => l.to), formulasTitle: "이 식과 이어지는 수식" }), `${f.code} ${f.name}`);
   const prev = t.formulas[k - 1];
   const next = t.formulas[k + 1];
   main.append(
@@ -27,7 +27,7 @@ export function formulaPage(t: Theory, slug: string): void {
 
 export function formulaMapPage(t: Theory): void {
   const { main, rail } = layout({ theory: t, nav: "formulas", wide: true, here: "수식집" });
-  setRail(rail, collectionRail(t, "formulas"));
+  setRail(rail, basicsRail(t, "formulas"));
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
   let v = 0.6;
   const vals = new Map<string, HTMLElement>();

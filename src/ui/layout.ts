@@ -235,12 +235,13 @@ export function setLinked(map: HTMLElement | null, chapters: number[]): void {
 /** 넓은 화면(64rem 이상)에서는 해설 칸이 늘 펼쳐져 있고, 좁으면 본문 끝 접힌 상자다 (R-5 FR-W-04, R-6 C-18) */
 const WIDE = typeof matchMedia === "function" ? matchMedia("(min-width: 64rem)") : null;
 
-/** 오른쪽 해설 칸 내용을 바꾼다 (FR-W-04). 빈 목록이면 숨긴다. 접힘 상태는 바꿀 때마다 유지한다 */
-export function setRail(rail: HTMLElement, sections: { title: string; body: Node[] }[]): void {
-  const shown = sections.filter((s) => s.body.length);
+/** 오른쪽 해설 칸 내용을 바꾼다 (FR-W-04). 흰 카드 묶음으로 보인다 (C-18). 빈 목록이면 숨긴다.
+ * about은 지금 해설하는 자리(예: "3. 빛시계로 재 보기"). 접힘 상태는 바꿀 때마다 유지한다 */
+export function setRail(rail: HTMLElement, cards: { title: string; body: Node[] }[], about?: string): void {
+  const shown = cards.filter((s) => s.body.length);
   let box = rail.querySelector<HTMLDetailsElement>("details.rail-box");
   if (!box) {
-    box = h("details", { class: "rail-box" }, h("summary", {}, "이 부분 해설"), h("div", { class: "rail-body" })) as HTMLDetailsElement;
+    box = h("details", { class: "rail-box" }, h("summary", {}, "이 부분 해설"), h("p", { class: "rail-about" }), h("div", { class: "rail-body" })) as HTMLDetailsElement;
     rail.replaceChildren(h("p", { class: "rail-title" }, "해설"), box);
     const sync = () => {
       if (WIDE?.matches) box!.open = true;
@@ -248,9 +249,22 @@ export function setRail(rail: HTMLElement, sections: { title: string; body: Node
     sync();
     WIDE?.addEventListener("change", sync);
   }
-  box.querySelector(".rail-body")!.replaceChildren(...shown.map((s) => h("section", {}, h("h2", {}, s.title), ...s.body)));
+  const ab = box.querySelector<HTMLElement>(".rail-about")!;
+  ab.textContent = about ?? "";
+  ab.hidden = !about;
+  box.querySelector(".rail-body")!.replaceChildren(...shown.map((s) => h("section", { class: "rail-card" }, h("h2", {}, s.title), ...s.body)));
   rail.hidden = shown.length === 0;
   rail.parentElement?.classList.toggle("has-rail", !rail.hidden);
+}
+
+/** 해설 칸 주석을 연다: 좁은 화면에서는 접힌 상자를 펼치고 그 주석으로 간다 */
+export function openRailNote(rail: HTMLElement, n: number): void {
+  const box = rail.querySelector<HTMLDetailsElement>("details.rail-box");
+  if (box) box.open = true;
+  const el = rail.querySelector<HTMLElement>(`#fn-${n}`);
+  if (!el) return;
+  el.scrollIntoView({ block: "nearest" });
+  el.focus({ preventScroll: true });
 }
 
 /** 이전 / 다음 */

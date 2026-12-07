@@ -4,7 +4,7 @@ import type { Theory } from "../../content/types";
 import { glossary, type GlossaryEntry } from "../glossary";
 import { h, url } from "../ui/dom";
 import { formulaHref } from "../ui/formula-card";
-import { collectionRail } from "../ui/rail";
+import { basicsRail } from "../ui/rail";
 import { layout, setRail } from "../ui/layout";
 import { inlineMath, toTex } from "../ui/math";
 
@@ -16,7 +16,7 @@ const where = (t: Theory, e: GlossaryEntry): string => {
 
 export function glossaryPage(t: Theory): void {
   const { main, rail } = layout({ theory: t, nav: "glossary", wide: true, here: "용어집" });
-  setRail(rail, collectionRail(t, "glossary"));
+  setRail(rail, basicsRail(t, "glossary"));
   const entries = glossary(t);
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
   const body = h("tbody", {});

@@ -6,7 +6,7 @@ import { h, url } from "../ui/dom";
 import { chapterHref } from "../ui/formula-card";
 import { layout, setRail } from "../ui/layout";
 import { circled } from "../ui/math";
-import { collectionRail } from "../ui/rail";
+import { basicsRail } from "../ui/rail";
 
 interface Card {
   question: string;
@@ -17,7 +17,7 @@ interface Card {
 
 export function intuitionsPage(t: Theory): void {
   const { main, rail } = layout({ theory: t, nav: "intuitions", here: "직관 모음" });
-  setRail(rail, collectionRail(t, "intuitions"));
+  setRail(rail, basicsRail(t, "intuitions"));
   const groups: { id: string; title: string; cards: Card[] }[] = [
     {
       id: "first",
