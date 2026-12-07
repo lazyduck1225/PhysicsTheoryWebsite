@@ -14,6 +14,8 @@ export interface SitePage {
   upcomingNote: string;
   verifyHeading: string;
   verifyText: string;
+  /** 홈 대배너 사진 (R-5 FR-X-10, R-2 CW-65). caption은 R-4 SR-H-15. 파일은 public/ 아래 */
+  banner: { image: string; alt: string; caption: string; credit: string; license: string; source: string };
 }
 
 export const site: SitePage = {
@@ -27,4 +29,12 @@ export const site: SitePage = {
   verifyHeading: "어떻게 확인합니까",
   verifyText:
     "아직 전공자의 감수를 받지 않았습니다. 대신 화면의 숫자는 모두 같은 계산 함수에서 나오고 사이트를 고칠 때마다 자동으로 확인합니다. 문장은 자료와 대조하고, 다른 AI의 교차 검토와 커뮤니티 리뷰도 받을 예정입니다.",
+  banner: {
+    image: "images/home-banner.jpg",
+    alt: "검은 우주에 흰 은하와 붉은 은하 수천 개가 흩어져 있고, 가운데 오른쪽에 빛 갈래가 여섯 방향으로 뻗은 밝은 별이 있는 사진",
+    caption: "제임스 웹 우주 망원경이 찍은 판도라 은하단입니다. 은하단의 큰 질량이 시공간을 휘게 해서, 그 뒤에 있는 먼 은하의 빛이 휘고 확대되어 붉은 호 모양으로 보입니다.",
+    credit: "NASA, ESA, CSA, I. Labbe, R. Bezanson, A. Pagan",
+    license: "CC BY 4.0",
+    source: "https://esawebb.org/images/weic2305a/",
+  },
 };

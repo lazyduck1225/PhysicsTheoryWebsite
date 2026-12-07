@@ -1,4 +1,5 @@
 // 6블록 카드 (R-2 3절·CW-26, R-5 FR-P, R-6 C-02~C-05, C-13). 화면에는 블록 번호를 찍지 않는다. 조각과 챕터 섹션이 같이 쓴다 (FR-C-02).
+import { figure } from "../figures";
 import type { Blocks, Term, Unknown } from "../../content/types";
 import { createSim } from "../sims";
 import { h, url } from "./dom";
@@ -142,6 +143,7 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
       ...pairCells(rich(b.clash.intuition, ctx), rich(b.clash.theory, ctx)),
     ),
     h("p", { class: "gap" }, rich(b.clash.gap, ctx)),
+    b.figure ? figure(b.figure) : null,
   );
   fresh();
   const ex = experiment(b, o);

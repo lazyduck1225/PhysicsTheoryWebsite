@@ -5,16 +5,18 @@ import type { Overview, Theory } from "../../content/types";
 import { h, url } from "../ui/dom";
 import { layout, pager, setRail } from "../ui/layout";
 import { basicsRail } from "../ui/rail";
+import { timeline } from "../figures";
 
 /** 사실 칸: 이론 첫 화면 "이 이론은"도 같은 모양을 쓴다 */
 export function factsEl(o: Overview, cls = "facts"): HTMLElement {
   return h("dl", { class: cls }, o.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.value))));
 }
 
-function body(o: Overview): HTMLElement[] {
+function body(o: Overview, withTimeline = false): HTMLElement[] {
   return [
     h("p", { class: "opening" }, o.lead),
     factsEl(o),
+    ...(withTimeline ? [timeline()] : []),
     ...o.sections.map((s) =>
       h(
         "section",
@@ -32,7 +34,7 @@ export function overviewPage(t: Theory): void {
   setRail(rail, basicsRail(t, "overview"));
   main.append(
     h("header", { class: "page-head" }, h("h1", {}, `${t.title} 개요`)),
-    ...body(t.overview),
+    ...body(t.overview, true),
     pager(undefined, { href: url(`${t.id}/`), label: "첫 화면: 한 문장으로 줄이면" }),
   );
 }

@@ -61,6 +61,8 @@ export interface Blocks {
   };
   /** ④ 짧은 설명 (CW-23). what = "무엇을 말하나" 문단(2~3개, CW-03), why = "왜 그런가" 문단(접힘, CW-13) */
   explain: { what: string[]; why: string[] };
+  /** 설명 그림 (R-5 FR-P-10): R-4 4-1 대응표 ID. "FIG-03@0.8"처럼 속도를 붙일 수 있다. 흔한 생각/실제로는 칸 아래에 보인다 */
+  figure?: string;
   /** 비유를 썼으면 맞는 곳 / 틀리는 곳 (CW-40) */
   analogy?: Analogy;
   /** ⑤ 가져갈 것 1~3개 (CW-24) */

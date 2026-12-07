@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 ID | R-5 |
-| 버전 | 0.9 (초안, 해설 칸 내용) |
+| 버전 | 0.10 (초안, 학습 장치) |
 | 상태 | 초안. [검토 필요] 표시가 모두 풀리면 1.0 확정 |
 | 적용 대상 | 사이트가 해야 하는 일 전부: 화면 동작, 시뮬레이터, 수식, 접근성, 정확성, 이론 추가 구조 |
 | 반영 위치 | `src/`, `content/types.ts`, `tests/` |
@@ -176,8 +176,13 @@
 |---|---|---|
 | FR-C-01 | 챕터 첫머리에 "뼈대 문장의 어느 조각을 펼친 것인지" 표시 | M |
 | FR-C-02 | 챕터도 조각 블록 구조(FR-P)를 재사용 | M |
-| FR-C-03 | 챕터 끝에 "자기 말로 설명해 보기" 프롬프트 (입력은 저장하지 않음). 채점 대신 "예시 답 보기"로 스스로 비교한다 (D-17) | S |
+| FR-C-03 | 챕터 끝에 **"친구에게 한 문장으로 설명한다면?"**(0.10) 칸: 장의 질문 한 줄, 입력 칸(저장하지 않음), 접힌 "모범 답 보기". 채점하지 않는다. 도달 목표 마지막 단계 "설명"을 맡는다. (옛 문구) "자기 말로 설명해 보기" 프롬프트 (입력은 저장하지 않음). 채점 대신 "예시 답 보기"로 스스로 비교한다 (D-17) | S |
 | FR-C-04 | 챕터 끝에 다음 챕터 + 수식 지도 링크 | M |
+| FR-C-05 | **읽는 시간**(0.10): 장 머리에 "약 n분". 원고 글자 수 ÷ 분당 500자, 올림. 화면과 테스트가 같은 함수(`src/progress.ts`) | S |
+| FR-C-06 | **진행 표시**(0.10): 장 페이지 상단바 바로 아래 얇은 진행 막대(본문을 얼마나 읽었나). 장 끝 "친구에게 설명" 칸까지 내려오면 그 장을 읽음으로 저장하고, 왼쪽 메뉴의 그 장 옆에 ✓. 지금 읽는 장·절을 저장해 두고 첫 화면과 사이트 홈에 "이어 읽기: n장 m절 …" 링크(다 읽은 장이면 다음 장). 모두 브라우저 저장소(`localStorage`)에만, 서버로 보내지 않는다. 저장소를 못 쓰면 표시 없이 그냥 읽힌다 | S |
+| FR-H-08 | **첫 방문 안내**(0.10): 첫 화면에 처음 왔을 때 한 번만 3단계 사용법 상자(① 문장의 형광펜 부분을 하나 누릅니다 ② 아래에 그 부분의 질문, 먼저 예상해 볼 실험, 짧은 설명이 펼쳐집니다 ③ 오른쪽 해설 칸에서 원리와 수식을 읽습니다. 끝까지 읽으면 장으로 이어집니다). "알겠습니다"로 닫으면 다시 안 보이고(`localStorage`), 문장 아래 "사용법 다시 보기"로 다시 연다 | S |
+| FR-P-10 | **설명 그림**(0.10): 블록에 그림 하나를 붙일 수 있다(`figure`, "흔한 생각/실제로는" 칸 바로 아래). 그림은 SVG, R-4 4-1 대응표의 ID가 있어야 한다. 대체 글(`aria-label`)과 한 줄 캡션 | S |
+| FR-X-10 | **홈 대배너**(0.10): 사이트 홈 맨 위 가로 띠에 실제 사진 한 장(R-2 CW-65). 어두운 띠를 깔아 글자 대비 4.5 이상. 사진 아래 캡션(R-4 SR-H-15)과 출처·라이선스. 사진 파일이 없으면 짙은 단색 띠로 보인다 | S |
 
 ### FR-G 일반상대론 (2차)
 
@@ -277,5 +282,6 @@
 | 2026-12-07 | 0.6 | (같은 날 추가) FR-P-01·02 블록 화면 표시(번호 없음, 직관 충돌 두 칸), FR-X-05 홈의 세 단계를 실제 수식 예로 (상현: AI 티 수정) | `src/ui/blocks.ts`, `src/pages/home.ts` | IUSK-104 |
 | 2026-12-07 | 0.6 | (같은 날 추가) FR-X-08 묶음 개요, FR-X-09 이론 개요·첫 화면 사실 칸 (상현) | `content/types.ts`, `content/groups.ts`, `content/special-relativity/overview.ts`, `src/pages/overview.ts`, `src/pages/theory.ts`, `src/pages/home.ts`, `src/ui/layout.ts`, `vite.config.ts`, `docs/sitemap.md` | IUSK-103 |
 | 2026-12-07 | 0.7 | FR-W-04 오른쪽 보조 칸 → 해설 칸: 모든 본문 페이지, 용어 풀이, 좁은 화면은 본문 끝 접힘 (상현 승인 할 일 3) | `src/ui/layout.ts`, `src/ui/rail.ts`, `src/pages/*` | IUSK-105 |
-| 2026-12-07 | 0.9 | FR-W-04 해설 칸 내용: 이동 링크 빼고 원리·수식·용어·주석. 장 각주를 절에 붙는 주석으로(`footnotes[].at`), 조각에 claims 추가, `principles.ts` 신설 | `src/ui/rail.ts`, `src/pages/*`, `content/types.ts`, `content/special-relativity/{index,principles}.ts`, `chapters/3-time.ts`, `tests/chapters.test.ts` | IUSK-107 |
 | 2026-12-07 | 0.8 | FR-M-07 수식집(수식 지도 확장), FR-T-04 직관 모음집 (상현 승인 할 일 5·6) | `src/pages/formulas.ts`, `src/pages/intuitions.ts`, `content/special-relativity/formulas.ts`(answers), `src/ui/layout.ts`, `vite.config.ts`, `src/entry.ts`, `docs/sitemap.md` | IUSK-106 |
+| 2026-12-07 | 0.9 | FR-W-04 해설 칸 내용: 이동 링크 빼고 원리·수식·용어·주석. 장 각주를 절에 붙는 주석으로(`footnotes[].at`), 조각에 claims 추가, `principles.ts` 신설 | `src/ui/rail.ts`, `src/pages/*`, `content/types.ts`, `content/special-relativity/{index,principles}.ts`, `chapters/3-time.ts`, `tests/chapters.test.ts` | IUSK-107 |
+| 2026-12-07 | 0.10 | FR-H-08 첫 방문 안내, FR-C-05 읽는 시간, FR-C-06 진행 표시·이어 읽기, FR-C-03 친구에게 한 문장으로 설명, FR-P-10 설명 그림, FR-X-10 홈 대배너 (상현 승인 할 일 1·7·8·9·15) | `src/progress.ts`, `src/figures/`, `src/pages/{theory,chapter,home,overview}.ts`, `src/ui/{layout,blocks}.ts`, `content/` | IUSK-109 |

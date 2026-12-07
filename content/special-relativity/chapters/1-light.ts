@@ -93,6 +93,7 @@ export const chapter1: Chapter = {
       claims: ["SR-P-02", "SR-S-26", "SR-S-29"],
       blocks: {
         question: "빛을 쫓아가며 재면 빛이 덜 빠르게 재져야 하지 않습니까?",
+        figure: "FIG-01",
         clash: {
           intuition: "빛을 쫓아가면 빛이 덜 빠르게 재질 것입니다. 공을 쫓아갈 때와 마찬가지로 말입니다.",
           theory: "빛은 쫓아가며 재도, 마주 달리며 재도 c입니다.",

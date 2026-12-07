@@ -1,6 +1,7 @@
 // 공통 틀 (R-5 FR-W, R-6 C-12·C-17~C-20·DS-50~52, screens.md 3절):
 // 상단바 / [왼쪽 메뉴 │ 본문 │ 오른쪽 보조 칸] / 푸터. 모바일은 왼쪽 메뉴가 서랍 (NFR-R-03).
 // 화면 코드는 이론 이름을 모른다: 메뉴는 content/theories.ts의 theories·upcoming에서 만든다 (FR-X-01, FR-X-07).
+import { readChapters } from "../progress";
 import { about } from "../../content/about";
 import { groups as groupDefs } from "../../content/groups";
 import { theories, upcoming } from "../../content/theories";
@@ -116,6 +117,7 @@ function sideNav(o: LayoutOpts): HTMLElement {
           .filter((t) => t.group === g)
           .map((t) => {
             const isThis = o.theory?.id === t.id;
+            const done = readChapters(t.id);
             return h(
               "li",
               { class: "theory-item" },
@@ -128,7 +130,7 @@ function sideNav(o: LayoutOpts): HTMLElement {
                 t.chapters.map((c, k) =>
                   item(
                     url(`${t.id}/ch/${c.slug}/`),
-                    h("span", {}, h("span", { class: "num" }, String(k + 1)), c.title),
+                    h("span", {}, h("span", { class: "num" }, String(k + 1)), c.title, done.has(k + 1) ? h("span", { class: "read-mark", "aria-label": "읽음" }, " ✓") : null),
                     isThis && o.chapter === k + 1,
                     isThis && linked.has(k + 1) ? "chapter linked" : "chapter",
                   ),
@@ -266,6 +268,22 @@ export function openRailNote(rail: HTMLElement, n: number): void {
   if (!el) return;
   el.scrollIntoView({ block: "nearest" });
   el.focus({ preventScroll: true });
+}
+
+/** 장 페이지 진행 막대 (FR-C-06, C-28): 상단바 바로 아래, 본문을 얼마나 읽었나 */
+export function progressBar(main: HTMLElement): void {
+  const bar = h("div", { class: "read-progress", role: "progressbar", "aria-label": "이 장을 읽은 정도", "aria-valuemin": "0", "aria-valuemax": "100" });
+  document.body.append(bar);
+  const update = () => {
+    const r = main.getBoundingClientRect();
+    const total = r.height - innerHeight;
+    const p = total <= 0 ? 1 : Math.min(1, Math.max(0, -r.top / total));
+    bar.style.transform = `scaleX(${p})`;
+    bar.setAttribute("aria-valuenow", String(Math.round(p * 100)));
+  };
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
 }
 
 /** 이전 / 다음 */

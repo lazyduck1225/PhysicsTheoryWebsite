@@ -490,3 +490,58 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .icard .q { font-weight: 600; margin: 0 0 .6rem; }
 .icard .gap { color: var(--muted); margin: .6rem 0 .35rem; }
 .icard > a { font-size: .875rem; }
+
+/* ── 첫 방문 안내 (R-6 C-27, FR-H-08) ── */
+.first-guide { background: var(--bg); border-radius: var(--radius-md); padding: 1.1rem 1.25rem 1rem; margin: 0 0 1.25rem; }
+.first-guide h2 { font-size: 1rem; margin: 0 0 .5rem; }
+.first-guide ol { margin: 0 0 .75rem; padding-left: 1.3rem; }
+.first-guide li { margin: .25rem 0; }
+.first-guide .btn-row { justify-content: flex-end; margin: 0; }
+.text-btn { border: 0; background: none; padding: .25rem .1rem; min-height: 32px; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.resume { margin: 1rem 0 0; }
+
+/* ── 진행 표시 (C-28, FR-C-05·06) ── */
+.read-progress { position: fixed; top: 2.75rem; left: 0; right: 0; height: 3px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); z-index: 24; pointer-events: none; }
+@media (max-width: 40rem) { .read-progress { top: 0; } }
+.read-mark { color: var(--muted); font-size: .8125rem; }
+.read-time { font-weight: 400; }
+.explain-back textarea { width: 100%; }
+.model-answer { margin-top: .75rem; }
+.model-answer > summary { color: var(--accent); cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.model-answer p { margin: .25rem 0 0; padding-left: .9rem; box-shadow: inset 3px 0 0 var(--line); }
+
+/* ── 설명 그림 (C-29, FR-P-10) ── */
+.fig { margin: 1rem 0 0; }
+.fig-svg { display: block; width: 100%; height: auto; max-width: 46rem; overflow: visible; }
+.fig figcaption { margin-top: .4rem; font-size: .8125rem; color: var(--muted); }
+.fig-svg .fig-head { font-weight: 600; font-size: 13px; fill: var(--muted); }
+.fig-svg .fig-on { fill: var(--surface); font-weight: 600; }
+.fig-svg .fig-num { fill: var(--ink); }
+.fig-svg .fig-result { fill: var(--ink); font-weight: 600; }
+.fig-svg .fig-sym-v { fill: var(--sym-v); font-style: italic; font-weight: 600; }
+.fig-svg .fig-sym-c { fill: var(--sym-c); font-style: italic; font-weight: 600; }
+.timeline ol { list-style: none; margin: 0; padding: 0 0 0 1.25rem; display: grid; gap: .9rem; border-left: 2px solid var(--line); }
+.timeline li { position: relative; font-size: .8125rem; line-height: 1.5; }
+.timeline li::before { content: ""; position: absolute; left: calc(-1.25rem - 6px); top: .35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+@media (min-width: 40rem) {
+  .timeline ol { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .75rem; padding: 1rem 0 0; border-left: 0; border-top: 2px solid var(--line); }
+  .timeline li::before { left: 0; top: calc(-1rem - 6px); }
+}
+.timeline b { display: block; font-size: .9375rem; }
+.timeline span { color: var(--muted); }
+
+/* ── 홈 대배너 (C-30, FR-X-10) ── */
+.home-banner { position: relative; overflow: hidden; background: var(--ink); color: var(--surface); min-height: min(40vh, 22rem); display: flex; flex-direction: column; justify-content: flex-end; }
+.banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.home-banner::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.15) 100%); z-index: 1; }
+.home-banner.no-photo .banner-img { display: none; }
+.banner-inner { position: relative; z-index: 2; width: 100%; max-width: 64rem; margin: 0 auto; padding: 4rem 1.5rem 2rem; }
+.home-banner .site-definition { color: var(--surface); max-width: 30rem; }
+.home-banner .site-lead { color: #d2d2d7; }
+.btn.on-dark { color: var(--surface); border-color: rgba(255,255,255,.7); }
+.btn.on-dark:hover, .home-banner .btn:not(.primary):hover { background: rgba(255,255,255,.12); }
+.home-banner .btn:not(.primary) { color: var(--surface); border-color: rgba(255,255,255,.7); }
+.banner-caption { position: relative; z-index: 2; margin: 0; padding: .75rem 1.5rem; background: rgba(0,0,0,.6); font-size: .8125rem; line-height: 1.55; color: #d2d2d7; }
+.banner-caption .credit { color: var(--on-dark-muted); white-space: nowrap; }
+.banner-caption a { color: var(--on-dark-muted); }
+@media (min-width: 64rem) { .banner-caption { padding-left: calc((100% - 61rem) / 2); padding-right: calc((100% - 61rem) / 2); } }

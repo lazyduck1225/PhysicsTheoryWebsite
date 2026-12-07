@@ -6,6 +6,7 @@ import { theories, upcoming } from "../../content/theories";
 import { h, url } from "../ui/dom";
 import { chapterHref, formulaHref } from "../ui/formula-card";
 import { layout } from "../ui/layout";
+import { resumeLink } from "./theory";
 import { bracedTex, exprEl, inlineMath, mathEl, termLabel, toTex } from "../ui/math";
 
 /** 머리 오른쪽: 실제 수식 하나를 기호 → 묶음 → 식 전체로 읽는 예 (C-23). 문장은 수식 데이터에서 그대로 가져온다 */
@@ -34,23 +35,38 @@ export function homePage(): void {
   const { main } = layout({ home: true });
   const first = theories[0];
   const band = (cls: string, ...kids: Parameters<typeof h>[2][]) => h("section", { class: `band ${cls}` }, h("div", { class: "band-inner" }, ...kids));
-  main.append(
-    band(
-      "band-light site-hero",
+  // 홈 대배너 (FR-X-10, C-30): 실제 사진 + 어두운 띠 + 캡션·출처. 사진이 없으면 짙은 단색 띠
+  const b = site.banner;
+  const img = h("img", { class: "banner-img", src: url(b.image), alt: b.alt, decoding: "async", fetchpriority: "high" });
+  const banner = h(
+    "section",
+    { class: "home-banner" },
+    img,
+    h(
+      "div",
+      { class: "banner-inner" },
+      h("h1", { class: "site-definition" }, site.definition),
+      h("p", { class: "site-lead" }, site.lead),
       h(
         "div",
-        { class: "hero-text" },
-        h("h1", { class: "site-definition" }, site.definition),
-        h("p", { class: "site-lead" }, site.lead),
-        h(
-          "div",
-          { class: "btn-row" },
-          h("a", { class: "btn primary", href: url(`${first.id}/`) }, `${first.title} 시작하기`),
-          h("a", { class: "btn", href: url(`${first.id}/overview/`) }, "개요부터 읽기"),
-        ),
+        { class: "btn-row" },
+        h("a", { class: "btn primary", href: url(`${first.id}/`) }, `${first.title} 시작하기`),
+        h("a", { class: "btn on-dark", href: url(`${first.id}/overview/`) }, "개요부터 읽기"),
+        resumeLink(first)?.querySelector("a")?.cloneNode(true) as HTMLElement | undefined,
       ),
-      readingExample(),
     ),
+    h(
+      "p",
+      { class: "banner-caption" },
+      b.caption,
+      " ",
+      h("span", { class: "credit" }, "사진: ", h("a", { href: b.source }, b.credit), ` · ${b.license}`),
+    ),
+  );
+  img.addEventListener("error", () => banner.classList.add("no-photo"));
+  main.append(
+    banner,
+    band("band-light site-hero", h("div", { class: "hero-text" }, h("h2", { class: "band-title" }, "수식을 읽는다는 것"), h("p", { class: "site-lead" }, "기호 하나하나가 무엇인지, 몇 글자씩 묶으면 무슨 뜻인지, 식 전체가 무엇을 말하는지 차례로 읽습니다.")), readingExample()),
     band(
       "band-gray",
       h("h2", { id: "theories", class: "band-title" }, site.theoriesHeading),
