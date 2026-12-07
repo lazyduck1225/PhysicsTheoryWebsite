@@ -5,7 +5,7 @@
 export interface AboutPage {
   title: string;
   lead: string;
-  sections: { heading: string; paras: string[]; list?: string[] }[];
+  sections: { id?: string; heading: string; paras: string[]; list?: string[] }[];
   report: { text: string; label: string; href: string };
 }
 
@@ -27,6 +27,7 @@ export const about: AboutPage = {
       ],
     },
     {
+      id: "verify",
       heading: "어떻게 확인하나요",
       paras: ["사이트가 말하는 물리 내용은 모두 한 문서(이론 정의서)에 진술로 적고, 진술마다 출처를 붙여요. 화면의 글은 이 진술만 써요."],
       list: [
@@ -37,6 +38,7 @@ export const about: AboutPage = {
       ],
     },
     {
+      id: "sources",
       heading: "출처",
       paras: ["설명과 숫자는 아래 자료와 대조했어요. 자료의 숫자는 그대로 옮기지 않고 다시 계산했어요."],
       list: [

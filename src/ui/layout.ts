@@ -163,29 +163,53 @@ function breadcrumb(o: LayoutOpts): HTMLElement | null {
 
 /** 푸터 (FR-W-05). 소개 문장은 검증 방식 페이지의 첫 문장을 그대로 쓴다 */
 function footer(): HTMLElement {
+  const year = new Date().getFullYear();
   return h(
     "footer",
     { class: "footer" },
     h(
       "div",
       { class: "footer-inner" },
-      h("div", { class: "about" }, h("p", { class: "name" }, `${SITE_NAME}(가제)`), h("p", {}, about.lead)),
-      theories.map((t) =>
+      h(
+        "div",
+        { class: "footer-top" },
+        h(
+          "div",
+          { class: "about" },
+          h("p", { class: "name" }, `${SITE_NAME}(가제)`, h("span", { class: "badge" }, "시험판")),
+          h("p", { class: "lead" }, about.lead),
+        ),
         h(
           "nav",
-          { "aria-label": t.title },
-          h("p", { class: "head" }, t.title),
+          { "aria-label": "이론" },
+          h("p", { class: "head" }, "이론"),
           h(
             "ul",
             {},
-            h("li", {}, h("a", { href: url(`${t.id}/`) }, "첫 화면")),
-            h("li", {}, h("a", { href: url(`${t.id}/ch/${t.chapters[0].slug}/`) }, "1장부터 읽기")),
-            h("li", {}, h("a", { href: url(`${t.id}/formulas/`) }, "수식 지도")),
-            h("li", {}, h("a", { href: url(`${t.id}/glossary/`) }, "용어집")),
+            theories.map((t) => h("li", {}, h("a", { href: url(`${t.id}/`) }, t.title))),
+            upcoming.map((u) => h("li", {}, h("span", { class: "soon" }, `${u.title} (준비 중)`))),
+          ),
+        ),
+        h(
+          "nav",
+          { "aria-label": "사이트" },
+          h("p", { class: "head" }, "사이트"),
+          h(
+            "ul",
+            {},
+            h("li", {}, h("a", { href: url("about/") }, "이 사이트 소개")),
+            h("li", {}, h("a", { href: url("about/") + "#verify" }, "검증 방식")),
+            h("li", {}, h("a", { href: url("about/") + "#sources" }, "자료 출처")),
+            h("li", {}, h("a", { href: url("about/") + "#report" }, "틀린 곳 알리기")),
           ),
         ),
       ),
-      h("nav", { "aria-label": "사이트" }, h("p", { class: "head" }, "사이트"), h("ul", {}, h("li", {}, h("a", { href: url("about/") }, "이 사이트와 검증 방식")))),
+      h(
+        "div",
+        { class: "footer-bottom" },
+        h("p", {}, `© ${year} ${SITE_NAME}(가제) · 돈을 받지 않고 만들어요`),
+        h("p", {}, "전공자 감수 전이에요. ", h("a", { href: url("about/") + "#verify" }, "어떻게 확인하나요")),
+      ),
     ),
   );
 }

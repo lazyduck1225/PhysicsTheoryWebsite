@@ -10,7 +10,7 @@ export function aboutPage(): void {
     h("h1", {}, about.title),
     h("p", { class: "opening" }, about.lead),
     ...about.sections.flatMap((s): HTMLElement[] => [
-      h("h2", {}, s.heading),
+      h("h2", s.id ? { id: s.id } : {}, s.heading),
       ...s.paras.map((p) => h("p", {}, p)),
       ...(s.list ? [h("ul", {}, s.list.map((li) => h("li", {}, li)))] : []),
     ]),
