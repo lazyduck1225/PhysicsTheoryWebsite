@@ -150,6 +150,7 @@ export const specialRelativity: Theory = {
       // R-4 SR-S-05, SR-S-06, SR-S-07, SR-S-08. 수식 꼴과 이름 γ는 아직 안 보인다 (D-01)
       blocks: {
         question: "빛의 속도 이야기가 왜 갑자기 시간 이야기가 됩니까?",
+        figure: "FIG-02",
         clash: {
           intuition: "시간은 우주 어디서나 똑같이 흐릅니다. 빛이 어떻든 시간과는 상관없습니다.",
           theory: "빛의 속도가 누구에게나 같으면, 서로 움직이는 두 사람의 시계는 같은 빠르기로 갈 수 없습니다.",
@@ -210,6 +211,7 @@ export const specialRelativity: Theory = {
       // R-4 SR-S-09, SR-S-10, SR-S-11
       blocks: {
         question: "움직이면 물체가 진짜로 찌그러집니까?",
+        figure: "FIG-03@0.8",
         clash: {
           intuition: "100 m짜리 기차는 누가 재도 100 m입니다. 길이는 물건에 붙어 있는 값입니다.",
           theory: "나에 대해 움직이는 기차를 재면 100 m보다 짧게 나옵니다.",

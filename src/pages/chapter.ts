@@ -4,7 +4,8 @@ import { createSim } from "../sims";
 import { renderBlocks } from "../ui/blocks";
 import { h, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref } from "../ui/formula-card";
-import { layout, openRailNote, pager, setRail } from "../ui/layout";
+import { markRead, readingMinutes, setLast } from "../progress";
+import { layout, openRailNote, pager, progressBar, setRail } from "../ui/layout";
 import { railFor, termsIn } from "../ui/rail";
 import { para } from "../ui/terms";
 import { ctxAfterChapter, ctxAtSection } from "./terms-at";
@@ -30,6 +31,7 @@ export function chapterPage(t: Theory, slug: string): void {
       }),
       `${i + 1}. ${sec.title}`,
     );
+    setLast(t.id, n, i + 1);
   }
 
   // 장 머리 띠 (FR-W-06, R-6 C-20)
@@ -37,7 +39,7 @@ export function chapterPage(t: Theory, slug: string): void {
     h(
       "header",
       { class: "page-head" },
-      h("p", { class: "eyebrow" }, `${t.title} · ${n}장`),
+      h("p", { class: "eyebrow" }, `${t.title} · ${n}장`, h("span", { class: "read-time" }, ` · 약 ${readingMinutes(c)}분`)),
       h("h1", {}, c.title),
       h("p", { class: "opening" }, c.opening, " ", h("a", { href: url(`${t.id}/#piece-${c.pieces[0]}`) }, "첫 화면에서 보기")),
       h(
@@ -99,26 +101,25 @@ export function chapterPage(t: Theory, slug: string): void {
     );
   }
 
-  // 자기 말로 설명해 보기: 저장하지 않고 예시 답과 비교 (FR-C-03, D-17)
-  const ex = h("div", { class: "result", hidden: true }, h("b", {}, "예시 답 "), c.explainBack.example);
-  const showEx = h("button", { type: "button", class: "btn" }, "예시 답 보기");
-  showEx.addEventListener("click", () => {
-    ex.hidden = false;
-    showEx.remove();
-  });
+  // 친구에게 한 문장으로 설명한다면? 저장하지 않고 접힌 모범 답과 비교한다. 채점하지 않는다 (FR-C-03, D-17)
   const ctx = ctxAfterChapter(t, n);
-  main.append(
-    h(
-      "section",
-      { class: "explain-back", "aria-labelledby": "eb" },
-      h("h2", { id: "eb" }, "자기 말로 설명해 보기"),
-      para(c.explainBack.prompt, ctx),
-      h("textarea", { "aria-label": "내 설명", placeholder: "여기에 적어 보세요. 적은 글은 어디에도 저장되지 않습니다." }),
-      h("div", { class: "btn-row" }, showEx),
-      ex,
-    ),
-    h("p", { class: "back" }, c.back),
+  const eb = h(
+    "section",
+    { class: "explain-back", "aria-labelledby": "eb" },
+    h("h2", { id: "eb" }, "친구에게 한 문장으로 설명한다면?"),
+    para(c.explainBack.prompt, ctx),
+    h("textarea", { "aria-label": "내 설명", rows: "3", placeholder: "한 문장이면 충분합니다. 적은 글은 어디에도 저장되지 않습니다." }),
+    h("details", { class: "model-answer" }, h("summary", {}, "모범 답 보기"), h("p", {}, c.explainBack.example)),
   );
+  main.append(eb, h("p", { class: "back" }, c.back));
+  // 장 끝까지 내려오면 읽음으로 저장 (FR-C-06)
+  new IntersectionObserver((es, ob) => {
+    if (es.some((e) => e.isIntersecting)) {
+      markRead(t.id, n);
+      ob.disconnect();
+    }
+  }).observe(eb);
+  progressBar(main);
 
   if (c.sources.length) main.append(h("details", { class: "footnotes" }, h("summary", {}, `이 장의 출처 ${c.sources.length}개`), h("ul", {}, c.sources.map((s) => h("li", {}, s)))));
 

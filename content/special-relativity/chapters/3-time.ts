@@ -23,6 +23,7 @@ export const chapter3: Chapter = {
       claims: ["SR-S-05", "SR-S-07", "SR-P-02"],
       blocks: {
         question: "빛의 속도가 같다는 게 왜 시계를 느리게 만듭니까?",
+        figure: "FIG-02",
         clash: {
           intuition: "시계는 어디서 재든 똑같이 똑딱거립니다.",
           theory: "땅에서 재면 달리는 기차의 시계는 느리게 갑니다.",

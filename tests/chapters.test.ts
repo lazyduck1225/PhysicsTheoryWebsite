@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import glossaryMd from "../docs/rules/glossary.md?raw";
 import theoryMd from "../docs/rules/theory-special-relativity.md?raw";
+import sourcesMd from "../sources/sources.md?raw";
 import { groups } from "../content/groups";
 import { specialRelativity as sr } from "../content/special-relativity";
 import type { Blocks } from "../content/types";
@@ -235,5 +236,35 @@ describe("해설 칸 원리 카드 (R-5 FR-W-04, R-6 C-18)", () => {
   });
   it("주석은 있는 절에 붙는다", () => {
     for (const c of sr.chapters) for (const f of c.footnotes ?? []) expect(f.at >= 1 && f.at <= c.sections.length, c.slug).toBe(true);
+  });
+});
+
+describe("설명 그림·사진·진행 (R-5 FR-P-10, FR-X-10, FR-C-05)", () => {
+  const figRows = rows(theoryMd, "FIG-");
+  it("그림 코드의 ID와 진술이 R-4 4-1 대응표와 같다", async () => {
+    const { FIGURES } = await import("../src/figures");
+    expect(Object.keys(FIGURES).sort()).toEqual(figRows.map((r) => r[0]).sort());
+    for (const r of figRows) {
+      const ids = r[2].split(/,\s*/);
+      expect(FIGURES[r[0]].claims.sort(), r[0]).toEqual(ids.sort());
+      for (const id of ids) expect(claimIds, `${r[0]}: ${id}`).toContain(id);
+    }
+  });
+  it("원고에 붙은 그림은 모두 대응표에 있다", () => {
+    const specs = [...sr.pieces.map((p) => p.blocks.figure), ...sr.chapters.flatMap((c) => c.sections.map((s) => s.blocks.figure))].filter(Boolean) as string[];
+    expect(specs.length).toBeGreaterThanOrEqual(5);
+    for (const sp of specs) expect(figRows.map((r) => r[0])).toContain(sp.split("@")[0]);
+  });
+  it("홈 배너 사진은 캡션·출처·라이선스가 있고 R-4 SR-H-15와 sources.md에 있다", async () => {
+    const { site } = await import("../content/site");
+    const b = site.banner;
+    expect(b.caption.endsWith("니다.")).toBe(true);
+    expect(b.credit.length && b.license.length && b.alt.length).toBeTruthy();
+    expect(claimIds).toContain("SR-H-15");
+    expect(sourcesMd).toContain(b.source);
+  });
+  it("장마다 읽는 시간이 1분 이상이다", async () => {
+    const { readingMinutes } = await import("../src/progress");
+    for (const c of sr.chapters) expect(readingMinutes(c), c.slug).toBeGreaterThanOrEqual(1);
   });
 });

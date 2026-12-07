@@ -22,6 +22,7 @@ export const chapter4: Chapter = {
       claims: ["SR-S-09", "SR-S-11"],
       blocks: {
         question: "달리는 기차의 길이는 어떻게 잽니까?",
+        figure: "FIG-03@0.6",
         clash: {
           intuition: "길이는 물건에 붙은 값입니다. 어떻게 재든 같습니다.",
           theory: "달리는 물체의 길이는 앞끝과 뒤끝을 '같은 순간'에 표시해야 잴 수 있습니다. 그래서 재는 사람에 따라 다릅니다.",

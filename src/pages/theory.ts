@@ -9,6 +9,21 @@ import { railFor, termsIn } from "../ui/rail";
 import { circled } from "../ui/math";
 import { factsEl } from "./overview";
 import { ctxAtPiece } from "./terms-at";
+import { guideSeen, lastSpot, readChapters, setGuideSeen } from "../progress";
+
+/** 이어 읽기 (FR-C-06): 마지막으로 읽던 장·절. 그 장을 다 읽었으면 다음 장. 기록이 없으면 비운다 */
+export function resumeLink(t: Theory): HTMLElement | null {
+  const last = lastSpot();
+  if (!last || last.theory !== t.id || !t.chapters[last.chapter - 1]) return null;
+  const done = readChapters(t.id).has(last.chapter);
+  if (done && last.chapter >= t.chapters.length) return null;
+  const n = done ? last.chapter + 1 : last.chapter;
+  const c = t.chapters[n - 1];
+  const sec = done ? 1 : last.section;
+  const href = chapterHref(t, n) + (sec > 1 ? `#s${sec}` : "");
+  const label = sec > 1 ? `${n}장 ${sec}. ${c.sections[sec - 1].title}` : `${n}장 ${c.title}`;
+  return h("p", { class: "resume" }, h("a", { class: "btn", href }, `이어 읽기: ${label} →`));
+}
 
 export function theoryPage(t: Theory): void {
   const { main, map, rail } = layout({ theory: t });
@@ -63,6 +78,33 @@ export function theoryPage(t: Theory): void {
     if (scroll) panel.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
   }
 
+  // 첫 방문 안내 (FR-H-08, C-27): 처음 한 번만. 닫으면 다시 안 보이고 "사용법 다시 보기"로 연다
+  const okBtn = h("button", { type: "button", class: "btn primary" }, "알겠습니다");
+  const guide = h(
+    "section",
+    { class: "first-guide", "aria-labelledby": "guide-h", hidden: guideSeen() },
+    h("h2", { id: "guide-h" }, "이 페이지는 이렇게 읽습니다"),
+    h(
+      "ol",
+      {},
+      h("li", {}, "문장의 형광펜 부분을 하나 누릅니다."),
+      h("li", {}, "아래에 그 부분의 질문, 먼저 예상해 볼 실험, 짧은 설명이 펼쳐집니다."),
+      h("li", {}, "오른쪽 해설 칸에서 원리와 수식을 읽습니다. 끝까지 읽으면 장으로 이어집니다."),
+    ),
+    h("div", { class: "btn-row" }, okBtn),
+  );
+  const againBtn = h("button", { type: "button", class: "text-btn" }, "사용법 다시 보기");
+  okBtn.addEventListener("click", () => {
+    guide.hidden = true;
+    setGuideSeen(true);
+    againBtn.focus();
+  });
+  againBtn.addEventListener("click", () => {
+    guide.hidden = false;
+    guide.scrollIntoView({ block: "nearest" });
+    okBtn.focus();
+  });
+
   main.append(
     h("h1", { class: "visually-hidden" }, t.title),
     // "이 이론은" 사실 칸 (FR-X-09): 뼈대 문장 앞에 누가·언제·무엇을 먼저 쥐여 준다
@@ -73,7 +115,8 @@ export function theoryPage(t: Theory): void {
       factsEl(t.overview, "facts compact"),
     ),
     // 히어로 띠 (R-6 DS-21): 뼈대 문장이 첫 화면의 제목 역할
-    h("section", { class: "hero", "aria-label": "이론 한 문장" }, h("p", { class: "eyebrow" }, "이 이론을 한 문장으로 줄이면"), sentence, h("p", { class: "hint" }, "형광펜 부분을 하나씩 눌러 보세요.")),
+    guide,
+    h("section", { class: "hero", "aria-label": "이론 한 문장" }, h("p", { class: "eyebrow" }, "이 이론을 한 문장으로 줄이면"), sentence, h("p", { class: "hint" }, "형광펜 부분을 하나씩 눌러 보세요. ", againBtn), resumeLink(t)),
     panel,
     pager(undefined, { href: chapterHref(t, 1), label: `1장 ${t.chapters[0].title}` }, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")),
   );

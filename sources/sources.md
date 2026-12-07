@@ -16,6 +16,12 @@
 | 3 | Relativity: The Special and General Theory (개정판) | A. Einstein, 영역 R.W. Lawson | 1924 (Methuen 개정판) | https://www.gutenberg.org/ebooks/30155 | Public domain in the USA (Gutenberg 표기) | `einstein/einstein-relativity-1924-pg30155.html`, `.txt` (Gutenberg 미러에서 받음) | 일반인 설명 기준 (가장 중요) | 1~7 전부, 2차 일반상대론 | 1부 VII 광속과 상대성 원리의 충돌 → 1장 · VIII~IX 시간의 개념, 동시성의 상대성 → 2장 · X 거리의 상대성, XII 움직이는 막대와 시계 → 3·4장 · XI 로렌츠 변환 → 5장 · XIII 속도 합성 · XV 일반 결과(질량-에너지) → 7장 · XVII 민코프스키 4차원 공간 → 5장 · 부록 I 로렌츠 변환의 간단한 유도 · 2부 XVIII~ 일반상대론 |
 | 4 | Spacetime Physics, 2nd ed. | E.F. Taylor, J.A. Wheeler | 1992 (CC 공개는 저자 사이트) | https://www.eftaylor.com/spacetimephysics/ | CC BY 4.0 (저자 사이트 명시) | `taylor-wheeler/00_cover_toc.pdf` ~ `10a_answers.pdf` (13개) | 다이어그램 기준, 교과서 기준 (장별 합계 104MB, .gitignore 처리) | 3, 4, 5, 6, 7 | 1장 시공간 개관(간격 불변) · 3장 같은 법칙(광속 불변·간격) · 4장 카노푸스 여행(쌍둥이) → 6장 · 특별 주제 로렌츠 변환 → 5장 · 5장 시공간 걷기(세계선) · 6장 시공간의 영역(광원뿔·인과) → 5장 · 7장 모멘에너지 → 7장 |
 
+## 사진 (R-2 CW-65)
+
+| # | 제목 | 만든 곳 | 연도 | 출처 URL | 라이선스 | 파일 | 용도 | 화면 표기 |
+|---|---|---|---|---|---|---|---|---|
+| P1 | Rings of Relativity (GAL-CLUS-022058s, "Molten Ring", potw2050a) | ESA/Hubble & NASA, S. Jha (Acknowledgement: L. Shatz) | 2020 | https://esahubble.org/images/potw2050a/ | CC BY 4.0 (https://esahubble.org/copyright/) | `public/images/home-banner.jpg` (1920×1200 wallpaper 판) | 홈 대배너 (R-5 FR-X-10). 캡션은 R-4 SR-H-15 | "사진: ESA/Hubble & NASA, S. Jha · CC BY 4.0" + 원본 링크 |
+
 ## 링크만 둔 자료
 
 | # | 제목 | 저자 | 연도 | 출처 URL | 라이선스 | 안 받은 이유 | 용도 | 챕터 | 핵심 위치 |
