@@ -4,7 +4,6 @@
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./style.css";
 import { theories } from "../content/theories";
-import { aboutPage } from "./pages/about";
 import { chapterPage } from "./pages/chapter";
 import { formulaMapPage, formulaPage } from "./pages/formulas";
 import { glossaryPage } from "./pages/glossary";
@@ -40,9 +39,6 @@ switch (page) {
     break;
   case "group":
     groupPage(group);
-    break;
-  case "about":
-    aboutPage();
     break;
   default:
     homePage();

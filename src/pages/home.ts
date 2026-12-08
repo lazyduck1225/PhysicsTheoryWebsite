@@ -95,11 +95,6 @@ export function homePage(): void {
       ),
       upcoming.length ? h("p", { class: "soon-line" }, upcoming.map((u, i) => [i ? ", " : "", h("b", {}, u.title)]), ` ${site.upcomingNote}`) : null,
     ),
-    band(
-      "band-light",
-      h("h2", { class: "band-title" }, site.verifyHeading),
-      h("p", { class: "band-lead" }, site.verifyText),
-      h("p", {}, h("a", { href: url("about/") + "#verify" }, "검증 방식 자세히 →")),
-    ),
+    // 검증 띠는 S-50을 내린 동안 뺀다 (R-5 NFR-V-03 0.13 [보류]). 글은 content/site.ts verifyHeading·verifyText에 남김
   );
 }

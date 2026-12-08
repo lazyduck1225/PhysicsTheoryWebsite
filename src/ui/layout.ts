@@ -45,7 +45,6 @@ export function layout(o: LayoutOpts): Frame {
     h("span", { "aria-hidden": "true" }, "☰ "),
     "메뉴",
   );
-  const navLink = (key: LayoutOpts["nav"], href: string, name: string) => h("a", { href, "aria-current": o.nav === key ? "page" : null }, name);
   const top = h(
     "header",
     { class: "topbar" },
@@ -56,9 +55,8 @@ export function layout(o: LayoutOpts): Frame {
       "nav",
       { "aria-label": "사이트" },
       // 사이트 메뉴 (FR-W-07). 이론 안 페이지는 왼쪽 메뉴가 맡는다
+      // 검증 방식·소개는 S-50을 내린 동안 뺀다 (FR-W-07 0.13 [보류])
       h("a", { href: url("") + "#theories" }, "이론"),
-      h("a", { href: url("about/") + "#verify" }, "검증 방식"),
-      navLink("about", url("about/"), "소개"),
     ),
   );
   const main = h("main", { id: "main", class: o.wide ? "wide" : null, tabindex: -1 });
@@ -204,25 +202,13 @@ function footer(): HTMLElement {
             upcoming.map((u) => h("li", {}, h("span", { class: "soon" }, `${u.title} (준비 중)`))),
           ),
         ),
-        h(
-          "nav",
-          { "aria-label": "사이트" },
-          h("p", { class: "head" }, "사이트"),
-          h(
-            "ul",
-            {},
-            h("li", {}, h("a", { href: url("about/") }, "이 사이트 소개")),
-            h("li", {}, h("a", { href: url("about/") + "#verify" }, "검증 방식")),
-            h("li", {}, h("a", { href: url("about/") + "#sources" }, "자료 출처")),
-            h("li", {}, h("a", { href: url("about/") + "#report" }, "틀린 곳 알리기")),
-          ),
-        ),
+        // 사이트 링크 칸은 S-50을 내린 동안 뺀다 (FR-W-05 0.13 [보류])
       ),
       h(
         "div",
         { class: "footer-bottom" },
         h("p", {}, `© ${year} ${SITE_NAME}(가제) · 돈을 받지 않고 만듭니다`),
-        h("p", {}, "전공자 감수 전입니다. ", h("a", { href: url("about/") + "#verify" }, "어떻게 확인합니까")),
+        h("p", {}, "전공자 감수 전입니다."),
       ),
     ),
   );
