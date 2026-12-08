@@ -138,7 +138,7 @@ export function makeFrame(o: FrameOpts): Frame {
 
   if (o.observer) {
     const btns = (["ground", "train"] as Observer[]).map((who) => {
-      const b = h("button", { type: "button", class: "btn", "aria-pressed": String(who === f.observer) }, `${o.observer![who]} 기준`);
+      const b = h("button", { type: "button", class: "seg-btn", "aria-pressed": String(who === f.observer) }, `${o.observer![who]} 기준`);
       b.addEventListener("click", () => {
         f.observer = who;
         btns.forEach((x, k) => x.setAttribute("aria-pressed", String((k === 0 ? "ground" : "train") === who)));
@@ -146,7 +146,8 @@ export function makeFrame(o: FrameOpts): Frame {
       });
       return b;
     });
-    controls.append(h("div", { class: "btn-row", role: "group", "aria-label": "누구 기준으로 볼까요" }, btns));
+    // 관찰자 토글은 세그먼트 (R-6 C-11)
+    controls.append(h("div", { class: "seg", role: "group", "aria-label": "누구 기준으로 볼까요" }, btns));
   }
 
   if (o.play) {
@@ -200,11 +201,16 @@ export function makeFrame(o: FrameOpts): Frame {
     h("div", { class: "sim-title" }, title),
     formulaBox,
     // 좁은 화면에서는 그림이 너무 작아지지 않게 최소 폭을 두고 옆으로 밀어 보게 한다 (NFR-R-01, B7-1)
-    h("div", { class: "scene" }, svg),
-    h("p", { class: "scene-hint" }, "그림을 옆으로 밀어 볼 수 있습니다."),
-    legend,
-    readout,
-    controls,
+    // 어두운 무대 (R-6 C-09): 장면 → 범례 → 판독기 → 조작 줄
+    h(
+      "div",
+      { class: "stage" },
+      h("div", { class: "scene" }, svg),
+      h("p", { class: "scene-hint" }, "그림을 옆으로 밀어 볼 수 있습니다."),
+      legend,
+      readout,
+      controls,
+    ),
     ...(o.extra?.(f) ?? []),
     o.simplified?.length
       ? h("details", {}, h("summary", {}, "단순화한 점"), h("ul", { class: "simplified" }, o.simplified.map((t) => h("li", {}, t))))

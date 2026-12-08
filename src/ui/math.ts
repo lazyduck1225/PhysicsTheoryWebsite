@@ -175,7 +175,7 @@ export function bracedTex(expr: string, parts: string[], only?: number): { tex: 
     const hit = cands[only];
     if (!hit) return { tex: plain, found: cands.map(Boolean) };
     const at = plain.indexOf(hit);
-    const tex = `${plain.slice(0, at)}{\\color{#0066cc}\\overbrace{${hit}}^{\\text{\\rule{0pt}{0.85em}${termLabel(only)}}}}${plain.slice(at + hit.length)}`;
+    const tex = `${plain.slice(0, at)}{\\color{#0a58ca}\\overbrace{${hit}}^{\\text{\\rule{0pt}{0.85em}${termLabel(only)}}}}${plain.slice(at + hit.length)}`;
     return { tex, found: cands.map(Boolean) };
   }
   let tex = toTex(expr);
