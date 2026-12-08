@@ -50,11 +50,11 @@ function chase(): HTMLElement {
       light ? arrowHead(470, y + 5, "stroke-light") : s("line", { x1: 256, y1: y + 5, x2: 360, y2: y + 5, class: "stroke-ink", "stroke-width": 2 }),
       light ? text(350, y - 6, "c", "fig-sym-c", "middle") : arrowHead(360, y + 5, "stroke-ink"),
       light ? null : text(308, y - 6, "u", "", "middle"),
-      text(600, y + 9, light ? "→ 재 보면 c (그대로)" : "→ 재 보면 u − v (덜 빠르게)", "fig-result", "end"),
+      text(600, y + 9, light ? "→ 재 보면 c (그대로)" : "→ 일상 속도에서 u − v (덜 빠르게)", "fig-result", "end"),
     ].filter((x) => x !== null) as SVGElement[];
   };
   return wrap(
-    svg(600, 200, "공은 쫓아가며 재면 u − v로 덜 빠르게 재지고, 빛은 쫓아가며 재도 c로 재진다", ...row(50, "공"), ...row(150, "빛")),
+    svg(600, 200, "공은 쫓아가며 재면 일상 속도에서 u − v로 덜 빠르게 재지고, 빛은 쫓아가며 재도 c로 재진다", ...row(50, "공"), ...row(150, "빛")),
     "공에는 일상의 빼기가 맞습니다. 빛에 같은 빼기를 쓰면 실험과 어긋납니다.",
     "FIG-01",
   );
