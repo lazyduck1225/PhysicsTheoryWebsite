@@ -3,6 +3,7 @@
 import { h, reducedMotion, s } from "../ui/dom";
 import { mathEl } from "../ui/math";
 import { fix, plain } from "../ui/num";
+import { onV, setV, urlV } from "../ui/speed";
 
 export const C_KMH = 299792.458 * 3600;
 export const KTX = 300 / C_KMH;
@@ -96,6 +97,10 @@ export function makeFrame(o: FrameOpts): Frame {
     const sp = o.speed;
     const min = sp.min ?? 0;
     const max = sp.max ?? 0.999;
+    // 전역 속도 v (FR-S-14): 주소에 v가 있고 범위 안이면 그 값으로 시작한다
+    const uv = urlV();
+    if (uv !== null && uv >= min && uv <= max) f.v = uv;
+    document.documentElement.classList.add("has-v");
     const label = h("span", {});
     const limit = h("div", { class: "limit", "aria-live": "polite" });
     const range = h("input", { type: "range", min, max, step: 0.001, value: f.v, "aria-label": sp.label ?? "속도 (빛 속도의 몇 배)" });
@@ -105,6 +110,14 @@ export function makeFrame(o: FrameOpts): Frame {
     };
     range.addEventListener("input", () => {
       f.v = Number(range.value);
+      sync();
+      f.redraw();
+      setV(f.v, f);
+    });
+    onV(f, (v) => {
+      if (v < min || v > max) return;
+      f.v = v;
+      range.value = String(v);
       sync();
       f.redraw();
     });
@@ -125,6 +138,7 @@ export function makeFrame(o: FrameOpts): Frame {
                   range.value = String(v);
                   sync();
                   f.redraw();
+                  setV(v, f);
                 },
               },
               name,

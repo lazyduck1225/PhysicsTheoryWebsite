@@ -594,18 +594,41 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .timeline b { display: block; font-size: .9375rem; }
 .timeline span { color: var(--muted); }
 
-/* ── 홈 대배너 (C-30, FR-X-10) ── */
-.home-banner { position: relative; overflow: hidden; background: var(--ink); color: var(--surface); min-height: min(40vh, 22rem); display: flex; flex-direction: column; justify-content: flex-end; }
-.banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
-.home-banner::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.15) 100%); z-index: 1; }
-.home-banner.no-photo .banner-img { display: none; }
-.banner-inner { position: relative; z-index: 2; width: 100%; max-width: 64rem; margin: 0 auto; padding: 4rem 1.5rem 2rem; }
-.home-banner .site-definition { color: var(--surface); max-width: 30rem; }
-.home-banner .site-lead { color: #d2d2d7; }
-.btn.on-dark { color: var(--surface); border-color: rgba(255,255,255,.7); }
-.btn.on-dark:hover, .home-banner .btn:not(.primary):hover { background: rgba(255,255,255,.12); }
-.home-banner .btn:not(.primary) { color: var(--surface); border-color: rgba(255,255,255,.7); }
-.banner-caption { position: relative; z-index: 2; margin: 0; padding: .75rem 1.5rem; background: rgba(0,0,0,.6); font-size: .8125rem; line-height: 1.55; color: #d2d2d7; }
-.banner-caption .credit { color: var(--on-dark-muted); white-space: nowrap; }
-.banner-caption a { color: var(--on-dark-muted); }
-@media (min-width: 64rem) { .banner-caption { padding-left: calc((100% - 61rem) / 2); padding-right: calc((100% - 61rem) / 2); } }
+/* ── 홈 머리 (C-30 0.15, FR-X-11): 왼쪽 정의 문장 · 오른쪽 어두운 체험 무대 ── */
+.home-head { padding: 4rem 1.5rem; background: var(--bg); border-bottom: 1px solid var(--line); }
+.home-head-inner { max-width: 77rem; margin: 0 auto; display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1fr); align-items: center; }
+@media (min-width: 64rem) { .home-head-inner { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; } }
+.home-head .site-definition { max-width: 30rem; font-size: clamp(1.875rem, 3.2vw, 2.5rem); }
+.site-definition .line { display: block; }
+.home-head .site-lead { color: var(--muted); }
+.hero-stage { margin: 0; padding: 1rem 1.25rem 1.25rem; }
+.hero-stage-head { display: flex; justify-content: space-between; align-items: center; font-size: .8125rem; color: var(--muted); }
+.hero-stage > svg { display: block; width: 100%; height: auto; margin: .25rem 0 .75rem; background-image: linear-gradient(var(--s-grid) 1px, transparent 1px), linear-gradient(90deg, var(--s-grid) 1px, transparent 1px); background-size: 24px 24px; }
+.hero-stage .ghost { opacity: .45; stroke-dasharray: 4 4; }
+.hero-readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1rem; }
+.hero-readout dt { font-size: .75rem; color: var(--muted); line-height: 1.4; }
+.hero-readout dd { margin: .2rem 0 0; }
+.hero-readout b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; font-size: clamp(1.375rem, 2.6vw, 1.75rem); letter-spacing: 0; color: var(--ink); }
+.hero-readout dd span { margin-left: .25rem; font-size: .8125rem; color: var(--muted); }
+.hero-control { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 1rem; align-items: center; }
+.hero-v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: .875rem; }
+@media (max-width: 40rem) { .home-head { padding: 2.5rem 1rem; } .hero-stage { margin: 0 -1rem; } .hero-readout { gap: .5rem; } }
+/* 아이콘 버튼 (R-6 명세): 44×44, 선 1.5 둥근 끝 */
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink); cursor: pointer; transition: background-color var(--dur-1) var(--ease); }
+.icon-btn:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.icon-btn svg .icon-line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* ── v 알약 (C-31, FR-S-14) ── */
+.v-wrap { position: relative; display: none; }
+.has-v .v-wrap { display: block; }
+.v-pill { display: inline-flex; align-items: center; gap: .3rem; min-height: 36px; padding: 0 .9rem; border: 1px solid var(--control); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font-size: .875rem; cursor: pointer; transition: border-color var(--dur-1) var(--ease); }
+.v-pill:hover { border-color: var(--ink); }
+.v-pill .v-sym { color: var(--sym-v); font-family: var(--font-serif); font-weight: 600; }
+.v-pill .v-num { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.v-pop { position: absolute; right: 0; top: calc(100% + .5rem); z-index: 40; width: 18rem; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-2); font-size: .875rem; }
+.v-pop p { margin: 0 0 .5rem; color: var(--muted); }
+.v-pop .v-pop-foot { display: flex; gap: .75rem; align-items: center; margin: .5rem 0 0; }
+.v-copied { color: var(--muted); font-size: .8125rem; }
+.topbar nav + .v-wrap { margin-left: .5rem; }
+.icon-btn[hidden] { display: none; }
+/* 좁은 화면은 상단바가 두 줄이 되지 않게 v 알약을 숨긴다. 시뮬레이터·홈 무대 안 슬라이더가 같은 v를 바꾼다 (FR-S-14) */
+@media (max-width: 40rem) { .has-v .v-wrap { display: none; } }

@@ -10,6 +10,8 @@ export const FIGURES: Record<string, { claims: string[] }> = {
   "FIG-02": { claims: ["SR-S-05", "SR-P-02"] },
   "FIG-03": { claims: ["SR-S-09", "SR-S-11", "SR-S-36"] },
   "FIG-04": { claims: ["SR-H-04", "SR-H-01", "SR-H-06", "SR-H-12", "SR-H-14", "SR-H-09"] },
+  // 홈 체험 무대 (src/figures/hero-clock.ts, R-5 FR-X-11)
+  "FIG-05": { claims: ["SR-S-05", "SR-P-02", "SR-S-17"] },
 };
 
 /** "FIG-03@0.8"처럼 뒤에 속도를 붙일 수 있다. 모르는 ID면 null */
