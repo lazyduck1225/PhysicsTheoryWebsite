@@ -39,7 +39,7 @@
 | `src/pages/` | 페이지: 이론 첫 화면, 챕터, 수식 카드, 수식 지도, 용어집, 검증 방식 |
 | `src/ui/` | 공통 컴포넌트: 6블록, 용어 팝오버, 수식 렌더(KaTeX)·항 브래킷, 수식 카드, 상단바·챕터 지도 |
 | `src/sims/` | 시뮬레이터 SIM-1~8과 공통 틀(`frame.ts`). 데이터의 `sim` 글자를 `index.ts`가 읽어 고른다 |
-| `content/about.ts` | 검증 방식 페이지(S-50) 글. 사이트 공통이라 이론 폴더 밖 |
+| `content/about.ts` | 검증 방식 페이지(S-50) 글. 사이트 공통이라 이론 폴더 밖. 페이지는 내림(2026-12-08), 글과 `src/pages/about.ts`는 다시 열 때 쓰려고 남김. 푸터 한 줄 소개가 `about.lead`를 쓴다 |
 | `src/physics/` | 계산 함수 (이론별 파일: `special-relativity.ts`) |
 | `content/types.ts` | 이론 데이터의 모양 정의 (모든 이론 공통) |
 | `content/<이론>/index.ts` | 이론 하나의 데이터 |

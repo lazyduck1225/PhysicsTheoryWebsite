@@ -20,7 +20,9 @@ interface Page {
 const formulaSlug = (id: string) => (id === "add" ? "velocity-add" : id);
 
 function pages(): Page[] {
-  const out: Page[] = [{ path: "about/", title: `검증 방식 · ${SITE}`, data: { page: "about" } }];
+  // 검증 방식 페이지(S-50, about/)는 내림 (R-5 NFR-V-03 0.13 [보류], IUSK-113). 다시 열면 아래 줄을 되살린다
+  // { path: "about/", title: `검증 방식 · ${SITE}`, data: { page: "about" } }
+  const out: Page[] = [];
   // 묶음 개요 (FR-X-08)
   for (const g of groups) out.push({ path: `${g.id}/`, title: `${g.name} 개요 · ${SITE}`, data: { page: "group", group: g.id } });
   for (const t of theories) {
