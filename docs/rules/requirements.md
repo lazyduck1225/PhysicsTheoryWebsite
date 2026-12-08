@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 ID | R-5 |
-| 버전 | 0.15 (초안, 홈 체험 무대·전역 속도 v) |
+| 버전 | 0.16 (초안, 글꼴 Pretendard 하나) |
 | 상태 | 초안. [검토 필요] 표시가 모두 풀리면 1.0 확정 |
 | 적용 대상 | 사이트가 해야 하는 일 전부: 화면 동작, 시뮬레이터, 수식, 접근성, 정확성, 이론 추가 구조 |
 | 반영 위치 | `src/`, `content/types.ts`, `tests/` |
@@ -235,7 +235,7 @@
 | NFR-R-02 | 모바일 | 시뮬레이터는 세로 화면 기준 설계, 가로에서 확장 | M |
 | NFR-R-03 | 모바일 | 64rem 아래에서 왼쪽 메뉴는 상단바 [메뉴] 버튼으로 여는 서랍(Esc·바깥 누르면 닫힘), 오른쪽 보조 칸은 숨긴다. 하단 고정 바는 없다 | M · [검토 필요] (D-18을 0.5에서 바꿈, 상현 2026-12-07) |
 | NFR-D-01 | 외부 의존 | 런타임 외부 라이브러리는 수식 렌더러 KaTeX 하나만, 로컬 번들로(npm 의존성을 빌드에 포함). CDN에서 불러오지 않는다. 그 밖에는 없음 | M · **확정** (D-16, architecture.md) |
-| NFR-D-02 | 외부 의존 | 폰트는 로컬 호스팅. 본문 Pretendard, 제목 Noto Serif KR, 숫자 IBM Plex Mono(모두 OFL-1.1)를 npm 의존성(`pretendard`, `@fontsource/noto-serif-kr`, `@fontsource/ibm-plex-mono`)으로 빌드에 넣는다(글꼴 파일이라 NFR-D-01의 런타임 라이브러리가 아니다). 글자 범위별로 나눠 필요한 조각만 받는다. CDN 금지 (R-6 DS-20~23, 0.14) | S · [검토 필요] |
+| NFR-D-02 | 외부 의존 | 폰트는 로컬 호스팅. 모든 글자 Pretendard(OFL-1.1) 하나를 npm 의존성(`pretendard`)으로 빌드에 넣는다(글꼴 파일이라 NFR-D-01의 런타임 라이브러리가 아니다). 글자 범위별로 나눠 필요한 조각만 받는다. 명조·고정폭 글꼴은 0.16에서 뺐다(상현). CDN 금지 (R-6 DS-20~23, 0.16) | S · [검토 필요] |
 | NFR-D-03 | 외부 의존 | 오프라인에서도 열림 (정적 파일만) | S · **확정** (정적 사이트) |
 | NFR-Q-01 | 정확성 | 모든 계산 함수는 자동 테스트. 기대값은 `docs/formula-map.md` 8절 표를 그대로 쓴다 (허용 오차 1e-6) | M · **확정** (Vitest) |
 | NFR-Q-02 | 정확성 | 불변량 테스트(F4 무작위 사건 100개, F5 무작위 (m,v) 100개, 차이 < 1e-9), v→0 고전값 일치, 역변환 복원 | M |
@@ -292,3 +292,4 @@
 | 2026-12-08 | 0.13 | NFR-V-03 검증 방식 페이지(S-50) 자체를 내림 (상현: "응 내려줘"). FR-W-05 푸터 사이트 링크 칸, FR-W-07 상단바 검증 방식·소개를 보류 동안 뺌 | `vite.config.ts`, `src/entry.ts`, `src/ui/layout.ts`, `src/pages/home.ts`, `docs/screens.md`, `docs/sitemap.md` | IUSK-113 |
 | 2026-12-08 | 0.14 | NFR-D-02: 제목 명조(Noto Serif KR)·숫자 고정폭(IBM Plex Mono) 글꼴 추가, 로컬 번들 | `package.json`, `src/entry.ts` | IUSK-114 |
 | 2026-12-08 | 0.15 | FR-X-10 홈 대배너 → FR-X-11 홈 체험 무대, FR-S-14 전역 속도 v·`?v=` 공유 (디자인 명세) | `src/pages/home.ts`, `src/figures/hero-clock.ts`, `src/ui/speed.ts`, `src/ui/layout.ts`, `src/sims/frame.ts` | IUSK-116 |
+| 2026-12-08 | 0.16 | NFR-D-02: 글꼴을 Pretendard 하나로(명조 Noto Serif KR·고정폭 IBM Plex Mono 뺌, 상현) | `package.json`, `src/entry.ts` | IUSK-117 |

@@ -116,6 +116,8 @@ export function heroClock(): HTMLElement {
   return h(
     "figure",
     { class: "hero-stage stage" },
+    // 도장 하나 (R-6 C-32): 행동을 권하는 짧은 말
+    h("span", { class: "stamp" }, "속도를 바꿔 보세요"),
     h("figcaption", { class: "hero-stage-head" }, h("span", {}, "직접 보기 · 움직이는 빛시계"), pauseBtn),
     svg,
     readout,
