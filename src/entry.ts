@@ -2,6 +2,10 @@
 // HTML 파일은 vite.config.ts가 content/theories.ts에서 찍어 낸다. 화면 코드는 이론 이름을 모른다 (FR-X-01).
 // 본문 글꼴 Pretendard: npm 의존성을 빌드에 넣어 로컬로 낸다. 글자 범위별로 나눠 필요한 조각만 받는다 (R-6 DS-20, R-5 NFR-D-02)
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+// 제목 명조·숫자 고정폭 (R-6 DS-21~23, 0.13). 같은 방식으로 글자 범위별 조각만 받는다
+import "@fontsource/noto-serif-kr/600.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "./style.css";
 import { theories } from "../content/theories";
 import { chapterPage } from "./pages/chapter";

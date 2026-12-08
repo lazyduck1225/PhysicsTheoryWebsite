@@ -6,7 +6,7 @@ import { about } from "../../content/about";
 import { groups as groupDefs } from "../../content/groups";
 import { theories, upcoming } from "../../content/theories";
 import type { Theory } from "../../content/types";
-import { h, url } from "./dom";
+import { h, s as svg, url } from "./dom";
 
 export const SITE_NAME = "물리이론 시뮬레이터 사이트";
 
@@ -42,15 +42,15 @@ export function layout(o: LayoutOpts): Frame {
   const menuBtn = h(
     "button",
     { type: "button", class: "menu-btn", "aria-expanded": "false", "aria-controls": "side-nav" },
-    h("span", { "aria-hidden": "true" }, "☰ "),
-    "메뉴",
+    h("span", { "aria-hidden": "true" }, "☰"),
+    h("span", { class: "visually-hidden" }, "메뉴"),
   );
   const top = h(
     "header",
     { class: "topbar" },
     h("a", { class: "visually-hidden", href: "#main" }, "본문으로 건너뛰기"),
     o.home ? null : menuBtn,
-    h("a", { class: "brand", href: url("") }, SITE_NAME),
+    h("a", { class: "brand", href: url("") }, logo(), SITE_NAME),
     h(
       "nav",
       { "aria-label": "사이트" },
@@ -280,5 +280,17 @@ export function pager(prev?: { href: string; label: string }, next?: { href: str
     prev ? h("a", { class: "btn", href: prev.href, rel: "prev" }, `◀ ${prev.label}`) : h("span", {}),
     middle ?? null,
     next ? h("a", { class: "btn primary", href: next.href, rel: "next" }, `${next.label} ▶`) : h("span", {}),
+  );
+}
+
+/** 표지 (R-6 DS-54): 정사각 안에 세로 세계선(먹), 빛의 45° 점선(보라), 움직이는 점(주황) */
+function logo(): SVGSVGElement {
+  return svg(
+    "svg",
+    { class: "logo", viewBox: "0 0 24 24", width: 24, height: 24, "aria-hidden": "true", focusable: "false" },
+    svg("rect", { x: 1, y: 1, width: 22, height: 22, rx: 4, class: "logo-frame" }),
+    svg("line", { x1: 8, y1: 4, x2: 8, y2: 20, class: "logo-world" }),
+    svg("line", { x1: 8, y1: 20, x2: 20, y2: 8, class: "logo-light" }),
+    svg("circle", { cx: 15, cy: 11, r: 2.2, class: "logo-dot" }),
   );
 }
