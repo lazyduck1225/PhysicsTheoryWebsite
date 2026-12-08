@@ -7,6 +7,7 @@ import { groups as groupDefs } from "../../content/groups";
 import { theories, upcoming } from "../../content/theories";
 import type { Theory } from "../../content/types";
 import { h, s as svg, url } from "./dom";
+import { getV, onV, setV, V_MAX, vLabel } from "./speed";
 
 export const SITE_NAME = "물리이론 시뮬레이터 사이트";
 
@@ -58,6 +59,7 @@ export function layout(o: LayoutOpts): Frame {
       // 검증 방식·소개는 S-50을 내린 동안 뺀다 (FR-W-07 0.13 [보류])
       h("a", { href: url("") + "#theories" }, "이론"),
     ),
+    vPill(),
   );
   const main = h("main", { id: "main", class: o.wide ? "wide" : null, tabindex: -1 });
   const crumbs = breadcrumb(o);
@@ -293,4 +295,62 @@ function logo(): SVGSVGElement {
     svg("line", { x1: 8, y1: 20, x2: 20, y2: 8, class: "logo-light" }),
     svg("circle", { cx: 15, cy: 11, r: 2.2, class: "logo-dot" }),
   );
+}
+
+
+/** v 알약 (R-6 C-31, R-5 FR-S-14): 지금 전역 속도. 누르면 슬라이더 팝오버. 시뮬레이터가 있는 페이지에서만 보인다(.has-v) */
+function vPill(): HTMLElement {
+  const self = {};
+  const num = h("span", { class: "v-num" }, vLabel(getV()));
+  const btn = h(
+    "button",
+    { type: "button", class: "v-pill", "aria-expanded": "false", "aria-controls": "v-pop" },
+    h("i", { class: "v-sym" }, "v"),
+    " ",
+    num,
+    h("span", { class: "visually-hidden" }, " 속도 바꾸기"),
+  );
+  const range = h("input", { type: "range", min: 0, max: V_MAX, step: 0.01, value: getV(), "aria-label": "이 페이지의 속도 (빛 속도의 몇 배)" });
+  const copied = h("span", { class: "v-copied", "aria-live": "polite" });
+  const copy = h("button", { type: "button", class: "text-btn" }, "링크 복사");
+  const pop = h(
+    "div",
+    { id: "v-pop", class: "v-pop", hidden: true },
+    h("p", {}, "이 페이지의 시뮬레이터가 같은 속도를 씁니다."),
+    range,
+    h("p", { class: "v-pop-foot" }, copy, copied),
+  );
+  const open = (on: boolean) => {
+    pop.hidden = !on;
+    btn.setAttribute("aria-expanded", String(on));
+    if (on) range.focus();
+  };
+  btn.addEventListener("click", () => open(pop.hidden === true));
+  pop.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      open(false);
+      btn.focus();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (!pop.hidden && !wrap.contains(e.target as Node)) open(false);
+  });
+  range.addEventListener("input", () => {
+    num.textContent = vLabel(Number(range.value));
+    setV(Number(range.value), self);
+  });
+  onV(self, (v) => {
+    num.textContent = vLabel(v);
+    range.value = String(v);
+  });
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      copied.textContent = "복사했습니다";
+    } catch {
+      copied.textContent = "주소창의 링크를 복사하세요";
+    }
+  });
+  const wrap = h("div", { class: "v-wrap" }, btn, pop);
+  return wrap;
 }

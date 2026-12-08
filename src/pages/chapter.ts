@@ -39,7 +39,7 @@ export function chapterPage(t: Theory, slug: string): void {
     h(
       "header",
       { class: "page-head" },
-      h("p", { class: "eyebrow" }, `${t.title} · ${n}장`, h("span", { class: "read-time" }, ` · 약 ${readingMinutes(c)}분`)),
+      h("p", { class: "eyebrow" }, h("span", { class: "ch-tag" }, `${n}장`), t.title, h("span", { class: "read-time" }, ` · 약 ${readingMinutes(c)}분`)),
       h("h1", {}, c.title),
       h("p", { class: "opening" }, c.opening, " ", h("a", { href: url(`${t.id}/#piece-${c.pieces[0]}`) }, "첫 화면에서 보기")),
       h(

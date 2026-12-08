@@ -6,6 +6,7 @@ import { theories, upcoming } from "../../content/theories";
 import { h, url } from "../ui/dom";
 import { chapterHref, formulaHref } from "../ui/formula-card";
 import { layout } from "../ui/layout";
+import { heroClock } from "../figures/hero-clock";
 import { resumeLink } from "./theory";
 import { bracedTex, exprEl, inlineMath, mathEl, termLabel, toTex } from "../ui/math";
 
@@ -35,37 +36,32 @@ export function homePage(): void {
   const { main } = layout({ home: true });
   const first = theories[0];
   const band = (cls: string, ...kids: Parameters<typeof h>[2][]) => h("section", { class: `band ${cls}` }, h("div", { class: "band-inner" }, ...kids));
-  // 홈 대배너 (FR-X-10, C-30): 실제 사진 + 어두운 띠 + 캡션·출처. 사진이 없으면 짙은 단색 띠
-  const b = site.banner;
-  const img = h("img", { class: "banner-img", src: url(b.image), alt: b.alt, decoding: "async", fetchpriority: "high" });
-  const banner = h(
+  // 홈 머리 (FR-X-11, R-6 C-30): 왼쪽 정의 문장, 오른쪽 어두운 체험 무대. 사진 배너(FR-X-10)는 대체됨
+  const head = h(
     "section",
-    { class: "home-banner" },
-    img,
+    { class: "home-head" },
     h(
       "div",
-      { class: "banner-inner" },
-      h("h1", { class: "site-definition" }, site.definition),
-      h("p", { class: "site-lead" }, site.lead),
+      { class: "home-head-inner" },
       h(
         "div",
-        { class: "btn-row" },
-        h("a", { class: "btn primary", href: url(`${first.id}/`) }, `${first.title} 시작하기`),
-        h("a", { class: "btn on-dark", href: url(`${first.id}/overview/`) }, "개요부터 읽기"),
-        resumeLink(first)?.querySelector("a")?.cloneNode(true) as HTMLElement | undefined,
+        { class: "home-head-text" },
+        // 정의 문장은 쉼표에서 줄을 바꾼다 (의미 단위 줄바꿈, R-6 3절)
+        h("h1", { class: "site-definition" }, site.definition.split(/(?<=,)\s/).map((part) => h("span", { class: "line" }, part))),
+        h("p", { class: "site-lead" }, site.lead),
+        h(
+          "div",
+          { class: "btn-row" },
+          h("a", { class: "btn primary", href: url(`${first.id}/`) }, `${first.title} 시작하기`),
+          h("a", { class: "btn", href: url(`${first.id}/overview/`) }, "개요부터 읽기"),
+          resumeLink(first)?.querySelector("a")?.cloneNode(true) as HTMLElement | undefined,
+        ),
       ),
-    ),
-    h(
-      "p",
-      { class: "banner-caption" },
-      b.caption,
-      " ",
-      h("span", { class: "credit" }, "사진: ", h("a", { href: b.source }, b.credit), ` · ${b.license}`),
+      heroClock(),
     ),
   );
-  img.addEventListener("error", () => banner.classList.add("no-photo"));
   main.append(
-    banner,
+    head,
     band("band-light site-hero", h("div", { class: "hero-text" }, h("h2", { class: "band-title" }, "수식을 읽는다는 것"), h("p", { class: "site-lead" }, "기호 하나하나가 무엇인지, 몇 글자씩 묶으면 무슨 뜻인지, 식 전체가 무엇을 말하는지 차례로 읽습니다.")), readingExample()),
     band(
       "band-gray",
