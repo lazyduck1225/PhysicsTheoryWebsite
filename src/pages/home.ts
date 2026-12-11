@@ -150,7 +150,7 @@ export function homePage(): void {
         "div",
         { class: "home-head-text" },
         // 정의 문장은 쉼표에서 줄을 바꾼다 (의미 단위 줄바꿈, R-6 3절)
-        h("h1", { class: "site-definition" }, site.definition.split(/(?<=,)\s/).map((part) => h("span", { class: "line" }, part))),
+        h("h1", { class: "site-definition" }, site.headline.split(/(?<=[.,])\s/).map((part) => h("span", { class: "line" }, part))),
         h("p", { class: "site-lead" }, site.lead),
         h(
           "div",
