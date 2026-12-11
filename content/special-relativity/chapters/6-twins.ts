@@ -4,6 +4,7 @@ import type { Chapter } from "../../types";
 
 export const chapter6: Chapter = {
   slug: "6-twins",
+  icon: "twins",
   title: "쌍둥이 역설",
   pieces: [3],
   opening:

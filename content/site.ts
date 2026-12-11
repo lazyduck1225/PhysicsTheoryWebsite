@@ -14,6 +14,24 @@ export interface SitePage {
   upcomingNote: string;
   verifyHeading: string;
   verifyText: string;
+  /** 홈 여섯 띠 문구 (R-5 FR-X-05 0.17, R-6 DS-53). {n}·{theory}는 화면 코드가 데이터에서 센 값으로 바꾼다 */
+  home: {
+    counts: string;
+    mapHeading: string;
+    mapLead: string;
+    firstCard: string;
+    formulasHeading: string;
+    formulasLead: string;
+    readingHeading: string;
+    readingLead: string;
+    intuitionsHeading: string;
+    intuitionsLead: string;
+    /** 직관 맛보기에 고르는 자리: [장, 절] (1부터) */
+    intuitionPicks: [number, number][];
+    seeAll: string;
+  };
+  /** 장 끝 띠 (R-6 C-37, FR-C-04) */
+  chapterEnd: { read: string; next: string; last: string };
   /** 홈 대배너 사진 (R-5 FR-X-10, R-2 CW-65). caption은 R-4 SR-H-15. 파일은 public/ 아래 */
   banner: { image: string; alt: string; caption: string; credit: string; license: string; source: string };
 }
@@ -29,6 +47,21 @@ export const site: SitePage = {
   verifyHeading: "어떻게 확인합니까",
   verifyText:
     "아직 전공자의 감수를 받지 않았습니다. 대신 화면의 숫자는 모두 같은 계산 함수에서 나오고 사이트를 고칠 때마다 자동으로 확인합니다. 문장은 자료와 대조하고, 다른 AI의 교차 검토와 커뮤니티 리뷰도 받을 예정입니다.",
+  home: {
+    counts: "{chapters}장 · 핵심 수식 {formulas}개 · 직관 {intuitions}개 · 다 읽어도 약 {minutes}분",
+    mapHeading: "{chapters}장으로 따라가는 {theory}",
+    mapLead: "장마다 질문 하나에서 출발합니다. 처음이라면 첫 화면의 한 문장부터 읽으세요.",
+    firstCard: "이론 전체를 한 문장으로 줄이고, 형광펜 조각을 하나씩 눌러 펼쳐 봅니다.",
+    formulasHeading: "수식은 다섯 개면 됩니다",
+    formulasLead: "숫자는 모두 기차가 빛 속도의 0.6배로 달릴 때 값입니다.",
+    readingHeading: "수식을 읽는다는 것",
+    readingLead: "기호 하나하나가 무엇인지, 몇 글자씩 묶으면 무슨 뜻인지, 식 전체가 무엇을 말하는지 차례로 읽습니다.",
+    intuitionsHeading: "읽다 보면 \"정말?\" 하게 되는 곳",
+    intuitionsLead: "흔한 생각과 실제로는 어떤지를 나란히 놓았습니다.",
+    intuitionPicks: [[3, 1], [4, 1], [6, 1]],
+    seeAll: "전체 보기",
+  },
+  chapterEnd: { read: "장 읽음", next: "다음 장", last: "수식집에서 다섯 수식 다시 보기" },
   banner: {
     image: "images/home-banner.jpg",
     alt: "검은 우주에 흰 은하와 붉은 은하 수천 개가 흩어져 있고, 가운데 오른쪽에 빛 갈래가 여섯 방향으로 뻗은 밝은 별이 있는 사진",

@@ -5,6 +5,7 @@ import type { Chapter } from "../../types";
 
 export const chapter7: Chapter = {
   slug: "7-energy",
+  icon: "stone",
   title: "E = mc²",
   pieces: [5],
   opening:

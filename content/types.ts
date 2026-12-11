@@ -108,6 +108,8 @@ export interface Section {
 export interface Chapter {
   slug: string;
   title: string;
+  /** 장 아이콘 이름 (R-6 C-34, src/ui/icons.ts). 장식이다 */
+  icon?: string;
   /** 펼치는 조각 번호, 1부터 (FR-C-01) */
   pieces: number[];
   /** 첫머리 한두 문장: 맨 위 문장의 어느 조각을 펼치는지 (CW-10) */

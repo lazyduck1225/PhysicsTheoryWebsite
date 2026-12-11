@@ -6,6 +6,7 @@ import type { Chapter } from "../../types";
 
 export const chapter5: Chapter = {
   slug: "5-spacetime",
+  icon: "grid",
   title: "시공간 다이어그램",
   pieces: [3, 4, 5],
   opening:
