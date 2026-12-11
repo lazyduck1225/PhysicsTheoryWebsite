@@ -4,6 +4,7 @@ import type { Chapter } from "../../types";
 
 export const chapter2: Chapter = {
   slug: "2-simultaneity",
+  icon: "bolts",
   title: "동시성의 상대성",
   pieces: [3],
   opening:

@@ -8,6 +8,7 @@ import { theories, upcoming } from "../../content/theories";
 import type { Theory } from "../../content/types";
 import { h, s as svg, url } from "./dom";
 import { getV, onV, setV, V_MAX, vLabel } from "./speed";
+import { chapterIcon } from "./icons";
 
 export const SITE_NAME = "물리이론 시뮬레이터 사이트";
 
@@ -55,9 +56,9 @@ export function layout(o: LayoutOpts): Frame {
     h(
       "nav",
       { "aria-label": "사이트" },
-      // 사이트 메뉴 (FR-W-07). 이론 안 페이지는 왼쪽 메뉴가 맡는다
+      // 사이트 메뉴 (FR-W-07 0.17): 장 목록 · 수식집 · 직관 모음 · 용어집. 대상은 지금 이론, 홈에서는 첫 이론
       // 검증 방식·소개는 S-50을 내린 동안 뺀다 (FR-W-07 0.13 [보류])
-      h("a", { href: url("") + "#theories" }, "이론"),
+      ...siteMenu(o),
     ),
     vPill(),
   );
@@ -87,6 +88,49 @@ export function layout(o: LayoutOpts): Frame {
     }
   });
   return { main, map: t ? side : null, rail };
+}
+
+/** 상단바 사이트 메뉴 (FR-W-07, R-6 C-38·DS-54) */
+function siteMenu(o: LayoutOpts): Node[] {
+  const t = o.theory ?? theories[0];
+  if (!t) return [];
+  const done = readChapters(t.id);
+  const cur = (on: boolean) => (on ? "page" : null);
+  const btn = h("button", { type: "button", class: "ch-menu-btn", "aria-expanded": "false", "aria-controls": "ch-menu" }, "장 목록", h("span", { "aria-hidden": "true" }, " ▾"));
+  const row = (href: string, icon: string | undefined, num: string, title: string, on: boolean, read: boolean) =>
+    h("li", {}, h("a", { href, "aria-current": cur(on) }, chapterIcon(icon, 20), h("span", { class: "num" }, num), title, read ? h("span", { class: "read-mark", "aria-label": "읽음" }, " ✓") : null));
+  const panel = h(
+    "div",
+    { id: "ch-menu", class: "ch-menu", hidden: true },
+    h(
+      "ol",
+      {},
+      row(url(`${t.id}/`), "sentence", "", "첫 화면", o.theory?.id === t.id && !o.chapter && !o.nav, false),
+      t.chapters.map((c, k) => row(url(`${t.id}/ch/${c.slug}/`), c.icon, String(k + 1), c.title, o.theory?.id === t.id && o.chapter === k + 1, done.has(k + 1))),
+    ),
+  );
+  const wrap = h("div", { class: "ch-menu-wrap" }, btn, panel);
+  const open = (v: boolean) => {
+    panel.hidden = !v;
+    btn.setAttribute("aria-expanded", String(v));
+  };
+  btn.addEventListener("click", () => open(panel.hidden === true));
+  document.addEventListener("click", (e) => {
+    if (!panel.hidden && !wrap.contains(e.target as Node)) open(false);
+  });
+  wrap.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !panel.hidden) {
+      open(false);
+      btn.focus();
+    }
+  });
+  const isThis = o.theory?.id === t.id;
+  return [
+    wrap,
+    h("a", { class: "wide-only", href: url(`${t.id}/formulas/`), "aria-current": cur(isThis && o.nav === "formulas") }, "수식집"),
+    h("a", { class: "wide-only", href: url(`${t.id}/intuitions/`), "aria-current": cur(isThis && o.nav === "intuitions") }, "직관 모음"),
+    h("a", { class: "wide-only", href: url(`${t.id}/glossary/`), "aria-current": cur(isThis && o.nav === "glossary") }, "용어집"),
+  ];
 }
 
 /** 왼쪽 메뉴 (FR-W-02): 묶음 › 이론 › 첫 화면, 챕터, 수식 지도, 용어집 */

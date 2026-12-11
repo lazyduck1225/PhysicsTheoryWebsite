@@ -5,6 +5,7 @@ import type { Chapter } from "../../types";
 
 export const chapter3: Chapter = {
   slug: "3-time",
+  icon: "clock",
   title: "시간 지연",
   pieces: [3, 5],
   opening:

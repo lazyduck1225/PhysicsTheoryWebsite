@@ -4,7 +4,9 @@ import { createSim } from "../sims";
 import { renderBlocks } from "../ui/blocks";
 import { h, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref } from "../ui/formula-card";
-import { markRead, readingMinutes, setLast } from "../progress";
+import { markRead, readChapters, readingMinutes, setLast } from "../progress";
+import { site } from "../../content/site";
+import { chapterIcon } from "../ui/icons";
 import { layout, openRailNote, pager, progressBar, setRail } from "../ui/layout";
 import { railFor, termsIn } from "../ui/rail";
 import { para } from "../ui/terms";
@@ -34,13 +36,23 @@ export function chapterPage(t: Theory, slug: string): void {
     setLast(t.id, n, i + 1);
   }
 
-  // 장 머리 띠 (FR-W-06, R-6 C-20)
+  // 장 머리 (FR-W-06, R-6 C-20 0.17): 라임 칸 안에 장 아이콘 · 장 번호 · 제목 · 그 장 첫 절의 질문
   main.append(
     h(
       "header",
       { class: "page-head" },
-      h("p", { class: "eyebrow" }, h("span", { class: "ch-tag" }, `${n}장`), t.title, h("span", { class: "read-time" }, ` · 약 ${readingMinutes(c)}분`)),
-      h("h1", {}, c.title),
+      h(
+        "div",
+        { class: "ch-band" },
+        chapterIcon(c.icon, 56),
+        h(
+          "div",
+          {},
+          h("p", { class: "eyebrow" }, h("span", { class: "ch-tag" }, `${n}장`), t.title, h("span", { class: "read-time" }, ` · 약 ${readingMinutes(c)}분`)),
+          h("h1", {}, c.title),
+          c.sections[0] ? h("p", { class: "ch-band-q" }, c.sections[0].blocks.question) : null,
+        ),
+      ),
       h("p", { class: "opening" }, c.opening, " ", h("a", { href: url(`${t.id}/#piece-${c.pieces[0]}`) }, "첫 화면에서 보기")),
       h(
         "nav",
@@ -123,7 +135,35 @@ export function chapterPage(t: Theory, slug: string): void {
 
   if (c.sources.length) main.append(h("details", { class: "footnotes" }, h("summary", {}, `이 장의 출처 ${c.sources.length}개`), h("ul", {}, c.sources.map((s) => h("li", {}, s)))));
 
+  // 장 끝 띠 (FR-C-04, R-6 C-37): 읽은 장 수 + 다음 장 첫 절의 질문
+  const done = readChapters(t.id);
+  done.add(n);
+  const total = t.chapters.length;
+  const nextCh = t.chapters[n];
+  main.append(
+    h(
+      "section",
+      { class: "ch-end", "aria-label": "다음으로" },
+      h(
+        "div",
+        { class: "ch-end-count" },
+        h("b", {}, `${done.size} / ${total}`),
+        h("span", {}, site.chapterEnd.read),
+        h("ol", { class: "ch-end-dots", "aria-hidden": "true" }, t.chapters.map((_, k) => h("li", { class: done.has(k + 1) ? "on" : null }))),
+      ),
+      nextCh
+        ? h(
+            "div",
+            { class: "ch-end-next" },
+            h("span", { class: "ch-end-label" }, site.chapterEnd.next),
+            h("p", {}, nextCh.sections[0]?.blocks.question ?? ""),
+            h("a", { class: "btn primary", href: chapterHref(t, n + 1) }, `${n + 1}장 ${nextCh.title} →`),
+          )
+        : h("div", { class: "ch-end-next" }, h("a", { class: "btn primary", href: url(`${t.id}/formulas/`) }, `${site.chapterEnd.last} →`)),
+    ),
+  );
+
   const prev = n > 1 ? { href: chapterHref(t, n - 1), label: `${n - 1}장 ${t.chapters[n - 2].title}` } : { href: url(`${t.id}/`), label: "첫 화면" };
-  const next = n < t.chapters.length ? { href: chapterHref(t, n + 1), label: `${n + 1}장 ${t.chapters[n].title}` } : { href: url(`${t.id}/formulas/`), label: "수식집" };
-  main.append(pager(prev, next, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")));
+  // 다음 장은 위 장 끝 띠가 맡는다 (C-37). 아래 줄은 이전 장과 수식집만
+  main.append(pager(prev, undefined, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")));
 }

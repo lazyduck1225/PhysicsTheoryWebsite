@@ -4,6 +4,7 @@ import type { Chapter } from "../../types";
 
 export const chapter4: Chapter = {
   slug: "4-length",
+  icon: "ruler",
   title: "길이 수축",
   pieces: [4, 5],
   opening:
