@@ -9,6 +9,7 @@ import { chapterPage } from "./pages/chapter";
 import { formulaMapPage, formulaPage } from "./pages/formulas";
 import { glossaryPage } from "./pages/glossary";
 import { homePage } from "./pages/home";
+import { notFoundPage } from "./pages/notfound";
 import { intuitionsPage } from "./pages/intuitions";
 import { groupPage, overviewPage } from "./pages/overview";
 import { theoryPage } from "./pages/theory";
@@ -40,6 +41,9 @@ switch (page) {
     break;
   case "group":
     groupPage(group);
+    break;
+  case "notfound":
+    notFoundPage();
     break;
   default:
     homePage();

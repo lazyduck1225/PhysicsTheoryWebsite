@@ -745,3 +745,12 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .ch-menu a[aria-current="page"] { background: var(--lime); font-weight: 600; box-shadow: none; }
 .ch-menu .num { min-width: 1rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 40rem) { .topbar nav .wide-only { display: none; } }
+
+/* 찾을 수 없음 (R-5 FR-W-08) */
+.notfound .band-inner { max-width: 46rem; }
+.notfound-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0 2.5rem; }
+.notfound-h { font-size: 1rem; font-weight: 700; margin: 0 0 .75rem; }
+.notfound-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.notfound-list li { border-bottom: 1px solid var(--line); }
+.notfound-list a { display: flex; align-items: center; gap: .5rem; padding: .75rem 0; color: var(--ink); text-decoration: none; }
+.notfound-list a:hover, .notfound-list a:focus-visible { color: var(--accent); }

@@ -34,6 +34,8 @@ export interface SitePage {
   };
   /** 장 끝 띠 (R-6 C-37, FR-C-04) */
   chapterEnd: { read: string; next: string; last: string };
+  /** 찾을 수 없음 페이지 (R-5 FR-W-08) */
+  notFound: { title: string; body: string; home: string; start: string; formulas: string; chapters: string };
   /** 홈 대배너 사진 (R-5 FR-X-10, R-2 CW-65). caption은 R-4 SR-H-15. 파일은 public/ 아래 */
   banner: { image: string; alt: string; caption: string; credit: string; license: string; source: string };
 }
@@ -65,6 +67,14 @@ export const site: SitePage = {
     seeAll: "전체 보기",
   },
   chapterEnd: { read: "장 읽음", next: "다음 장", last: "수식집에서 다섯 수식 다시 보기" },
+  notFound: {
+    title: "찾는 페이지가 없습니다",
+    body: "주소가 바뀌었거나 잘못 입력된 것 같습니다. 아래에서 가고 싶은 곳을 골라 주세요.",
+    home: "홈으로",
+    start: "처음부터 읽기",
+    formulas: "수식집",
+    chapters: "장 목록",
+  },
   banner: {
     image: "images/home-banner.jpg",
     alt: "검은 우주에 흰 은하와 붉은 은하 수천 개가 흩어져 있고, 가운데 오른쪽에 빛 갈래가 여섯 방향으로 뻗은 밝은 별이 있는 사진",
