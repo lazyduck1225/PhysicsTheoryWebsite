@@ -2,6 +2,8 @@
 // 검증 요약은 content/about.ts "어떻게 확인합니까"와 어긋나지 않게 쓴다.
 
 export interface SitePage {
+  /** 홈 머리 문구 (R-5 FR-X-05 0.18, 컨셉 "알면 재밌어지는 물리학 이론"). 물리 진술 R-4 SR-S-05 */
+  headline: string;
   /** 사이트 정의 문장 (plan.md, A0 확정) */
   definition: string;
   lead: string;
@@ -37,8 +39,9 @@ export interface SitePage {
 }
 
 export const site: SitePage = {
+  headline: "움직이는 시계는 느리게 갑니다. 농담 아닙니다. 왜 그런지 따라가 봅시다.",
   definition: "수식을 직접 풀지는 못해도, 읽고 따라갈 수 있게.",
-  lead: "과학 이론의 핵심 수식이 어디서 어떻게 나오는지, 문장과 시뮬레이터로 따라가 봅니다.",
+  lead: "내 시계로 재면, 나에 대해 달리는 시계는 정말로 느리게 갑니다. 어렵게만 느껴졌던 물리 이론을 문장과 시뮬레이터로 하나씩 따라가 봅니다.",
   exampleFormula: "gamma",
   exampleGroup: "√(1 − v²/c²)",
   exampleCaption: "예를 들어 이 식은 이렇게 읽습니다",
