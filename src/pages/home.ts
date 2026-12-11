@@ -202,7 +202,7 @@ export function homePage(): void {
             h("p", { class: "eyebrow" }, g ? h("a", { href: url(`${g.id}/`) }, t.group) : t.group),
             h("h3", {}, h("a", { href: url(`${t.id}/`) }, t.title)),
             h("p", { class: "sentence-quote" }, `“${t.sentence}”`),
-            h("p", { class: "muted" }, `${t.chapters.length}장 · 수식 ${t.formulas.length}개`),
+            h("p", { class: "muted" }, `${t.chapters.length}장 · 핵심 수식 ${core(t).length}개`),
             h(
               "div",
               { class: "btn-row" },

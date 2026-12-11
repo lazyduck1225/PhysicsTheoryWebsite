@@ -22,7 +22,8 @@ const formulaSlug = (id: string) => (id === "add" ? "velocity-add" : id);
 function pages(): Page[] {
   // 검증 방식 페이지(S-50, about/)는 내림 (R-5 NFR-V-03 0.13 [보류], IUSK-113). 다시 열면 아래 줄을 되살린다
   // { path: "about/", title: `검증 방식 · ${SITE}`, data: { page: "about" } }
-  const out: Page[] = [];
+  // 찾을 수 없음 (FR-W-08): GitHub Pages가 배포 폴더 맨 위 404.html을 내준다
+  const out: Page[] = [{ path: "404.html", title: `찾을 수 없음 · ${SITE}`, data: { page: "notfound" } }];
   // 묶음 개요 (FR-X-08)
   for (const g of groups) out.push({ path: `${g.id}/`, title: `${g.name} 개요 · ${SITE}`, data: { page: "group", group: g.id } });
   for (const t of theories) {
@@ -65,7 +66,7 @@ const ROOT = decodeURIComponent(new URL(".", import.meta.url).pathname);
 
 function sitePages(): Plugin {
   const list = pages();
-  const file = (p: Page) => `${ROOT}${p.path}index.html`;
+  const file = (p: Page) => (p.path.endsWith(".html") ? `${ROOT}${p.path}` : `${ROOT}${p.path}index.html`);
   const byFile = new Map(list.map((p) => [file(p), p]));
   const byUrl = new Map(list.map((p) => [`/${p.path}`, p]));
   return {
@@ -73,7 +74,7 @@ function sitePages(): Plugin {
     config: () => ({
       build: {
         rollupOptions: {
-          input: { index: `${ROOT}index.html`, ...Object.fromEntries(list.map((p) => [p.path.replace(/\/$/, ""), file(p)])) },
+          input: { index: `${ROOT}index.html`, ...Object.fromEntries(list.map((p) => [p.path.replace(/\/$/, "").replace(/\.html$/, ""), file(p)])) },
         },
       },
     }),
