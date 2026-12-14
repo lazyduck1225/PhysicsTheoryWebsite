@@ -6,7 +6,7 @@ import { h, url } from "./dom";
 import { chapterHref } from "./formula-card";
 import { chapterIcon } from "./icons";
 
-/** first: 맨 앞에 이론 페이지(한 문장) 카드를 둘지. 이론 페이지 안에서는 두지 않는다 */
+/** first: 맨 앞에 이론 소개 카드를 둘지 (PC-06 맥락 먼저). 이론 소개 페이지 안에서는 두지 않는다 */
 export function chapterMap(t: Theory, first = true): HTMLElement {
   const done = readChapters(t.id);
   const head = first
@@ -17,7 +17,7 @@ export function chapterMap(t: Theory, first = true): HTMLElement {
           "a",
           { class: "ch-card first", href: url(`${t.id}/`) },
           h("span", { class: "ch-card-top" }, chapterIcon("sentence", 40), h("span", { class: "ch-num" }, "출발")),
-          h("span", { class: "ch-card-title" }, "한 문장으로 보기"),
+          h("span", { class: "ch-card-title" }, `${t.title} 소개`),
           h("span", { class: "ch-card-q" }, site.home.firstCard),
         ),
       )

@@ -61,8 +61,8 @@ export const site: SitePage = {
   home: {
     counts: "이론 {theories}개 · {chapters}장 · 핵심 수식 {formulas}개 · 다 읽어도 약 {minutes}분",
     mapHeading: "{chapters}장으로 따라가는 {theory}",
-    mapLead: "장마다 질문 하나에서 출발합니다. 처음이라면 이론 전체를 줄인 한 문장부터 읽으세요.",
-    firstCard: "이론 전체를 한 문장으로 줄이고, 형광펜 조각을 하나씩 눌러 펼쳐 봅니다.",
+    mapLead: "장마다 질문 하나에서 출발합니다. 처음이라면 소개에서 배경부터 읽으세요.",
+    firstCard: "이 이론이 왜 나왔는지 배경부터 읽고, 이론 전체를 한 문장으로 줄여 봅니다.",
     formulasHeading: "수식은 다섯 개면 됩니다",
     formulasLead: "숫자는 모두 기차가 빛 속도의 0.6배로 달릴 때 값입니다.",
     readingHeading: "수식을 읽는다는 것",

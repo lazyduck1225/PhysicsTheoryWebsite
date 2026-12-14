@@ -1,4 +1,4 @@
-// S-00 이론 페이지 (R-5 FR-X-09 0.21: 개요 + 첫 화면 합침): 머리·사실 칸 → 뼈대 문장(조각을 누르면 아래에 조각 패널, FR-H·FR-P) → 장 지도 → 개요 절.
+// S-00 이론 소개 (R-5 FR-X-09 0.22, PC-06 맥락 먼저): 머리·사실 칸 → 배경 → 뼈대 문장(조각을 누르면 아래에 조각 패널, FR-H·FR-P) → 장 지도.
 // 처음에는 아무 조각도 열지 않는다. 주소 #piece-n으로 바로 열 수 있다 (sitemap.md).
 import type { Theory } from "../../content/types";
 import { renderBlocks } from "../ui/blocks";
@@ -107,23 +107,29 @@ export function theoryPage(t: Theory): void {
   });
 
   main.append(
-    // ① 머리 (FR-X-09 0.21): 이론 이름, 첫머리, 사실 칸
+    // ① 머리 (FR-X-09 0.22): 이론 이름, 첫머리, 사실 칸, 세 부분 바로가기
     h(
       "header",
       { class: "page-head theory-head" },
-      h("p", { class: "eyebrow" }, t.group),
-      h("h1", {}, t.title),
+      h("p", { class: "eyebrow" }, `${t.group} · 이론 소개`),
+      h("h1", {}, `${t.title} 소개`),
       h("p", { class: "opening" }, t.overview.lead),
       factsEl(t.overview, "facts compact"),
+      h(
+        "nav",
+        { class: "jump-row", "aria-label": "이 페이지 차례" },
+        h("ol", {}, [["#about", "1. 배경"], ["#sentence", "2. 한 문장으로 줄이면"], ["#chapters-h", `3. ${t.chapters.length}장으로 따라가기`]].map(([href, label]) => h("li", {}, h("a", { href }, label)))),
+      ),
     ),
-    // ② 뼈대 문장 (R-6 DS-21): 조각 패널은 문장 바로 아래
+    // ② 배경 먼저 (PC-06 맥락 먼저, R-2 CW-19)
+    ...overviewSections(t),
+    // ③ 뼈대 문장 (R-6 DS-21): 조각 패널은 문장 바로 아래
+    h("h2", { id: "sentence", class: "about-h" }, "한 문장으로 줄이면"),
     guide,
     h("section", { class: "hero", "aria-label": "이론 한 문장" }, h("p", { class: "eyebrow" }, "이 이론을 한 문장으로 줄이면"), sentence, h("p", { class: "hint" }, "형광펜 부분을 하나씩 눌러 보세요. ", againBtn), resumeLink(t)),
     panel,
-    // ③ 장 지도
-    h("section", { class: "theory-chapters", "aria-labelledby": "chapters-h" }, h("h2", { id: "chapters-h" }, `${t.chapters.length}장으로 따라가기`), chapterMap(t, false)),
-    // ④ 개요 절
-    ...overviewSections(t),
+    // ④ 장 지도
+    h("section", { class: "theory-chapters", "aria-labelledby": "chapters-h" }, h("h2", { id: "chapters-h", class: "about-h" }, `${t.chapters.length}장으로 따라가기`), chapterMap(t, false)),
     pager(undefined, { href: chapterHref(t, 1), label: `1장 ${t.chapters[0].title}` }, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")),
   );
   const m = location.hash.match(/^#piece-(\d+)$/);
