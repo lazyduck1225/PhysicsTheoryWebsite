@@ -6,9 +6,10 @@ import { SITE_NAME, site } from "../../content/site";
 import { groups as groupDefs } from "../../content/groups";
 import { theories, upcoming } from "../../content/theories";
 import type { Theory } from "../../content/types";
-import { h, s as svg, url } from "./dom";
+import { h, url } from "./dom";
 import { dropdown } from "./dropdown";
 import { chapterIcon } from "./icons";
+import { logoMark, wordmark } from "./logo";
 
 export { SITE_NAME };
 
@@ -54,7 +55,8 @@ export function layout(o: LayoutOpts): Frame {
     { class: "topbar" },
     h("a", { class: "visually-hidden", href: "#main" }, "본문으로 건너뛰기"),
     o.home ? null : menuBtn,
-    h("a", { class: "brand", href: url("") }, logo(), h("span", { class: "brand-name" }, SITE_NAME)),
+    // 로고 (R-6 C-44): 그림은 aria-hidden, 링크 이름이 사이트 이름을 읽는다
+    h("a", { class: "brand", href: url(""), "aria-label": SITE_NAME }, logoMark(), wordmark()),
     h(
       "nav",
       { "aria-label": "사이트" },
@@ -248,7 +250,8 @@ function footer(): HTMLElement {
         h(
           "div",
           { class: "about" },
-          h("p", { class: "name" }, SITE_NAME, h("span", { class: "badge" }, "시험판")),
+          // 사이트 이름도 워드마크로 (R-6 C-44): 그림은 aria-hidden, 읽는 이름은 숨긴 글자
+          h("p", { class: "name" }, wordmark(), h("span", { class: "visually-hidden" }, SITE_NAME), h("span", { class: "badge" }, "시험판")),
           h("p", { class: "lead" }, site.footerLead),
         ),
         h(
@@ -343,14 +346,3 @@ export function pager(prev?: { href: string; label: string }, next?: { href: str
   );
 }
 
-/** 표지 (R-6 DS-54): 정사각 안에 세로 세계선(먹), 빛의 45° 점선(보라), 움직이는 점(주황) */
-function logo(): SVGSVGElement {
-  return svg(
-    "svg",
-    { class: "logo", viewBox: "0 0 24 24", width: 24, height: 24, "aria-hidden": "true", focusable: "false" },
-    svg("rect", { x: 1, y: 1, width: 22, height: 22, rx: 4, class: "logo-frame" }),
-    svg("line", { x1: 8, y1: 4, x2: 8, y2: 20, class: "logo-world" }),
-    svg("line", { x1: 8, y1: 20, x2: 20, y2: 8, class: "logo-light" }),
-    svg("circle", { cx: 15, cy: 11, r: 2.2, class: "logo-dot" }),
-  );
-}
