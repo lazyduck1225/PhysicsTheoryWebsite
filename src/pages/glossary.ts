@@ -1,5 +1,5 @@
-// S-40 용어집 (R-5 FR-T-03 0.21, R-6 C-42): 용어마다 카드(이름, 일상어 설명 한 줄, 더 읽기 접힘, 꼬리표: 처음 나온 곳 · 관련 수식).
-// 맨 위 찾기 칸과 정렬(나온 순서 / 가나다순). 나온 순서일 때는 장마다 묶는다. 아래에 기호 카드와 "쉬운 말로 쓰는 것" 카드.
+// S-40 용어집 (R-5 FR-T-03 0.21, R-6 C-42): 용어마다 한 줄(이름 / 일상어 설명 + 더 읽을 문장 / 처음 나온 곳 / 관련 수식). 접는 것 없이 한눈에.
+// 맨 위 찾기 칸과 정렬(나온 순서 / 가나다순). 나온 순서일 때는 장마다 묶는다. 아래에 기호 줄과 "쉬운 말로 쓰는 것" 줄.
 // 사이트 층(/glossary/, 이론별 묶음 + 거르개)과 이론 층(/<이론-id>/glossary/)이 같은 모양을 쓴다 (FR-X-12).
 import { theories } from "../../content/theories";
 import type { Theory } from "../../content/types";
@@ -26,21 +26,23 @@ export function groupHead(icon: string | undefined, title: string, count: number
   return h("h3", { class: "g-head", id: id ?? null }, chapterIcon(icon ?? "sentence", 32), h("span", {}, title), h("span", { class: "g-count" }, String(count)));
 }
 
-function termCard(t: Theory, e: GlossaryEntry, byId: Map<string, Theory["formulas"][number]>): HTMLElement {
+/** 표 모양 줄 목록 (C-42): 머리 줄 + 줄마다 칸. cols는 CSS 열 너비 이름 */
+function rowTable(cls: string, head: string[], rows: HTMLElement[]): HTMLElement {
+  return h("div", { class: `term-table ${cls}`, role: "table" }, h("div", { class: "tt-head", role: "row" }, head.map((c) => h("span", { role: "columnheader" }, c))), ...rows);
+}
+
+function termRow(t: Theory, e: GlossaryEntry, byId: Map<string, Theory["formulas"][number]>): HTMLElement {
   return h(
-    "article",
-    { class: "term-card", id: e.name, "data-search": `${e.name} ${e.plain} ${e.more ?? ""}`.toLowerCase() },
-    h("h4", {}, e.name),
-    h("p", { class: "tc-plain" }, e.plain),
-    e.more ? h("details", { class: "tc-more" }, h("summary", {}, "더 읽기"), h("p", {}, e.more)) : null,
-    h(
-      "p",
-      { class: "tags" },
-      h("a", { class: "tag", href: where(t, e) }, `처음: ${e.firstAt}`),
-      e.formulas.map((id) => h("a", { class: "tag", href: formulaHref(t.id, id) }, byId.get(id)?.code ?? id)),
-    ),
+    "div",
+    { class: "tt-row", role: "row", id: e.name },
+    h("span", { class: "tt-name", role: "rowheader" }, e.name),
+    h("span", { class: "tt-plain", role: "cell" }, e.plain, e.more ? h("span", { class: "tt-more" }, e.more) : null),
+    h("span", { class: "tt-where", role: "cell" }, h("a", { href: where(t, e) }, e.firstAt)),
+    h("span", { class: "tt-f", role: "cell" }, e.formulas.map((id) => h("a", { class: "tag", href: formulaHref(t.id, id) }, byId.get(id)?.code ?? id))),
   );
 }
+
+const TERM_HEAD = ["용어", "일상어 설명", "처음 나온 곳", "관련 수식"];
 
 function theorySection(t: Theory, state: { order: "appear" | "abc"; q: string }, siteLevel: boolean): HTMLElement {
   const entries = glossary(t);
@@ -55,7 +57,7 @@ function theorySection(t: Theory, state: { order: "appear" | "abc"; q: string },
       return;
     }
     if (state.order === "abc") {
-      terms.replaceChildren(h("div", { class: "term-grid" }, [...list].sort((a, b) => a.name.localeCompare(b.name, "ko")).map((e) => termCard(t, e, byId))));
+      terms.replaceChildren(rowTable("terms", TERM_HEAD, [...list].sort((a, b) => a.name.localeCompare(b.name, "ko")).map((e) => termRow(t, e, byId))));
       return;
     }
     const groups = new Map<number, GlossaryEntry[]>();
@@ -65,7 +67,7 @@ function theorySection(t: Theory, state: { order: "appear" | "abc"; q: string },
         .sort((a, b) => a - b)
         .flatMap((n) => [
           n === 0 ? groupHead("sentence", "한 문장", groups.get(n)!.length) : groupHead(t.chapters[n - 1].icon, `${n}장 ${t.chapters[n - 1].title}`, groups.get(n)!.length),
-          h("div", { class: "term-grid" }, groups.get(n)!.map((e) => termCard(t, e, byId))),
+          rowTable("terms", TERM_HEAD, groups.get(n)!.map((e) => termRow(t, e, byId))),
         ]),
     );
   };
@@ -76,14 +78,20 @@ function theorySection(t: Theory, state: { order: "appear" | "abc"; q: string },
     siteLevel ? h("div", { class: "collection-head" }, h("h2", {}, t.title), h("a", { class: "btn", href: url(`${t.id}/glossary/`) }, "이 이론 용어집만")) : null,
     terms,
     h("h3", { class: "sub-h" }, "기호"),
-    h(
-      "div",
-      { class: "sym-grid" },
-      t.symbols.map((y) => h("article", { class: "sym-card" }, h("span", { class: "sym-chip" }, inlineMath(toTex(y.sym))), h("div", {}, h("b", {}, y.read), h("p", {}, y.plain), y.unit ? h("p", { class: "muted" }, `단위: ${y.unit}`) : null))),
+    rowTable(
+      "syms",
+      ["기호", "읽는 법", "뜻", "단위"],
+      t.symbols.map((y) =>
+        h("div", { class: "tt-row", role: "row" }, h("span", { class: "tt-name", role: "rowheader" }, inlineMath(toTex(y.sym))), h("span", { role: "cell" }, y.read), h("span", { class: "tt-plain", role: "cell" }, y.plain), h("span", { class: "tt-unit", role: "cell" }, y.unit || "—")),
+      ),
     ),
     h("h3", { class: "sub-h" }, "이름 대신 쉬운 말로 쓰는 것"),
     h("p", { class: "muted" }, "아래 개념은 따로 이름을 세우지 않고, 사이트 안에서 쉬운 말로 풀어 씁니다."),
-    h("div", { class: "term-grid" }, t.plainWords.map((w) => h("article", { class: "term-card plain" }, h("h4", {}, w.concept), h("p", { class: "tc-plain" }, `이 사이트에서는 "${w.siteWord}"`), h("p", { class: "muted" }, w.why)))),
+    rowTable(
+      "plain",
+      ["개념", "사이트에서 쓰는 말", "왜"],
+      t.plainWords.map((w) => h("div", { class: "tt-row", role: "row" }, h("span", { class: "tt-name", role: "rowheader" }, w.concept), h("span", { role: "cell" }, w.siteWord), h("span", { class: "tt-plain", role: "cell" }, w.why))),
+    ),
   );
   (sec as HTMLElement & { refill?: () => void }).refill = fill;
   return sec;
@@ -113,7 +121,7 @@ export function glossaryPage(t?: Theory): void {
   });
   main.append(
     h("h1", {}, t ? `용어집: ${t.title}` : "용어집"),
-    h("p", { class: "opening" }, t ? "이 이론에서 이름을 붙여 쓰는 말입니다. 꼬리표를 누르면 처음 나온 자리나 수식으로 갑니다." : "사이트의 모든 이론에서 이름을 붙여 쓰는 말을 모았습니다. 이론을 고르면 그 이론의 말만 보입니다."),
+    h("p", { class: "opening" }, t ? "이 이론에서 이름을 붙여 쓰는 말입니다. 처음 나온 곳이나 수식을 누르면 그 자리로 갑니다." : "사이트의 모든 이론에서 이름을 붙여 쓰는 말을 모았습니다. 이론을 고르면 그 이론의 말만 보입니다."),
     ...(t ? [] : [theoryFilter(sections)]),
     h("div", { class: "g-tools" }, search, h("div", { class: "g-sort", role: "group", "aria-label": "정렬" }, sortBtns)),
     ...sections.values(),
