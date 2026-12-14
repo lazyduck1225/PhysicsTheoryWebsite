@@ -4,6 +4,7 @@ import type { Blocks, Term, Unknown } from "../../content/types";
 import { createSim } from "../sims";
 import { h, url } from "./dom";
 import { para, rich, type TermCtx } from "./terms";
+import { colorWords } from "./wordcolor";
 
 export interface BlockOpts {
   /** 화면 안 고유 id (라디오 이름, 제목 연결) */
@@ -42,6 +43,12 @@ export function josaRago(word: string): string {
   return code >= 0 && code < 11172 && code % 28 !== 0 ? "이라고" : "라고";
 }
 
+/** 선택지 앞 글자 (R-6 C-04 0.19) */
+const KEYS = ["가", "나", "다", "라", "마"];
+
+/** 블록 곁글 아이콘 (R-6 C-39): 장식, 뜻은 머리 글자가 말한다 */
+const icon = (t: string): HTMLElement => h("span", { class: "b-icon", "aria-hidden": "true" }, t);
+
 /** 블록 하나. 머리가 빈 문자열이면 머리 줄을 만들지 않는다 (R-2 CW-26: 번호를 찍지 않고, 블록마다 다르게) */
 function block(cls: string, head: string, ...kids: (Node | null)[]): HTMLElement {
   return h("section", { class: `block ${cls}` }, head ? h("div", { class: "head" }, head) : null, ...kids);
@@ -66,7 +73,7 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
       pickHint.remove();
       labels.forEach((l, j) => l.classList.toggle("picked", j === k));
     });
-    return h("label", { class: "choice" }, input, h("span", {}, c.text));
+    return h("label", { class: "choice" }, input, h("span", { class: "ch-key", "aria-hidden": "true" }, KEYS[k] ?? String(k + 1)), h("span", { class: "ch-text" }, c.text));
   });
 
   const show = (withVerdict: boolean) => {
@@ -77,7 +84,7 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
     ex.choices.forEach((c, k) => {
       labels[k].classList.toggle("correct", !!c.correct);
       labels[k].classList.toggle("wrong", k === picked && !c.correct);
-      if (c.correct) labels[k].querySelector("span")!.append(" ✓ 맞는 답");
+      if (c.correct) labels[k].querySelector(".ch-text")!.append(" ✓ 맞는 답");
       labels[k].querySelector("input")!.disabled = true;
     });
     if (!withVerdict || picked < 0) return;
@@ -108,15 +115,17 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
   ];
   after.append(...parts.filter((n): n is Node => !!n));
 
-  return block(
-    "experiment",
-    "먼저 예상해 보세요",
+  // 예측 칸 = 어두운 면 (R-6 C-04 0.19): 질문·선택지·버튼·판정. 결과는 칸 밖 흰 판
+  const quiz = h(
+    "div",
+    { class: "quiz" },
+    h("div", { class: "head" }, "먼저 예상해 보세요"),
     para(ex.prompt, o.ctx),
     h("fieldset", { class: "choices" }, h("legend", { class: "visually-hidden" }, "예상 고르기"), labels),
     h("div", { class: "btn-row" }, reveal, skip, pickHint),
     verdict,
-    after,
   );
+  return block("experiment", "", quiz, after);
 }
 
 /** 흔한 생각 / 실제로는 짝 (R-6 DS-56). 본문·직관 모음집이 같은 모양을 쓴다 */
@@ -166,6 +175,7 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
   const keep = block(
     "keep",
     "정리",
+    icon("✓"),
     h("ul", {}, b.keep.map((k) => h("li", {}, k))),
     b.unknowns.length
       ? h(
@@ -190,9 +200,11 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
       : null,
   );
   const term = o.term
-    ? block("new-term", "새로 나온 말", h("div", { class: "term-def" }, h("p", {}, o.term.plain, " 이걸 ", h("b", {}, o.term.name), `${josaRago(o.term.name)} 부릅니다.`), o.term.more ? h("p", { class: "muted" }, o.term.more) : null))
+    ? block("new-term", "새로 나온 말", icon("가"), h("div", { class: "term-def" }, h("p", {}, o.term.plain, " 이걸 ", h("b", {}, o.term.name), `${josaRago(o.term.name)} 부릅니다.`), o.term.more ? h("p", { class: "muted" }, o.term.more) : null))
     : null;
   const back = o.back ? h("p", { class: "back" }, o.back) : null;
   const links = o.links?.length ? h("div", { class: "links" }, o.links.map((l) => h("a", { class: "btn", href: l.href }, l.label))) : null;
-  return h("div", { class: "blocks" }, q, clash, ex, explain, keep, term, back, links);
+  const wrap = h("div", { class: "blocks" }, q, clash, ex, explain, keep, term, back, links);
+  colorWords(wrap); // R-6 DS-39
+  return wrap;
 }
