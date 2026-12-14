@@ -13,10 +13,10 @@
   --tint-term: #e3f4f0;
   --line: #dbe1e8;
   --control: #7f8896;
-  --accent: #0a58ca;
-  --accent-hover: #0847a6;
-  --accent-soft: #e8effb;
-  --focus: #0a58ca;
+  --accent: #1c1b19;
+  --accent-hover: #000000;
+  --accent-soft: #f4ffb3;
+  --focus: #1c1b19;
   --mark-ink: #1c1b19;
   --on-dark-muted: #b0b0b0;
   --nav: #141414;
@@ -45,7 +45,7 @@
   --s-light: #b8a3ff;
   --s-gamma: #41c3ae;
   --s-ground: #cfcbc0;
-  --s-action: #7cb2ff;
+  --s-action: #ddff00;
   --s-ok: #5fd47a;
   --s-bad: #ff8a7a;
   --dur-1: 120ms;
@@ -65,8 +65,12 @@ body { margin: 0; line-height: 1.7; font-size: 1rem; letter-spacing: -.01em; }
 @media (max-width: 40rem) { body { font-size: .9375rem; } }
 /* 측정값·번호는 같은 폭 숫자 (R-6 DS-23, 0.16: 글꼴은 Pretendard 하나) */
 .mono, .num, .calc .value, .fmap .node .val, .rf-at, .rf-val, .read-time { font-variant-numeric: tabular-nums; }
+/* 링크 (R-6 DS-06 0.22): 먹 글자 + 굵은 라임 밑줄. 흰 바탕에서 라임이 옅어 밑줄을 두껍게, 올림은 라임 면 */
 a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
+/* 본문 속 글 링크만 라임 띠 (상단바·푸터·카드 링크는 각자 모양) */
+/* :where로 낮은 우선순위: 뒤에 오는 부품 링크 규칙이 이긴다. 밑줄은 글자 아래로 떨어뜨려 형광펜(글자 뒤 띠, mark.hl)과 모양을 가른다 */
+:where(main, .rail) a:not([class]) { text-decoration-line: underline; text-decoration-color: var(--lime); text-decoration-thickness: .2em; text-underline-offset: .22em; text-decoration-skip-ink: none; }
+:where(main, .rail) a:not([class]):hover { background: var(--lime); color: var(--lime-ink); }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .muted, .note { color: var(--muted); }
@@ -139,7 +143,7 @@ h3 { font-size: clamp(1.1875rem, 2vw, 1.4375rem); line-height: 1.3; margin: 2rem
 .side .pages a:hover { background: var(--sunken); }
 .side .pages .num { display: inline-block; min-width: 1.4rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .side .pages a.linked { background: var(--sunken); box-shadow: inset 2px 0 0 var(--ink); }
-.side .pages a[aria-current="page"] { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
+.side .pages a[aria-current="page"] { background: var(--lime); color: var(--lime-ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--ink); }
 .side .pages a[aria-current="page"] .num { color: var(--accent); }
 .side .soon { display: flex; align-items: center; gap: .4rem; }
 .side .soon .theory-name { color: var(--muted); padding-right: 0; }
@@ -260,10 +264,14 @@ h3 { font-size: clamp(1.1875rem, 2vw, 1.4375rem); line-height: 1.3; margin: 2rem
 /* ── 버튼 ── */
 /* 버튼 (C-16 0.17): 직각 + 먹 테두리, 그림자 없음. 올리면 라임, 누르면 한 단계 짙게 */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 1.25rem; border-radius: 0; border: 1px solid var(--ink); background: var(--surface); cursor: pointer; text-decoration: none; color: var(--ink); font-size: .9375rem; font-weight: 600; line-height: 1.4; transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease); }
-.btn:hover { background: var(--lime); }
-.btn:active { background: color-mix(in srgb, var(--lime) 70%, var(--ink)); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
-.btn.primary:hover, .btn.primary:active { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn:hover { background: var(--accent-soft); }
+.btn:active { background: var(--lime); }
+/* 주 버튼 (R-6 C-16 0.22): 라임 면 + 먹 글자·테두리, 올림은 뒤집어 먹 면 + 라임 글자 */
+.btn.primary { background: var(--lime); border-color: var(--ink); color: var(--lime-ink); }
+.btn.primary:hover, .btn.primary:active { background: var(--ink); border-color: var(--ink); color: var(--lime); }
+/* 라임 면 위(홈 머리 C-30, 장 끝 띠 C-37)에서는 주 버튼을 뒤집는다: 라임 위 라임은 묻힌다 */
+.home-head .btn.primary, .ch-end .btn.primary { background: var(--ink); color: var(--lime); }
+.home-head .btn.primary:hover, .ch-end .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 .btn:disabled, .btn.primary:disabled { background: var(--sunken); border-color: var(--faint); color: var(--faint); cursor: not-allowed; }
 .btn-row { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0; }
