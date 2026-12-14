@@ -59,3 +59,11 @@ describe.each(theories.map((t) => [t.id, t] as const))("%s 데이터", (_id, the
     }
   });
 });
+
+describe("공유 미리보기 (R-5 NFR-P-03)", () => {
+  it("루트 index.html 설명은 site.headline + footerLead와 같다", async () => {
+    const { site } = await import("../content/site");
+    const html = (await import("../index.html?raw")).default as string;
+    expect(html).toContain(`<meta name="description" content="${site.headline} ${site.footerLead}">`);
+  });
+});

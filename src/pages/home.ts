@@ -212,7 +212,15 @@ export function homePage(): void {
           );
         }),
         upcoming.map((u) =>
-          h("li", { class: "theory-card soon" }, h("p", { class: "eyebrow" }, u.group), h("h3", {}, u.title), h("span", { class: "badge" }, "준비 중"), h("p", { class: "muted" }, site.upcomingNote)),
+          h(
+            "li",
+            { class: "theory-card soon" },
+            h("p", { class: "eyebrow" }, u.group),
+            h("h3", {}, u.title),
+            h("span", { class: "badge" }, "준비 중"),
+            u.teaser ? h("p", { class: "sentence-quote" }, u.teaser) : null,
+            h("p", { class: "muted" }, site.upcomingNote),
+          ),
         ),
       ),
     ),

@@ -256,4 +256,6 @@ export interface TheoryGroup {
 export interface UpcomingTheory {
   group: string;
   title: string;
+  /** 홈 준비 중 카드의 예고 한 줄 (R-5 FR-X-05 0.20). 뼈대 문장 초안은 R-4에 있는 것만 */
+  teaser?: string;
 }

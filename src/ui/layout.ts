@@ -2,7 +2,7 @@
 // 상단바 / [왼쪽 메뉴 │ 본문 │ 오른쪽 보조 칸] / 푸터. 모바일은 왼쪽 메뉴가 서랍 (NFR-R-03).
 // 화면 코드는 이론 이름을 모른다: 메뉴는 content/theories.ts의 theories·upcoming에서 만든다 (FR-X-01, FR-X-07).
 import { readChapters } from "../progress";
-import { about } from "../../content/about";
+import { site } from "../../content/site";
 import { groups as groupDefs } from "../../content/groups";
 import { theories, upcoming } from "../../content/theories";
 import type { Theory } from "../../content/types";
@@ -52,7 +52,7 @@ export function layout(o: LayoutOpts): Frame {
     { class: "topbar" },
     h("a", { class: "visually-hidden", href: "#main" }, "본문으로 건너뛰기"),
     o.home ? null : menuBtn,
-    h("a", { class: "brand", href: url("") }, logo(), SITE_NAME),
+    h("a", { class: "brand", href: url("") }, logo(), h("span", { class: "brand-name" }, SITE_NAME)),
     h(
       "nav",
       { "aria-label": "사이트" },
@@ -156,7 +156,7 @@ function sideNav(o: LayoutOpts): HTMLElement {
         "ul",
         { id: listId, hidden: collapsed },
         // 묶음 개요 (FR-X-08)
-        gr ? h("li", { class: "theory-item" }, h("ul", { class: "pages" }, item(url(`${gr.id}/`), "개요", o.nav === "group" && o.group === g))) : null,
+        gr ? h("li", { class: "theory-item" }, h("ul", { class: "pages" }, item(url(`${gr.id}/`), `${g} 개요`, o.nav === "group" && o.group === g))) : null,
         theories
           .filter((t) => t.group === g)
           .map((t) => {
@@ -169,7 +169,7 @@ function sideNav(o: LayoutOpts): HTMLElement {
               h(
                 "ul",
                 { class: "pages" },
-                item(url(`${t.id}/overview/`), "개요", isThis && o.nav === "overview"),
+                item(url(`${t.id}/overview/`), `${t.title} 개요`, isThis && o.nav === "overview"),
                 item(url(`${t.id}/`), "첫 화면", isThis && !o.chapter && !o.nav),
                 t.chapters.map((c, k) =>
                   item(
@@ -219,7 +219,7 @@ function breadcrumb(o: LayoutOpts): HTMLElement | null {
   return h("nav", { class: "crumbs", "aria-label": "지금 위치" }, h("ol", {}, parts));
 }
 
-/** 푸터 (FR-W-05). 소개 문장은 검증 방식 페이지의 첫 문장을 그대로 쓴다 */
+/** 푸터 (FR-W-05). 한 줄 소개는 content/site.ts footerLead (0.20, 지금 목적) */
 function footer(): HTMLElement {
   const year = new Date().getFullYear();
   return h(
@@ -235,7 +235,7 @@ function footer(): HTMLElement {
           "div",
           { class: "about" },
           h("p", { class: "name" }, `${SITE_NAME}(가제)`, h("span", { class: "badge" }, "시험판")),
-          h("p", { class: "lead" }, about.lead),
+          h("p", { class: "lead" }, site.footerLead),
         ),
         h(
           "nav",

@@ -1,6 +1,7 @@
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { groups } from "./content/groups";
+import { site } from "./content/site";
 import { theories } from "./content/theories";
 
 // GitHub Pages 주소가 https://lazyduck1225.github.io/PhysicsTheoryWebsite/ 라서 base가 필요하다.
@@ -42,6 +43,19 @@ function pages(): Page[] {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
+// 공유 미리보기 (R-5 NFR-P-03 0.20): 설명 문장은 홈 머리 문구 + 한 줄 소개
+const DESC = `${site.headline} ${site.footerLead}`;
+function meta(title: string): string {
+  return [
+    `  <meta name="description" content="${esc(DESC)}">`,
+    `  <meta property="og:type" content="website">`,
+    `  <meta property="og:site_name" content="${esc(`${SITE}(가제)`)}">`,
+    `  <meta property="og:title" content="${esc(title)}">`,
+    `  <meta property="og:description" content="${esc(DESC)}">`,
+    `  <meta property="og:locale" content="ko_KR">`,
+  ].join("\n");
+}
+
 function html(p: Page): string {
   const attrs = Object.entries(p.data)
     .map(([k, v]) => ` data-${k}="${esc(v)}"`)
@@ -52,6 +66,7 @@ function html(p: Page): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(p.title)}</title>
+${meta(p.title)}
 </head>
 <body${attrs}>
   <noscript>이 사이트의 그림과 시뮬레이터는 자바스크립트가 있어야 움직입니다.</noscript>

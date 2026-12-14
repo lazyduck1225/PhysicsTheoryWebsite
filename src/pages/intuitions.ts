@@ -38,6 +38,8 @@ export function intuitionsPage(t: Theory): void {
       { class: "opening" },
       `이 이론에서 상식과 부딪히는 곳 ${count}군데를 한곳에 모았습니다. 왼쪽은 흔히 하는 생각, 오른쪽은 실제로 재면 나오는 것, 아래 한 줄은 둘이 어디서 갈리는지입니다. 카드 아래 링크를 누르면 그 내용이 나온 자리로 갑니다.`,
     ),
+    // 장별 바로가기 (FR-T-04 0.20): 긴 목록에서 원하는 장으로 바로 간다
+    h("nav", { class: "jump-row", "aria-label": "장별 바로가기" }, h("ul", {}, groups.map((g) => h("li", {}, h("a", { href: `#g-${g.id}` }, `${g.title} ${g.cards.length}`))))),
     ...groups.flatMap((g) => [
       h("h2", { id: `g-${g.id}` }, g.title),
       ...g.cards.map((c) =>

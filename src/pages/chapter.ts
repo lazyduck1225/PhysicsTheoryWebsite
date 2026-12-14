@@ -123,7 +123,8 @@ export function chapterPage(t: Theory, slug: string): void {
     h("textarea", { "aria-label": "내 설명", rows: "3", placeholder: "한 문장이면 충분합니다. 적은 글은 어디에도 저장되지 않습니다." }),
     h("details", { class: "model-answer" }, h("summary", {}, "모범 답 보기"), h("p", {}, c.explainBack.example)),
   );
-  main.append(eb, h("p", { class: "back" }, c.back));
+  // 첫 화면 문장으로 돌아가는 인용은 모범 답과 떨어진 별도 칸 (R-6 C-37 0.18)
+  main.append(eb, h("section", { class: "back-wrap", "aria-label": "처음 문장으로 돌아가면" }, h("p", { class: "back-head" }, "처음 문장으로 돌아가면"), h("p", { class: "back" }, c.back)));
   // 장 끝까지 내려오면 읽음으로 저장 (FR-C-06)
   new IntersectionObserver((es, ob) => {
     if (es.some((e) => e.isIntersecting)) {

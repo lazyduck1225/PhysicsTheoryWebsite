@@ -4,6 +4,8 @@
 export interface SitePage {
   /** 홈 머리 문구 (R-5 FR-X-05 0.18, 컨셉 "알면 재밌어지는 물리학 이론"). 물리 진술 R-4 SR-S-05 */
   headline: string;
+  /** 푸터 한 줄 소개 (R-5 FR-W-05 0.20): 지금 목적(PC-01)을 화면 말로 */
+  footerLead: string;
   /** 사이트 정의 문장 (plan.md, A0 확정) */
   definition: string;
   lead: string;
@@ -42,6 +44,7 @@ export interface SitePage {
 
 export const site: SitePage = {
   headline: "움직이는 시계는 느리게 갑니다. 농담 아닙니다. 왜 그런지 따라가 봅시다.",
+  footerLead: "어렵게만 느껴졌던 물리 이론을 문장과 시뮬레이터로 하나씩 따라가 보는 사이트입니다. 돈을 받지 않고 만듭니다.",
   definition: "수식을 직접 풀지는 못해도, 읽고 따라갈 수 있게.",
   lead: "내 시계로 재면, 나에 대해 달리는 시계는 정말로 느리게 갑니다. 어렵게만 느껴졌던 물리 이론을 문장과 시뮬레이터로 하나씩 따라가 봅니다.",
   exampleFormula: "gamma",
@@ -53,7 +56,7 @@ export const site: SitePage = {
   verifyText:
     "아직 전공자의 감수를 받지 않았습니다. 대신 화면의 숫자는 모두 같은 계산 함수에서 나오고 사이트를 고칠 때마다 자동으로 확인합니다. 문장은 자료와 대조하고, 다른 AI의 교차 검토와 커뮤니티 리뷰도 받을 예정입니다.",
   home: {
-    counts: "{chapters}장 · 핵심 수식 {formulas}개 · 직관 {intuitions}개 · 다 읽어도 약 {minutes}분",
+    counts: "{chapters}장 · 핵심 수식 {formulas}개 · 다 읽어도 약 {minutes}분",
     mapHeading: "{chapters}장으로 따라가는 {theory}",
     mapLead: "장마다 질문 하나에서 출발합니다. 처음이라면 첫 화면의 한 문장부터 읽으세요.",
     firstCard: "이론 전체를 한 문장으로 줄이고, 형광펜 조각을 하나씩 눌러 펼쳐 봅니다.",

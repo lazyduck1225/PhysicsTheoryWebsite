@@ -1,12 +1,12 @@
 // S-20 수식 카드 페이지와 S-30 수식 지도 (R-5 FR-F, FR-M, screens.md 7~8절).
-// 수식 지도는 데이터의 mapRow(줄)와 links(선)만 보고 그린다 (화면 코드는 이론 이름을 모른다, FR-X-01). 공통 v 슬라이더로 모든 노드가 같이 바뀐다 (FR-M-04).
+// 수식 지도는 데이터의 mapRow(줄)와 links(선)만 보고 그린다 (화면 코드는 이론 이름을 모른다, FR-X-01). 전역 v(상단바 v 알약, FR-S-14 0.20)로 모든 노드가 같이 바뀐다 (FR-M-04). 페이지 자체 슬라이더는 두지 않는다.
 import type { Theory } from "../../content/types";
 import { h, s, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref, formulaSlug } from "../ui/formula-card";
 import { layout, pager, setRail } from "../ui/layout";
 import { basicsRail, railFor } from "../ui/rail";
 import { circled, exprStack, inlineMath, toTex } from "../ui/math";
-import { fix } from "../ui/num";
+import { getV, onV } from "../ui/speed";
 
 export function formulaPage(t: Theory, slug: string): void {
   const k = t.formulas.findIndex((f) => formulaSlug(f.id) === slug);
@@ -29,16 +29,15 @@ export function formulaMapPage(t: Theory): void {
   const { main, rail } = layout({ theory: t, nav: "formulas", wide: true, here: "수식집" });
   setRail(rail, basicsRail(t, "formulas"));
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
-  let v = 0.6;
+  // 지도 값은 상단바 v 알약을 따른다 (FR-S-14 0.20). 알약이 보이게 표시한다
+  document.documentElement.classList.add("has-v");
+  let v = getV();
   const vals = new Map<string, HTMLElement>();
-  const out = h("span", {}, `공통 속도 ${fix(v, 3)}c`);
-  const range = h("input", { type: "range", min: 0, max: 0.99, step: 0.01, value: v, "aria-label": "모든 수식에 넣는 속도 (빛 속도의 몇 배)" });
   const update = () => {
-    out.textContent = `공통 속도 ${fix(v, 3)}c`;
     for (const f of t.formulas) vals.get(f.id)!.textContent = f.valueAt?.(v) ?? "";
   };
-  range.addEventListener("input", () => {
-    v = Number(range.value);
+  onV(vals, (nv) => {
+    v = nv;
     update();
   });
 
@@ -124,7 +123,7 @@ export function formulaMapPage(t: Theory): void {
   new ResizeObserver(drawLines).observe(map);
 
   // 수식마다 항목 (FR-M-07, C-25): 한 줄 뜻 / 답하는 질문 / 기호 / 첫 화면 문장 / 나오는 장 / 0.6c / 카드 링크
-  const entries = t.formulas.map((f) => {
+  const entry = (f: Theory["formulas"][number]) => {
     const pieces = t.pieces.map((p, k) => [p, k] as const).filter(([p]) => p.formulas.includes(f.id));
     const rows: [string, Node | (Node | string)[] | string][] = [
       ["답하는 질문", f.answers],
@@ -142,15 +141,24 @@ export function formulaMapPage(t: Theory): void {
       h("dl", {}, rows.map(([dt, dd]) => [h("dt", {}, dt), h("dd", {}, dd)])),
       h("a", { href: formulaHref(t.id, f.id) }, `${f.code} 수식 카드에서 읽기·따라가기·돌려보기 →`),
     );
-  });
+  };
+  // 핵심 수식(F1~F5, 홈 숫자와 같은 기준)과 함께 보는 식을 나눈다 (FR-M-07 0.20)
+  const isCore = (f: Theory["formulas"][number]) => /^F\d$/.test(f.code);
+  const core = t.formulas.filter(isCore);
+  const extra = t.formulas.filter((f) => !isCore(f));
 
   main.append(
     h("h1", {}, "수식집"),
-    h("p", {}, "이 이론의 수식을 한곳에 모았습니다. 위 지도는 수식이 서로 어떻게 이어지는지, 아래 항목은 수식마다 무슨 질문에 답하는지 보여 줍니다. 지도에서 수식을 누르면 그 항목으로 갑니다."),
-    h("div", { class: "controls" }, h("div", { class: "v-label" }, out), range),
+    h(
+      "p",
+      {},
+      `핵심 수식 ${core.length}개와, 그 수식을 이해하는 데 함께 보는 식 ${extra.length}개를 모았습니다. 위 지도는 수식이 서로 어떻게 이어지는지, 아래 항목은 수식마다 무슨 질문에 답하는지 보여 줍니다. 지도 속 값은 상단바의 속도 v를 따릅니다.`,
+    ),
     map,
-    h("h2", { id: "entries" }, "수식마다"),
-    ...entries,
+    h("h2", { id: "entries" }, `핵심 수식 ${core.length}개`),
+    ...core.map(entry),
+    ...(extra.length ? [h("h2", { id: "entries-extra" }, `함께 보는 식 ${extra.length}개`)] : []),
+    ...extra.map(entry),
   );
   update();
 }

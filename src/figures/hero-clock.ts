@@ -1,6 +1,8 @@
 // 홈 체험 무대 (R-5 FR-X-11, R-6 C-30, R-4 FIG-05). 움직이는 빛시계 하나를 열자마자 보여 준다.
 // 기차 안에서 재면 빛은 위로 8칸, 땅에서 재면 기차가 옆으로 8γv칸 가는 동안 빛은 비스듬히 8γ칸.
 // 숫자는 src/physics/의 gamma(v)에서 나온다. 화면 시간은 땅의 시간에 비례한다(이징 없음, DS-44).
+// 판독기(R-4 FIG-05 0.10, R-5 FR-X-11 0.20): 빛이 거울 사이를 한 번 건너는 것(8칸)을 시계의 1초로 친다.
+// 땅의 시계 초 = 땅의 시간 ÷ 8, 기차의 시계 초 = 땅의 시계 초 ÷ γ. 재생하는 동안 쌓이고 속도를 바꾸면 0부터.
 import { gamma } from "../physics/special-relativity";
 import { h, reducedMotion, s } from "../ui/dom";
 import { getV, onV, setV, V_MAX } from "../ui/speed";
@@ -13,13 +15,13 @@ const HOLD = 1.2; // 한 번 끝나고 멈춰 있는 시간(초)
 
 export function heroClock(): HTMLElement {
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "움직이는 빛시계" });
-  const vals = { inTrain: h("b", {}), onGround: h("b", {}), ratio: h("b", {}) };
+  const vals = { ground: h("b", {}), train: h("b", {}), ratio: h("b", {}) };
   const readout = h(
     "dl",
-    { class: "hero-readout", "aria-live": "polite" },
-    h("div", {}, h("dt", {}, "기차 안에서 잰 빛의 길"), h("dd", {}, vals.inTrain, h("span", {}, "칸"))),
-    h("div", {}, h("dt", {}, "땅에서 잰 빛의 길"), h("dd", {}, vals.onGround, h("span", {}, "칸"))),
-    h("div", {}, h("dt", {}, "γ (두 길의 비)"), h("dd", {}, vals.ratio)),
+    { class: "hero-readout" }, // 매 장면 바뀌는 숫자라 aria-live를 달지 않는다
+    h("div", {}, h("dt", {}, "땅의 시계"), h("dd", {}, vals.ground, h("span", {}, "초"))),
+    h("div", {}, h("dt", {}, "기차의 시계"), h("dd", {}, vals.train, h("span", {}, "초"))),
+    h("div", {}, h("dt", {}, "γ (두 시계의 비)"), h("dd", {}, vals.ratio)),
   );
   const vText = h("span", { class: "hero-v" });
   const range = h("input", { type: "range", min: 0, max: V_MAX, step: 0.01, value: getV(), "aria-label": "기차 속도 (빛 속도의 몇 배)" });
@@ -29,6 +31,7 @@ export function heroClock(): HTMLElement {
   document.documentElement.classList.add("has-v");
   let v = getV();
   let t = still ? Infinity : 0; // 땅의 시간 (칸)
+  let run = 0; // 판독기용으로 쌓인 땅의 시간 (칸). 장면이 처음으로 돌아가도 계속 쌓인다
   let playing = !still;
   let raf = 0;
   let last = 0;
@@ -68,8 +71,10 @@ export function heroClock(): HTMLElement {
       text(tx, top - 12, "기차의 시계", "small", "middle"),
       text(x0 + (side * k) / 2, bottom + 26, `옆으로 ${fix(side, 2)}칸`, "small", "middle"),
     );
-    vals.inTrain.textContent = fix(UNITS * p, 2);
-    vals.onGround.textContent = fix(T * p, 2);
+    // 멈춘 그림(줄이기 설정)은 한 번 왕복 끝 장면: 땅 γ초, 기차 1초
+    const sec = clockSeconds(still && !playing ? T : run, v);
+    vals.ground.textContent = fix(sec.ground, 1);
+    vals.train.textContent = fix(sec.train, 1);
     vals.ratio.textContent = fix(g, 2);
     vText.textContent = `v = ${v.toFixed(2)}c`;
   }
@@ -79,6 +84,7 @@ export function heroClock(): HTMLElement {
     last = now;
     const T = UNITS * gamma(v);
     t += dt * RATE;
+    run += dt * RATE;
     if (t > T + HOLD * RATE) t = 0;
     draw();
     raf = requestAnimationFrame(loop);
@@ -99,12 +105,14 @@ export function heroClock(): HTMLElement {
   pauseBtn.addEventListener("click", () => setPlaying(!playing));
   range.addEventListener("input", () => {
     v = Number(range.value);
+    run = 0;
     if (!playing) t = Infinity;
     draw();
     setV(v, self);
   });
   onV(self, (nv) => {
     v = nv;
+    run = 0;
     range.value = String(nv);
     draw();
   });
@@ -123,6 +131,12 @@ export function heroClock(): HTMLElement {
     readout,
     h("div", { class: "hero-control" }, vText, range),
   );
+}
+
+/** 판독기 초 (R-4 FIG-05 0.10): 빛이 한 번 건너는 길(8칸)을 시계의 1초로 친다. groundUnits는 땅의 시간(칸) */
+export function clockSeconds(groundUnits: number, v: number): { ground: number; train: number } {
+  const ground = groundUnits / UNITS;
+  return { ground, train: ground / gamma(v) };
 }
 
 /** 빛이 위아래로 오가는 높이 (0~1), 시간 τ(칸)에서 */
