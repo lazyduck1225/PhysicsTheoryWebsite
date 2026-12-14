@@ -1,12 +1,15 @@
 // S-20 수식 카드 페이지와 S-30 수식 지도 (R-5 FR-F, FR-M, screens.md 7~8절).
-// 수식 지도는 데이터의 mapRow(줄)와 links(선)만 보고 그린다 (화면 코드는 이론 이름을 모른다, FR-X-01). 전역 v(상단바 v 알약, FR-S-14 0.20)로 모든 노드가 같이 바뀐다 (FR-M-04). 페이지 자체 슬라이더는 두지 않는다.
+// 수식 지도는 데이터의 mapRow(줄)와 links(선)만 보고 그린다 (화면 코드는 이론 이름을 모른다, FR-X-01). 전역 v로 모든 노드가 같이 바뀐다 (FR-M-04). 손잡이는 지도 바로 위 속도 막대 (FR-S-14·FR-M-07 0.21, R-6 C-31).
 import type { Theory } from "../../content/types";
 import { h, s, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref, formulaSlug } from "../ui/formula-card";
 import { layout, pager, setRail } from "../ui/layout";
 import { basicsRail, railFor } from "../ui/rail";
 import { circled, exprStack, inlineMath, toTex } from "../ui/math";
-import { getV, onV } from "../ui/speed";
+import { getV, onV, setV, V_MAX, vLabel } from "../ui/speed";
+import { theories } from "../../content/theories";
+import { theoryFilter } from "../ui/theory-filter";
+import { rich } from "../ui/terms";
 
 export function formulaPage(t: Theory, slug: string): void {
   const k = t.formulas.findIndex((f) => formulaSlug(f.id) === slug);
@@ -29,14 +32,13 @@ export function formulaMapPage(t: Theory): void {
   const { main, rail } = layout({ theory: t, nav: "formulas", wide: true, here: "수식집" });
   setRail(rail, basicsRail(t, "formulas"));
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
-  // 지도 값은 상단바 v 알약을 따른다 (FR-S-14 0.20). 알약이 보이게 표시한다
-  document.documentElement.classList.add("has-v");
+  // 지도 값은 전역 v를 따르고, 지도 위 속도 막대로 바꾼다 (FR-S-14 0.21, C-31)
   let v = getV();
   const vals = new Map<string, HTMLElement>();
   const update = () => {
     for (const f of t.formulas) vals.get(f.id)!.textContent = f.valueAt?.(v) ?? "";
   };
-  onV(vals, (nv) => {
+  const bar = speedBar(vals, (nv) => {
     v = nv;
     update();
   });
@@ -50,7 +52,7 @@ export function formulaMapPage(t: Theory): void {
       h(
         "div",
         { class: "item", "data-id": f.id },
-        h("a", { class: "node", href: `#f-${f.id}` }, h("b", {}, `${f.code} ${f.name}`), exprStack(f.expr, f.spoken), h("div", {}, f.meaning), val),
+        h("a", { class: "node", href: `#f-${f.id}` }, h("b", {}, `${f.code} ${f.name}`), exprStack(f.expr, f.spoken), h("div", {}, rich(f.meaning)), val),
         f.links?.length
           ? h(
               "ul",
@@ -128,7 +130,7 @@ export function formulaMapPage(t: Theory): void {
     const rows: [string, Node | (Node | string)[] | string][] = [
       ["답하는 질문", f.answers],
       ["기호", f.symbols?.length ? f.symbols.map((y, i) => [i ? " · " : "", inlineMath(toTex(y.sym)), " ", y.plain]).flat() : "식 안의 기호는 수식 카드에서 봅니다"],
-      ["첫 화면 문장", pieces.length ? pieces.map(([p, k], i) => [i ? ", " : "", h("a", { href: url(`${t.id}/#piece-${k + 1}`) }, `${circled(k)} "${p.text.trim()}"`)]).flat() : "문장에 직접 나오지 않고, 장에서 이어집니다"],
+      ["한 문장에서", pieces.length ? pieces.map(([p, k], i) => [i ? ", " : "", h("a", { href: url(`${t.id}/#piece-${k + 1}`) }, `${circled(k)} "${p.text.trim()}"`)]).flat() : "문장에 직접 나오지 않고, 장에서 이어집니다"],
       ["나오는 장", f.chapters?.length ? f.chapters.map((n, i) => [i ? ", " : "", h("a", { href: chapterHref(t, n) }, `${n}장 ${t.chapters[n - 1].title}`)]).flat() : "—"],
       ["0.6c에서", f.valueAt ? f.valueAt(0.6) : "—"],
     ];
@@ -137,7 +139,7 @@ export function formulaMapPage(t: Theory): void {
       { class: "fentry", id: `f-${f.id}` },
       h("h3", {}, h("span", { class: "code" }, f.code), ` ${f.name}`),
       exprStack(f.expr, f.spoken),
-      h("p", { class: "mean" }, f.meaning),
+      h("p", { class: "mean" }, rich(f.meaning)),
       h("dl", {}, rows.map(([dt, dd]) => [h("dt", {}, dt), h("dd", {}, dd)])),
       h("a", { href: formulaHref(t.id, f.id) }, `${f.code} 수식 카드에서 읽기·따라가기·돌려보기 →`),
     );
@@ -152,8 +154,9 @@ export function formulaMapPage(t: Theory): void {
     h(
       "p",
       {},
-      `핵심 수식 ${core.length}개와, 그 수식을 이해하는 데 함께 보는 식 ${extra.length}개를 모았습니다. 위 지도는 수식이 서로 어떻게 이어지는지, 아래 항목은 수식마다 무슨 질문에 답하는지 보여 줍니다. 지도 속 값은 상단바의 속도 v를 따릅니다.`,
+      `핵심 수식 ${core.length}개와, 그 수식을 이해하는 데 함께 보는 식 ${extra.length}개를 모았습니다. 위 지도는 수식이 서로 어떻게 이어지는지, 아래 항목은 수식마다 무슨 질문에 답하는지 보여 줍니다. 지도 속 값은 바로 위 속도 막대의 v를 따릅니다.`,
     ),
+    bar,
     map,
     h("h2", { id: "entries" }, `핵심 수식 ${core.length}개`),
     ...core.map(entry),
@@ -161,4 +164,71 @@ export function formulaMapPage(t: Theory): void {
     ...extra.map(entry),
   );
   update();
+}
+
+/** 속도 막대 (R-6 C-31, FR-S-14 0.21): 지금 v + 슬라이더 + 이 속도로 링크 복사 */
+function speedBar(self: object, onChange: (v: number) => void): HTMLElement {
+  const num = h("output", { class: "sb-num" }, vLabel(getV()));
+  const range = h("input", { type: "range", min: 0, max: V_MAX, step: 0.01, value: getV(), "aria-label": "속도 v (빛 속도의 몇 배)" });
+  const copied = h("span", { class: "sb-copied", "aria-live": "polite" });
+  const copy = h("button", { type: "button", class: "text-btn" }, "이 속도로 링크 복사");
+  range.addEventListener("input", () => {
+    const nv = Number(range.value);
+    num.textContent = vLabel(nv);
+    setV(nv, self);
+    onChange(nv);
+  });
+  onV(self, (nv) => {
+    num.textContent = vLabel(nv);
+    range.value = String(nv);
+    onChange(nv);
+  });
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      copied.textContent = "복사했습니다";
+    } catch {
+      copied.textContent = "주소창의 링크를 복사하세요";
+    }
+  });
+  return h("div", { class: "speed-bar" }, h("span", { class: "sb-head" }, h("i", { class: "v-sym" }, "v"), " = ", num), range, h("span", { class: "sb-foot" }, copy, copied));
+}
+
+/** 사이트 전체 수식집 (R-5 FR-X-12): 이론마다 수식 목록과 그 이론 수식 지도 링크, 맨 위 이론 거르개 */
+export function siteFormulasPage(): void {
+  const { main } = layout({ site: true, nav: "formulas", here: "수식집" });
+  const sections = new Map<string, HTMLElement>();
+  for (const t of theories) {
+    sections.set(
+      t.id,
+      h(
+        "section",
+        { class: "collection-theory", "aria-labelledby": `th-${t.id}` },
+        h("div", { class: "collection-head" }, h("h2", { id: `th-${t.id}` }, t.title), h("a", { class: "btn", href: url(`${t.id}/formulas/`) }, "수식 지도와 항목 보기")),
+        h(
+          "ul",
+          { class: "f-list" },
+          t.formulas.map((f) =>
+            h(
+              "li",
+              {},
+              h(
+                "a",
+                { class: "f-item", href: formulaHref(t.id, f.id) },
+                h("span", { class: "f-item-head" }, h("span", { class: "code" }, f.code), ` ${f.name}`),
+                exprStack(f.expr, f.spoken),
+                h("span", { class: "f-item-mean" }, rich(f.meaning)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+  main.append(
+    h("h1", {}, "수식집"),
+    h("p", { class: "opening" }, "사이트의 모든 이론에서 수식을 모았습니다. 이론을 고르면 그 이론의 수식만 보입니다. 수식이 서로 어떻게 이어지는지는 이론마다 수식 지도에서 봅니다."),
+    theoryFilter(sections),
+    ...sections.values(),
+  );
 }

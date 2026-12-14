@@ -4,6 +4,7 @@ import { theories } from "../../content/theories";
 import { h, url } from "../ui/dom";
 import { chapterIcon } from "../ui/icons";
 import { layout } from "../ui/layout";
+import { character } from "../ui/characters";
 
 export function notFoundPage(): void {
   const { main } = layout({ home: true });
@@ -16,6 +17,7 @@ export function notFoundPage(): void {
       h(
         "div",
         { class: "band-inner" },
+        h("div", { class: "nf-chr" }, character("ground", "think", 56), character("train", "wow", 56)),
         h("p", { class: "band-tag" }, "404"),
         h("h1", { class: "band-title" }, nf.title),
         h("p", { class: "band-lead" }, nf.body),

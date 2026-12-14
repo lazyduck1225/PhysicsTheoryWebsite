@@ -14,6 +14,8 @@ export interface SitePage {
   exampleGroup: string;
   exampleCaption: string;
   theoriesHeading: string;
+  /** 홈 이론 지도 첫머리 (FR-X-05 0.21 ②) */
+  theoriesLead: string;
   /** 준비 중 이론 뒤에 붙는 말 */
   upcomingNote: string;
   verifyHeading: string;
@@ -50,15 +52,16 @@ export const site: SitePage = {
   exampleFormula: "gamma",
   exampleGroup: "√(1 − v²/c²)",
   exampleCaption: "예를 들어 이 식은 이렇게 읽습니다",
-  theoriesHeading: "이론",
+  theoriesHeading: "이론 지도",
+  theoriesLead: "지금 읽을 수 있는 이론과 만들고 있는 이론입니다. 이론은 계속 늘어납니다.",
   upcomingNote: "준비 중입니다.",
   verifyHeading: "어떻게 확인합니까",
   verifyText:
     "아직 전공자의 감수를 받지 않았습니다. 대신 화면의 숫자는 모두 같은 계산 함수에서 나오고 사이트를 고칠 때마다 자동으로 확인합니다. 문장은 자료와 대조하고, 다른 AI의 교차 검토와 커뮤니티 리뷰도 받을 예정입니다.",
   home: {
-    counts: "{chapters}장 · 핵심 수식 {formulas}개 · 다 읽어도 약 {minutes}분",
+    counts: "이론 {theories}개 · {chapters}장 · 핵심 수식 {formulas}개 · 다 읽어도 약 {minutes}분",
     mapHeading: "{chapters}장으로 따라가는 {theory}",
-    mapLead: "장마다 질문 하나에서 출발합니다. 처음이라면 첫 화면의 한 문장부터 읽으세요.",
+    mapLead: "장마다 질문 하나에서 출발합니다. 처음이라면 이론 전체를 줄인 한 문장부터 읽으세요.",
     firstCard: "이론 전체를 한 문장으로 줄이고, 형광펜 조각을 하나씩 눌러 펼쳐 봅니다.",
     formulasHeading: "수식은 다섯 개면 됩니다",
     formulasLead: "숫자는 모두 기차가 빛 속도의 0.6배로 달릴 때 값입니다.",

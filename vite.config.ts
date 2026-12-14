@@ -26,10 +26,15 @@ function pages(): Page[] {
   // 찾을 수 없음 (FR-W-08): GitHub Pages가 배포 폴더 맨 위 404.html을 내준다
   const out: Page[] = [{ path: "404.html", title: `찾을 수 없음 · ${SITE}`, data: { page: "notfound" } }];
   // 묶음 개요 (FR-X-08)
+  // 사이트 층 모음 페이지 (R-5 FR-X-12): 모든 이론의 것을 이론별로
+  out.push({ path: "formulas/", title: `수식집 · ${SITE}`, data: { page: "site-formulas" } });
+  out.push({ path: "glossary/", title: `용어집 · ${SITE}`, data: { page: "site-glossary" } });
+  out.push({ path: "intuitions/", title: `직관 모음 · ${SITE}`, data: { page: "site-intuitions" } });
   for (const g of groups) out.push({ path: `${g.id}/`, title: `${g.name} 개요 · ${SITE}`, data: { page: "group", group: g.id } });
   for (const t of theories) {
     const th = { theory: t.id };
     out.push({ path: `${t.id}/`, title: `${t.title} · ${SITE}`, data: { page: "theory", ...th } });
+    // 옛 개요 주소: 이론 페이지 #about으로 넘긴다 (FR-X-09 0.21)
     out.push({ path: `${t.id}/overview/`, title: `개요 · ${t.title}`, data: { page: "overview", ...th } });
     t.chapters.forEach((c, k) => out.push({ path: `${t.id}/ch/${c.slug}/`, title: `${k + 1}장 ${c.title} · ${t.title}`, data: { page: "chapter", ...th, slug: c.slug } }));
     out.push({ path: `${t.id}/formulas/`, title: `수식집 · ${t.title}`, data: { page: "formulas", ...th } });

@@ -1,4 +1,4 @@
-// S-00 이론 첫 화면: 맨 위 문장(뼈대 문장)을 조각으로 누르면 아래에 조각 패널(6블록)이 열린다 (R-5 FR-H, FR-P, screens.md 4~5절).
+// S-00 이론 페이지 (R-5 FR-X-09 0.21: 개요 + 첫 화면 합침): 머리·사실 칸 → 뼈대 문장(조각을 누르면 아래에 조각 패널, FR-H·FR-P) → 장 지도 → 개요 절.
 // 처음에는 아무 조각도 열지 않는다. 주소 #piece-n으로 바로 열 수 있다 (sitemap.md).
 import type { Theory } from "../../content/types";
 import { renderBlocks } from "../ui/blocks";
@@ -7,7 +7,8 @@ import { chapterHref, formulaHref } from "../ui/formula-card";
 import { layout, pager, setLinked, setRail } from "../ui/layout";
 import { railFor, termsIn } from "../ui/rail";
 import { circled } from "../ui/math";
-import { factsEl } from "./overview";
+import { factsEl, overviewSections } from "./overview";
+import { chapterMap } from "../ui/chapter-map";
 import { ctxAtPiece } from "./terms-at";
 import { guideSeen, lastSpot, readChapters, setGuideSeen } from "../progress";
 
@@ -106,20 +107,27 @@ export function theoryPage(t: Theory): void {
   });
 
   main.append(
-    h("h1", { class: "visually-hidden" }, t.title),
-    // "이 이론은" 사실 칸 (FR-X-09): 뼈대 문장 앞에 누가·언제·무엇을 먼저 쥐여 준다
+    // ① 머리 (FR-X-09 0.21): 이론 이름, 첫머리, 사실 칸
     h(
-      "section",
-      { class: "intro-facts", "aria-labelledby": "intro-h" },
-      h("div", { class: "intro-head" }, h("h2", { id: "intro-h" }, `${t.title}은`), h("a", { href: url(`${t.id}/overview/`) }, "개요 자세히 읽기 →")),
+      "header",
+      { class: "page-head theory-head" },
+      h("p", { class: "eyebrow" }, t.group),
+      h("h1", {}, t.title),
+      h("p", { class: "opening" }, t.overview.lead),
       factsEl(t.overview, "facts compact"),
     ),
-    // 히어로 띠 (R-6 DS-21): 뼈대 문장이 첫 화면의 제목 역할
+    // ② 뼈대 문장 (R-6 DS-21): 조각 패널은 문장 바로 아래
     guide,
     h("section", { class: "hero", "aria-label": "이론 한 문장" }, h("p", { class: "eyebrow" }, "이 이론을 한 문장으로 줄이면"), sentence, h("p", { class: "hint" }, "형광펜 부분을 하나씩 눌러 보세요. ", againBtn), resumeLink(t)),
     panel,
+    // ③ 장 지도
+    h("section", { class: "theory-chapters", "aria-labelledby": "chapters-h" }, h("h2", { id: "chapters-h" }, `${t.chapters.length}장으로 따라가기`), chapterMap(t, false)),
+    // ④ 개요 절
+    ...overviewSections(t),
     pager(undefined, { href: chapterHref(t, 1), label: `1장 ${t.chapters[0].title}` }, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")),
   );
   const m = location.hash.match(/^#piece-(\d+)$/);
   if (m && Number(m[1]) >= 1 && Number(m[1]) <= t.pieces.length) open(Number(m[1]), false);
+  // 개요 절 등 다른 자리로 바로 가는 주소 (옛 개요 주소가 #about으로 넘어온다)
+  else if (location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
 }

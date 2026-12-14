@@ -182,7 +182,7 @@ describe("용어집·기호 (A3-11, R-3)", () => {
 
   it("용어집 순서는 처음 나온 순서: 조각 ①~⑤ 다음 1장부터", () => {
     const g = glossary(sr);
-    expect(g.slice(0, 5).map((e) => e.firstAt)).toEqual(["첫 화면 ①", "첫 화면 ②", "첫 화면 ③", "첫 화면 ④", "첫 화면 ⑤"]);
+    expect(g.slice(0, 5).map((e) => e.firstAt)).toEqual(["한 문장 ①", "한 문장 ②", "한 문장 ③", "한 문장 ④", "한 문장 ⑤"]);
     expect(g.find((e) => e.name === "속도 합성")?.firstAt).toMatch(/^1장/);
     expect(g.find((e) => e.name === "운동량")?.firstAt).toMatch(/^7장/);
   });

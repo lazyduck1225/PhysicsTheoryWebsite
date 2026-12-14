@@ -4,6 +4,7 @@ import type { Formula, Theory } from "../../content/types";
 import { createSim } from "../sims";
 import { h, url } from "./dom";
 import { bracedTex, termLabel, exprEl, inlineMath, mathEl, toTex } from "./math";
+import { rich } from "./terms";
 
 /** 수식 페이지 주소 (sitemap.md). 속도 합성만 주소 이름이 다르다 */
 export const formulaSlug = (id: string): string => (id === "add" ? "velocity-add" : id);
@@ -98,7 +99,7 @@ function readTab(f: Formula): HTMLElement {
     render();
     wrap.append(h("h3", {}, "묶음마다 뜻"), h("p", { class: "muted" }, "아래 묶음을 누르면 식 위에 그 부분이 표시됩니다."), shown, list, h("div", { class: "btn-row" }, toggleBtn));
   }
-  wrap.append(h("h3", {}, "식 전체가 말하는 것"), h("p", { class: "meaning" }, f.meaning));
+  wrap.append(h("h3", {}, "식 전체가 말하는 것"), h("p", { class: "meaning" }, rich(f.meaning)));
   return wrap;
 }
 
@@ -192,7 +193,7 @@ export function formulaCard(f: Formula, t: Theory, o: { compact?: boolean } = {}
     h("span", { class: "code" }, f.code),
     h("h2", { class: "name" }, f.name),
     exprEl(f.expr, f.spoken, !o.compact),
-    h("p", { class: "meaning" }, f.meaning),
+    h("p", { class: "meaning" }, rich(f.meaning)),
   );
   if (o.compact) return h("article", { class: "formula-card compact" }, header, h("a", { class: "btn", href: formulaHref(t.id, f.id) }, "수식 카드 열기"));
   const items = [
