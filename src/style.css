@@ -9,6 +9,8 @@
   --lime-ink: #1c1b19;
   --surface: #ffffff;
   --sunken: #edf0f4;
+  --tint-fig: #f3f0ff;
+  --tint-term: #e3f4f0;
   --line: #dbe1e8;
   --control: #7f8896;
   --accent: #0a58ca;
@@ -44,6 +46,8 @@
   --s-gamma: #41c3ae;
   --s-ground: #cfcbc0;
   --s-action: #7cb2ff;
+  --s-ok: #5fd47a;
+  --s-bad: #ff8a7a;
   --dur-1: 120ms;
   --dur-2: 200ms;
   --dur-3: 320ms;
@@ -472,7 +476,7 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .shell.wide .content > .crumbs { max-width: none; }
 
 /* 흰 판 안의 카드: 흰 바탕 + 얇은 선, 안쪽 옅은 칸은 --bg (R-6 DS-07) */
-.page .hero, .page .blocks, .page .three, .page table.glossary, .page .fmap .node { border: 1px solid var(--ink); }
+.page .hero, .page .three, .page table.glossary, .page .fmap .node { border: 1px solid var(--ink); }
 .page .fmap .item { background: var(--surface); }
 .page .fmap .node:hover { border-color: var(--accent); }
 .page .section-pills a { background: var(--sunken); }
@@ -673,7 +677,20 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .ch-card.first { background: var(--ink); color: var(--surface); }
 .ch-card.first .ch-card-q { color: var(--on-dark-muted); }
 .ch-card.first:hover { background: color-mix(in srgb, var(--ink) 85%, var(--lime)); }
-.ch-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+/* 장 아이콘 = 작은 무대 (C-34 0.19) */
+.ch-icon { flex: none; display: block; }
+.ch-icon .ch-icon-bg { fill: var(--stage); }
+.ch-icon path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ch-icon .ci-dash { stroke-dasharray: 2.5 3; }
+.ch-icon .ci-bar { stroke-width: 3.5; }
+.ch-icon .ci-mark { stroke-width: 6; stroke-linecap: butt; }
+.ch-icon .ci-fill { stroke: none; }
+.ch-icon .ci-lime { stroke: var(--lime); } .ch-icon .ci-fill.ci-lime { fill: var(--lime); }
+.ch-icon .ci-light { stroke: var(--s-light); }
+.ch-icon .ci-moving { stroke: var(--s-moving); } .ch-icon .ci-fill.ci-moving { fill: var(--s-moving); }
+.ch-icon .ci-text { stroke: var(--s-text); }
+.ch-icon .ci-text2 { stroke: var(--s-text-2); }
+.ch-icon .ci-ground { stroke: var(--s-ground); }
 /* 수식 띠 (C-36) */
 .band-ink { background: var(--ink); color: var(--s-text); }
 .band-ink .band-lead { color: var(--s-text-2); }
@@ -715,13 +732,14 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .home-theories { margin-top: 0; }
 
 /* ── 말풍선: 흔한 생각 (C-03 0.17) ── */
-.clash > .think { position: relative; background: var(--bg); border: 1px solid var(--ink); margin-bottom: .75rem; }
-.clash > .think::after { content: ""; position: absolute; left: 1.25rem; bottom: -.5rem; width: .875rem; height: .875rem; background: var(--bg); border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); transform: rotate(45deg); }
-.clash > .real { border-width: 2px; }
+.clash > .think { position: relative; background: var(--bg); border: 0; margin-bottom: .75rem; }
+.clash > .think::after { content: ""; position: absolute; left: 1.25rem; bottom: -.5rem; width: .875rem; height: .875rem; background: var(--bg); transform: rotate(45deg); }
+.clash > .real { border: 0; background: var(--lime); color: var(--lime-ink); }
+.clash > .real .label { color: var(--lime-ink); font-weight: 700; }
 
 /* ── 블록 도장 (C-35): 실험 블록 머리글 ── */
 .block.experiment { position: relative; }
-.block.experiment > .head { display: inline-block; margin: 0 0 .75rem; padding: .3rem .75rem; background: var(--lime-ink); color: var(--lime); font-size: .8125rem; font-weight: 600; transform: rotate(-4deg); }
+.quiz > .head { display: inline-block; margin: 0 0 .75rem; padding: .3rem .75rem; background: var(--lime); color: var(--lime-ink); font-size: .8125rem; font-weight: 600; transform: rotate(-4deg); }
 
 /* ── 장 머리 라임 칸 (C-20 0.17) ── */
 .page-head { border-bottom: 0; padding-top: 0; }
@@ -769,3 +787,63 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .jump-row ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.5rem; padding: 0; list-style: none; }
 .jump-row a { display: inline-block; padding: .375rem .75rem; border: 1px solid var(--ink); font-size: .875rem; text-decoration: none; color: var(--ink); }
 .jump-row a:hover { background: var(--lime); }
+
+/* ══ 색에 역할 주기 (R-6 0.19, IUSK-122) ══ */
+/* 블록 묶음: 바깥 상자 없음 (C-02, DS-07) */
+.blocks { padding: .5rem 0; background: none; }
+.block.question p { font-size: 1.4375rem; font-weight: 700; letter-spacing: -.02em; }
+/* 예측 칸 = 어두운 면, 선택지 타일 (C-04) */
+.quiz { position: relative; padding: 1.5rem; background: var(--stage); color: var(--s-text); }
+.quiz p { color: var(--s-text); }
+.quiz .choice { position: relative; align-items: center; min-height: 48px; background: var(--stage-2); border: 1px solid var(--s-line); color: var(--s-text); }
+.quiz .choice input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.quiz .choice:hover { border-color: var(--s-action); }
+.quiz .choice:focus-within { outline-color: var(--s-action); }
+.quiz .ch-key { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--s-text-2); color: var(--s-text-2); font-size: .8125rem; font-weight: 600; }
+.quiz .choice.picked { background: var(--stage-2); border-color: var(--lime); box-shadow: inset 0 0 0 1px var(--lime); }
+.quiz .choice.picked .ch-key { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
+.quiz .choice.correct { border-width: 1px; border-color: var(--s-ok); box-shadow: inset 0 0 0 1px var(--s-ok); }
+.quiz .choice.wrong { border-width: 1px; border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+.quiz .choice.correct .ch-text { color: var(--s-text); }
+.quiz .verdict.ok { color: var(--s-ok); }
+.quiz .verdict.bad { color: var(--s-bad); }
+.quiz .misconception { color: var(--s-text-2); font-weight: 400; }
+.quiz .pick-hint { color: var(--s-text-2); }
+.quiz .btn { background: transparent; color: var(--s-action); border-color: var(--s-action); }
+.quiz .btn:hover { background: color-mix(in srgb, var(--s-action) 14%, transparent); }
+.quiz .btn.primary { background: var(--s-action); border-color: var(--s-action); color: var(--stage); }
+.quiz .btn.primary:hover { background: color-mix(in srgb, var(--s-action) 85%, var(--s-text)); }
+.quiz .btn:disabled, .quiz .btn.primary:disabled { background: transparent; border-color: var(--s-line); color: var(--s-text-2); }
+.quiz .btn:focus-visible { outline-color: var(--s-action); }
+.block.experiment > div:not(.quiz):not([hidden]) { margin-top: 1.25rem; }
+/* 블록 곁글 문법 (C-39): 면 색 + 왼쪽 굵은 줄 + 원형 아이콘 */
+.b-icon { position: absolute; left: -14px; top: 1.05rem; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-pill); font-size: .9375rem; font-weight: 700; line-height: 1; }
+.block.keep, .block.new-term { position: relative; padding-left: 1.5rem; }
+.block.keep { border-left: 4px solid var(--ink); }
+.block.keep > .b-icon { background: var(--ink); color: var(--lime); }
+.block.keep > .head { color: var(--ink); font-weight: 700; }
+.keep > ul > li { border-left: 0; padding: 0; }
+.block.new-term { margin-top: 1rem; padding: 1.25rem 1.25rem 1.25rem 1.5rem; background: var(--tint-term); border-top: 0; border-left: 4px solid var(--sym-gamma); }
+.block.new-term > .b-icon { background: var(--sym-gamma); color: var(--surface); }
+.block.new-term > .head { color: var(--sym-gamma); font-weight: 700; }
+.block.new-term .term-def { background: none; padding: 0; }
+@media (max-width: 40rem) {
+  .b-icon { left: .5rem; }
+  .block.keep, .block.new-term { padding-left: 2.75rem; }
+}
+/* 그림 면 (C-29) */
+.blocks .fig { padding: 1rem; background: var(--tint-fig); }
+/* 본문 단어 색 = 그림 색 (DS-39) */
+.w-train { color: var(--train); font-weight: 600; }
+.w-light { color: var(--light); font-weight: 600; }
+.w-ground { color: var(--ground); font-weight: 600; }
+.quiz .w-train { color: var(--s-moving); }
+.quiz .w-light { color: var(--s-light); }
+.quiz .w-ground { color: var(--s-ground); }
+/* 장 머리 물결 경계 (C-20): 라임 면 아래 끝을 빛의 파동처럼 */
+.ch-band { position: relative; margin-bottom: 2.25rem; }
+.ch-band::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: var(--lime);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cpath d='M0 0h48v6c-6 0-6 6-12 6s-6-6-12-6-6-6-12-6S6 6 0 6Z' fill='black'/%3E%3C/svg%3E") 0 0 / 48px 12px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cpath d='M0 0h48v6c-6 0-6 6-12 6s-6-6-12-6-6-6-12-6S6 6 0 6Z' fill='black'/%3E%3C/svg%3E") 0 0 / 48px 12px repeat-x;
+}
