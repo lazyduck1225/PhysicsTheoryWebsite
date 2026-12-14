@@ -29,14 +29,26 @@ function body(o: Overview, withTimeline = false): HTMLElement[] {
   ];
 }
 
+/** 이론 개요 절 (FR-X-09 0.21 ④): 이론 페이지 아래쪽에 붙는다. 첫머리·사실 칸은 페이지 머리가 맡는다 */
+export function overviewSections(t: Theory): HTMLElement[] {
+  return [
+    h("h2", { id: "about", class: "about-h" }, `${t.title} 개요`),
+    timeline(),
+    ...t.overview.sections.map((s) =>
+      h(
+        "section",
+        { class: "ov-section" },
+        h("h3", { id: s.id }, s.heading),
+        ...s.paras.map((p) => h("p", {}, p)),
+        s.list ? h("ul", {}, s.list.map((li) => h("li", {}, li))) : null,
+      ),
+    ),
+  ];
+}
+
+/** 옛 주소 /<이론-id>/overview/ (FR-X-09 0.21): 이론 페이지 개요 절로 넘긴다 */
 export function overviewPage(t: Theory): void {
-  const { main, rail } = layout({ theory: t, nav: "overview", here: "개요" });
-  setRail(rail, basicsRail(t, "overview"));
-  main.append(
-    h("header", { class: "page-head" }, h("h1", {}, `${t.title} 개요`)),
-    ...body(t.overview, true),
-    pager(undefined, { href: url(`${t.id}/`), label: "첫 화면: 한 문장으로 줄이면" }),
-  );
+  location.replace(url(`${t.id}/`) + location.search + "#about");
 }
 
 export function groupPage(id: string): void {
@@ -58,9 +70,9 @@ export function groupPage(id: string): void {
           h(
             "li",
             { class: "theory-card" },
-            h("h3", {}, h("a", { href: url(`${t.id}/overview/`) }, t.title)),
+            h("h3", {}, h("a", { href: url(`${t.id}/`) }, t.title)),
             h("p", { class: "meta" }, t.overview.facts.find((f) => f.label === "다루는 것")?.value ?? ""),
-            h("div", { class: "btn-row" }, h("a", { class: "btn primary", href: url(`${t.id}/overview/`) }, "개요 읽기"), h("a", { class: "btn", href: url(`${t.id}/`) }, "첫 화면")),
+            h("div", { class: "btn-row" }, h("a", { class: "btn primary", href: url(`${t.id}/`) }, "시작하기"), h("a", { class: "btn", href: url(`${t.id}/#about`) }, "개요 읽기")),
           ),
         ),
         upcoming
@@ -68,6 +80,6 @@ export function groupPage(id: string): void {
           .map((u) => h("li", { class: "theory-card soon" }, h("h3", {}, u.title, " ", h("span", { class: "badge" }, "준비 중")), h("p", { class: "meta" }, "지금 만들고 있습니다."))),
       ),
     ),
-    ...(members[0] ? [pager(undefined, { href: url(`${members[0].id}/overview/`), label: `${members[0].title} 개요` })] : []),
+    ...(members[0] ? [pager(undefined, { href: url(`${members[0].id}/`), label: members[0].title })] : []),
   );
 }

@@ -39,7 +39,7 @@ export const specialRelativity: Theory = {
         question: "속도를 '누가' 재는지가 왜 중요합니까?",
         clash: {
           intuition: "속도는 물체에 붙어 있는 숫자 하나입니다. 누가 재든 같습니다.",
-          theory: "속도는 재는 사람에 따라 달라집니다. 그래서 누가 쟀는지부터 정합니다.",
+          theory: "속도는 재는 사람에 따라 달라집니다. 그래서 ==누가 쟀는지부터== 정합니다.",
           gap: "여기서는 직관이 틀린 게 아니라 다듬어집니다. 상대성이론보다 훨씬 전, 갈릴레이 때부터 알던 사실입니다.",
         },
         experiment: {
@@ -95,7 +95,7 @@ export const specialRelativity: Theory = {
         question: "공은 달리면서 던지면 더 빨라지는데, 빛은 왜 안 그렇습니까?",
         clash: {
           intuition: "달리면서 던지면 내 속도가 더해집니다. 빛도 달리면서 비추면 더 빨라질 것입니다.",
-          theory: "빛은 비추는 사람과 재는 사람이 어떻게 움직이든 1초에 약 30만 km로 재집니다.",
+          theory: "빛은 비추는 사람과 재는 사람이 어떻게 움직이든 ==1초에 약 30만 km==로 재집니다.",
           gap: "앞 부분의 덧셈이 빛에서만 통하지 않습니다. 문장에서 가장 이상하게 들리는 부분입니다.",
         },
         experiment: {
@@ -153,7 +153,7 @@ export const specialRelativity: Theory = {
         figure: "FIG-02",
         clash: {
           intuition: "시간은 우주 어디서나 똑같이 흐릅니다. 빛이 어떻든 시간과는 상관없습니다.",
-          theory: "빛의 속도가 누구에게나 같으면, 서로 움직이는 두 사람의 시계는 같은 빠르기로 갈 수 없습니다.",
+          theory: "빛의 속도가 누구에게나 같으면, 서로 움직이는 두 사람의 시계는 ==같은 빠르기로 갈 수 없습니다==.",
           gap: "시간이 모두에게 하나냐, 사람마다 하나씩이냐입니다.",
         },
         experiment: {
@@ -214,7 +214,7 @@ export const specialRelativity: Theory = {
         figure: "FIG-03@0.8",
         clash: {
           intuition: "100 m짜리 기차는 누가 재도 100 m입니다. 길이는 물건에 붙어 있는 값입니다.",
-          theory: "나에 대해 움직이는 기차를 재면 100 m보다 짧게 나옵니다.",
+          theory: "나에 대해 움직이는 기차를 재면 ==100 m보다 짧게== 나옵니다.",
           gap: "길이도 속도처럼 '누가 쟀는지'를 붙여야 하는 값이 됩니다.",
         },
         experiment: {
@@ -271,7 +271,7 @@ export const specialRelativity: Theory = {
         question: "얼마나 달라지는데, 왜 평소엔 못 느낍니까?",
         clash: {
           intuition: "속도를 두 배로 올리면 차이도 두 배쯤 커질 것입니다.",
-          theory: "빛 속도에 가까워질수록 가파르게 치솟습니다.",
+          theory: "빛 속도에 가까워질수록 ==가파르게 치솟습니다==.",
           gap: "일정하게 늘어나느냐, 끝으로 갈수록 치솟느냐입니다.",
         },
         experiment: {

@@ -58,8 +58,26 @@ function openPopover(btn: HTMLElement, entry: GlossaryEntry, theoryId: string): 
   pop.style.top = `${window.scrollY + r.bottom + 6}px`;
 }
 
-/** 문장 하나를 용어 밑줄이 붙은 조각으로 */
+/** 강조 표기 (R-2 CW-37, R-6 DS-40): ==형광펜==, **굵은 숫자**. 표기를 빼면 원문 그대로다 */
+const MARKS = /(==[^=]+==|\*\*[^*]+\*\*)/;
+
+/** 강조 표기를 지운 원문 (글자 수 세기·화면 읽기용 문장) */
+export const plainText = (text: string): string => text.replace(/==([^=]+)==/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1");
+
+/** 문장 하나를 강조와 용어 밑줄이 붙은 조각으로 */
 export function rich(text: string, ctx?: TermCtx): DocumentFragment {
+  const frag = document.createDocumentFragment();
+  for (const part of text.split(MARKS)) {
+    if (!part) continue;
+    if (part.startsWith("==") && part.endsWith("==") && part.length > 4) frag.append(h("mark", { class: "hl" }, part.slice(2, -2)));
+    else if (part.startsWith("**") && part.endsWith("**") && part.length > 4) frag.append(h("strong", { class: "num-b" }, part.slice(2, -2)));
+    else frag.append(termsIn(part, ctx));
+  }
+  return frag;
+}
+
+/** 표기 없는 문장 조각에 용어 밑줄을 붙인다 */
+function termsIn(text: string, ctx?: TermCtx): DocumentFragment {
   const frag = document.createDocumentFragment();
   if (!ctx) {
     frag.append(text);

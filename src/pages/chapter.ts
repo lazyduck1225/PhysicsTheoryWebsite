@@ -11,6 +11,7 @@ import { layout, openRailNote, pager, progressBar, setRail } from "../ui/layout"
 import { railFor, termsIn } from "../ui/rail";
 import { para } from "../ui/terms";
 import { ctxAfterChapter, ctxAtSection } from "./terms-at";
+import { character } from "../ui/characters";
 
 export function chapterPage(t: Theory, slug: string): void {
   const n = t.chapters.findIndex((c) => c.slug === slug) + 1;
@@ -53,7 +54,7 @@ export function chapterPage(t: Theory, slug: string): void {
           c.sections[0] ? h("p", { class: "ch-band-q" }, c.sections[0].blocks.question) : null,
         ),
       ),
-      h("p", { class: "opening" }, c.opening, " ", h("a", { href: url(`${t.id}/#piece-${c.pieces[0]}`) }, "첫 화면에서 보기")),
+      h("p", { class: "opening" }, c.opening, " ", h("a", { href: url(`${t.id}/#piece-${c.pieces[0]}`) }, "한 문장에서 보기")),
       h(
         "nav",
         { "aria-label": "이 장의 섹션" },
@@ -145,6 +146,7 @@ export function chapterPage(t: Theory, slug: string): void {
     h(
       "section",
       { class: "ch-end", "aria-label": "다음으로" },
+      h("div", { class: "ch-end-chr" }, character("ground", "smile", 48), character("train", "smile", 48)),
       h(
         "div",
         { class: "ch-end-count" },
@@ -164,7 +166,7 @@ export function chapterPage(t: Theory, slug: string): void {
     ),
   );
 
-  const prev = n > 1 ? { href: chapterHref(t, n - 1), label: `${n - 1}장 ${t.chapters[n - 2].title}` } : { href: url(`${t.id}/`), label: "첫 화면" };
+  const prev = n > 1 ? { href: chapterHref(t, n - 1), label: `${n - 1}장 ${t.chapters[n - 2].title}` } : { href: url(`${t.id}/`), label: t.title };
   // 다음 장은 위 장 끝 띠가 맡는다 (C-37). 아래 줄은 이전 장과 수식집만
   main.append(pager(prev, undefined, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")));
 }

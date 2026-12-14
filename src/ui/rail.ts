@@ -3,6 +3,7 @@
 import type { Formula, Term, Theory } from "../../content/types";
 import { h } from "./dom";
 import { bracedTex, exprStack, inlineMath, mathEl, termLabel, toTex } from "./math";
+import { rich } from "./terms";
 
 export interface RailCard {
   title: string;
@@ -43,7 +44,7 @@ export function railFormula(f: Formula): HTMLElement {
   const box = h("div", { class: "rail-formula" }, h("p", { class: "rf-head" }, h("b", {}, f.code), ` ${f.name}`));
   const groups = f.groups ?? [];
   if (!groups.length) {
-    box.append(exprStack(f.expr, f.spoken), h("p", { class: "rf-mean" }, f.meaning));
+    box.append(exprStack(f.expr, f.spoken), h("p", { class: "rf-mean" }, rich(f.meaning)));
     if (f.valueAt) box.append(h("p", { class: "rf-val" }, `0.6c에서 ${f.valueAt(0.6)}`));
     return box;
   }
@@ -72,7 +73,7 @@ export function railFormula(f: Formula): HTMLElement {
     rows.forEach((r, k) => r.setAttribute("aria-pressed", String(k === sel)));
   };
   render();
-  box.append(shown, h("p", { class: "rf-hint" }, "묶음을 누르면 식 위에 표시됩니다."), h("ol", { class: "rf-rows" }, rows.map((r) => h("li", {}, r))), h("p", { class: "rf-mean" }, f.meaning));
+  box.append(shown, h("p", { class: "rf-hint" }, "묶음을 누르면 식 위에 표시됩니다."), h("ol", { class: "rf-rows" }, rows.map((r) => h("li", {}, r))), h("p", { class: "rf-mean" }, rich(f.meaning)));
   return box;
 }
 

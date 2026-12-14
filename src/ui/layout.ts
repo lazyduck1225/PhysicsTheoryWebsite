@@ -7,7 +7,7 @@ import { groups as groupDefs } from "../../content/groups";
 import { theories, upcoming } from "../../content/theories";
 import type { Theory } from "../../content/types";
 import { h, s as svg, url } from "./dom";
-import { getV, onV, setV, V_MAX, vLabel } from "./speed";
+import { dropdown } from "./dropdown";
 import { chapterIcon } from "./icons";
 
 export const SITE_NAME = "물리이론 시뮬레이터 사이트";
@@ -16,6 +16,8 @@ export interface LayoutOpts {
   theory?: Theory;
   /** 상단바·왼쪽 메뉴에서 지금 페이지 */
   nav?: "formulas" | "glossary" | "intuitions" | "about" | "overview" | "group";
+  /** 사이트 층 모음 페이지 (R-5 FR-X-12): 이론 없이 nav만 */
+  site?: boolean;
   /** 묶음 개요 페이지의 묶음 이름 (FR-X-08) */
   group?: string;
   /** 왼쪽 메뉴에서 지금 챕터 (1부터) */
@@ -56,12 +58,14 @@ export function layout(o: LayoutOpts): Frame {
     h(
       "nav",
       { "aria-label": "사이트" },
-      // 사이트 메뉴 (FR-W-07 0.17): 장 목록 · 수식집 · 직관 모음 · 용어집. 대상은 지금 이론, 홈에서는 첫 이론
-      // 검증 방식·소개는 S-50을 내린 동안 뺀다 (FR-W-07 0.13 [보류])
+      // 사이트 층 (FR-W-07 0.21): 이론 ▾ · 수식집 · 용어집 · 직관 모음(사이트 전체 모음, FR-X-12)
+      // 검증 방식·소개는 S-50을 내린 동안 뺀다 (FR-W-07 0.13 [보류]). 상단바 v 알약은 없앴다 (FR-S-14 0.21)
       ...siteMenu(o),
     ),
-    vPill(),
   );
+  // 이론 층 (FR-W-09): 이론에 속한 페이지에서만 상단바 아래 이론 줄
+  const bar = t ? theoryBar(t, o) : null;
+  document.documentElement.classList.toggle("has-tbar", !!bar);
   const main = h("main", { id: "main", class: o.wide ? "wide" : null, tabindex: -1 });
   const crumbs = breadcrumb(o);
   const rail = h("aside", { class: "rail", "aria-label": "해설", hidden: true });
@@ -70,7 +74,7 @@ export function layout(o: LayoutOpts): Frame {
   // 해설 칸은 왼쪽 메뉴와 짝을 이루는 오른쪽 고정 칸이다 (R-6 DS-50, C-18 0.10)
   const page = o.home ? h("div", { class: "page home" }, main) : h("div", { class: "page" }, h("div", { class: "content" }, crumbs, main));
   const shell = o.home ? h("div", { class: "shell home" }, page) : h("div", { class: o.wide ? "shell wide" : "shell" }, side, page, rail);
-  document.body.replaceChildren(top, shell, shade, footer());
+  document.body.replaceChildren(h("div", { class: "top-stack" }, top, bar), shell, shade, footer());
 
   // 모바일 서랍 (NFR-R-03): 메뉴 버튼으로 열고, Esc·막·링크로 닫는다
   const setOpen = (open: boolean) => {
@@ -90,50 +94,60 @@ export function layout(o: LayoutOpts): Frame {
   return { main, map: t ? side : null, rail };
 }
 
-/** 상단바 사이트 메뉴 (FR-W-07, R-6 C-38·DS-54) */
+/** 상단바 사이트 메뉴 (FR-W-07 0.21, R-6 C-38·DS-54): 이론 ▾ · 수식집 · 용어집 · 직관 모음 */
 function siteMenu(o: LayoutOpts): Node[] {
-  const t = o.theory ?? theories[0];
-  if (!t) return [];
+  const cur = (on: boolean) => (on ? "page" : null);
+  const names = [...new Set([...theories.map((t) => t.group), ...upcoming.map((u) => u.group)])];
+  const panel = names.map((g) => {
+    const gr = groupDefs.find((x) => x.name === g);
+    return h(
+      "div",
+      { class: "th-group" },
+      h("p", { class: "th-group-name" }, g),
+      h(
+        "ul",
+        {},
+        theories
+          .filter((t) => t.group === g)
+          .map((t) => h("li", {}, h("a", { href: url(`${t.id}/`), "aria-current": cur(o.theory?.id === t.id) }, h("span", {}, t.title), h("span", { class: "th-meta" }, `${t.chapters.length}장`)))),
+        upcoming.filter((u) => u.group === g).map((u) => h("li", {}, h("span", { class: "th-soon" }, h("span", {}, u.title), h("span", { class: "badge" }, "준비 중")))),
+        gr ? h("li", {}, h("a", { class: "th-group-link", href: url(`${gr.id}/`), "aria-current": cur(o.nav === "group" && o.group === g) }, `${g} 개요`)) : null,
+      ),
+    );
+  });
+  const site = (key: "formulas" | "glossary" | "intuitions", label: string) =>
+    h("a", { class: "wide-only", href: url(`${key}/`), "aria-current": cur(!!o.site && o.nav === key) }, label);
+  return [dropdown("이론", "th-menu", panel), site("formulas", "수식집"), site("glossary", "용어집"), site("intuitions", "직관 모음")];
+}
+
+/** 이론 줄 (FR-W-09, R-6 C-41): 이론 이름 · 장 목록 ▾ · 수식집 · 용어집 · 직관 모음 (모두 그 이론 범위) */
+function theoryBar(t: Theory, o: LayoutOpts): HTMLElement {
   const done = readChapters(t.id);
   const cur = (on: boolean) => (on ? "page" : null);
-  const btn = h("button", { type: "button", class: "ch-menu-btn", "aria-expanded": "false", "aria-controls": "ch-menu" }, "장 목록", h("span", { "aria-hidden": "true" }, " ▾"));
   const row = (href: string, icon: string | undefined, num: string, title: string, on: boolean, read: boolean) =>
     h("li", {}, h("a", { href, "aria-current": cur(on) }, chapterIcon(icon, 20), h("span", { class: "num" }, num), title, read ? h("span", { class: "read-mark", "aria-label": "읽음" }, " ✓") : null));
-  const panel = h(
-    "div",
-    { id: "ch-menu", class: "ch-menu", hidden: true },
+  const chapters = dropdown("장 목록", "ch-menu", [
     h(
       "ol",
       {},
-      row(url(`${t.id}/`), "sentence", "", "첫 화면", o.theory?.id === t.id && !o.chapter && !o.nav, false),
-      t.chapters.map((c, k) => row(url(`${t.id}/ch/${c.slug}/`), c.icon, String(k + 1), c.title, o.theory?.id === t.id && o.chapter === k + 1, done.has(k + 1))),
+      row(url(`${t.id}/`), "sentence", "", `${t.title} 한눈에`, !o.chapter && !o.nav, false),
+      t.chapters.map((c, k) => row(url(`${t.id}/ch/${c.slug}/`), c.icon, String(k + 1), c.title, o.chapter === k + 1, done.has(k + 1))),
+    ),
+  ]);
+  const link = (key: "formulas" | "glossary" | "intuitions", label: string) => h("a", { href: url(`${t.id}/${key}/`), "aria-current": cur(o.nav === key) }, label);
+  return h(
+    "nav",
+    { class: "theory-bar", "aria-label": `${t.title} 메뉴` },
+    h(
+      "div",
+      { class: "theory-bar-inner" },
+      h("a", { class: "tb-name", href: url(`${t.id}/`), "aria-current": cur(!o.chapter && !o.nav) }, h("span", { class: "tb-group" }, t.group), t.title),
+      h("div", { class: "tb-links" }, chapters, link("formulas", "수식집"), link("glossary", "용어집"), link("intuitions", "직관 모음")),
     ),
   );
-  const wrap = h("div", { class: "ch-menu-wrap" }, btn, panel);
-  const open = (v: boolean) => {
-    panel.hidden = !v;
-    btn.setAttribute("aria-expanded", String(v));
-  };
-  btn.addEventListener("click", () => open(panel.hidden === true));
-  document.addEventListener("click", (e) => {
-    if (!panel.hidden && !wrap.contains(e.target as Node)) open(false);
-  });
-  wrap.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !panel.hidden) {
-      open(false);
-      btn.focus();
-    }
-  });
-  const isThis = o.theory?.id === t.id;
-  return [
-    wrap,
-    h("a", { class: "wide-only", href: url(`${t.id}/formulas/`), "aria-current": cur(isThis && o.nav === "formulas") }, "수식집"),
-    h("a", { class: "wide-only", href: url(`${t.id}/intuitions/`), "aria-current": cur(isThis && o.nav === "intuitions") }, "직관 모음"),
-    h("a", { class: "wide-only", href: url(`${t.id}/glossary/`), "aria-current": cur(isThis && o.nav === "glossary") }, "용어집"),
-  ];
 }
 
-/** 왼쪽 메뉴 (FR-W-02): 묶음 › 이론 › 첫 화면, 챕터, 수식 지도, 용어집 */
+/** 왼쪽 메뉴 (FR-W-02 0.21): 묶음 › 이론(이론 페이지) › 챕터, 수식집, 용어집, 직관 모음 */
 function sideNav(o: LayoutOpts): HTMLElement {
   const linked = new Set(o.linked ?? []);
   const groups = [...new Set([...theories.map((t) => t.group), ...upcoming.map((u) => u.group)])];
@@ -165,12 +179,11 @@ function sideNav(o: LayoutOpts): HTMLElement {
             return h(
               "li",
               { class: "theory-item" },
-              h("a", { class: "theory-name", href: url(`${t.id}/`) }, t.title),
+              // 이론 이름 = 이론 페이지 (FR-W-02 0.21: 개요·첫 화면 항목을 합침)
+              h("a", { class: "theory-name", href: url(`${t.id}/`), "aria-current": isThis && !o.chapter && !o.nav ? "page" : null }, t.title),
               h(
                 "ul",
                 { class: "pages" },
-                item(url(`${t.id}/overview/`), `${t.title} 개요`, isThis && o.nav === "overview"),
-                item(url(`${t.id}/`), "첫 화면", isThis && !o.chapter && !o.nav),
                 t.chapters.map((c, k) =>
                   item(
                     url(`${t.id}/ch/${c.slug}/`),
@@ -339,62 +352,4 @@ function logo(): SVGSVGElement {
     svg("line", { x1: 8, y1: 20, x2: 20, y2: 8, class: "logo-light" }),
     svg("circle", { cx: 15, cy: 11, r: 2.2, class: "logo-dot" }),
   );
-}
-
-
-/** v 알약 (R-6 C-31, R-5 FR-S-14): 지금 전역 속도. 누르면 슬라이더 팝오버. 시뮬레이터가 있는 페이지에서만 보인다(.has-v) */
-function vPill(): HTMLElement {
-  const self = {};
-  const num = h("span", { class: "v-num" }, vLabel(getV()));
-  const btn = h(
-    "button",
-    { type: "button", class: "v-pill", "aria-expanded": "false", "aria-controls": "v-pop" },
-    h("i", { class: "v-sym" }, "v"),
-    " ",
-    num,
-    h("span", { class: "visually-hidden" }, " 속도 바꾸기"),
-  );
-  const range = h("input", { type: "range", min: 0, max: V_MAX, step: 0.01, value: getV(), "aria-label": "이 페이지의 속도 (빛 속도의 몇 배)" });
-  const copied = h("span", { class: "v-copied", "aria-live": "polite" });
-  const copy = h("button", { type: "button", class: "text-btn" }, "링크 복사");
-  const pop = h(
-    "div",
-    { id: "v-pop", class: "v-pop", hidden: true },
-    h("p", {}, "이 페이지의 시뮬레이터가 같은 속도를 씁니다."),
-    range,
-    h("p", { class: "v-pop-foot" }, copy, copied),
-  );
-  const open = (on: boolean) => {
-    pop.hidden = !on;
-    btn.setAttribute("aria-expanded", String(on));
-    if (on) range.focus();
-  };
-  btn.addEventListener("click", () => open(pop.hidden === true));
-  pop.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      open(false);
-      btn.focus();
-    }
-  });
-  document.addEventListener("click", (e) => {
-    if (!pop.hidden && !wrap.contains(e.target as Node)) open(false);
-  });
-  range.addEventListener("input", () => {
-    num.textContent = vLabel(Number(range.value));
-    setV(Number(range.value), self);
-  });
-  onV(self, (v) => {
-    num.textContent = vLabel(v);
-    range.value = String(v);
-  });
-  copy.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      copied.textContent = "복사했습니다";
-    } catch {
-      copied.textContent = "주소창의 링크를 복사하세요";
-    }
-  });
-  const wrap = h("div", { class: "v-wrap" }, btn, pop);
-  return wrap;
 }

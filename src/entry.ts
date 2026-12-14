@@ -6,7 +6,7 @@ import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./style.css";
 import { theories } from "../content/theories";
 import { chapterPage } from "./pages/chapter";
-import { formulaMapPage, formulaPage } from "./pages/formulas";
+import { formulaMapPage, formulaPage, siteFormulasPage } from "./pages/formulas";
 import { glossaryPage } from "./pages/glossary";
 import { homePage } from "./pages/home";
 import { notFoundPage } from "./pages/notfound";
@@ -41,6 +41,16 @@ switch (page) {
     break;
   case "group":
     groupPage(group);
+    break;
+  // 사이트 층 모음 페이지 (R-5 FR-X-12)
+  case "site-formulas":
+    siteFormulasPage();
+    break;
+  case "site-glossary":
+    glossaryPage();
+    break;
+  case "site-intuitions":
+    intuitionsPage();
     break;
   case "notfound":
     notFoundPage();
