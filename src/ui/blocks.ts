@@ -5,7 +5,6 @@ import { createSim } from "../sims";
 import { h, url } from "./dom";
 import { para, rich, type TermCtx } from "./terms";
 import { colorWords } from "./wordcolor";
-import { character } from "./characters";
 
 export interface BlockOpts {
   /** 화면 안 고유 id (라디오 이름, 제목 연결) */
@@ -120,7 +119,7 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
   const quiz = h(
     "div",
     { class: "quiz" },
-    h("div", { class: "quiz-top" }, character("train", "wow", 44), h("div", { class: "head" }, "먼저 예상해 보세요")),
+    h("div", { class: "head" }, "먼저 예상해 보세요"),
     para(ex.prompt, o.ctx),
     h("fieldset", { class: "choices" }, h("legend", { class: "visually-hidden" }, "예상 고르기"), labels),
     h("div", { class: "btn-row" }, reveal, skip, pickHint),
@@ -130,10 +129,9 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
 }
 
 /** 흔한 생각 / 실제로는 짝 (R-6 DS-56). 본문·직관 모음집이 같은 모양을 쓴다 */
-export function pairCells(think: Node | Node[] | string, real: Node | Node[] | string, speaker = false): HTMLElement[] {
+export function pairCells(think: Node | Node[] | string, real: Node | Node[] | string): HTMLElement[] {
   return [
-    // 말하는 캐릭터는 본문 직관 충돌에만 (R-6 C-03·C-40)
-    h("div", { class: "think" }, h("span", { class: "label" }, speaker ? character("ground", "think", 28) : null, h("span", { "aria-hidden": "true" }, "≈ "), "흔한 생각"), think),
+    h("div", { class: "think" }, h("span", { class: "label" }, h("span", { "aria-hidden": "true" }, "≈ "), "흔한 생각"), think),
     h("div", { class: "real" }, h("span", { class: "label" }, h("span", { "aria-hidden": "true" }, "= "), "실제로는"), real),
   ];
 }
@@ -151,7 +149,7 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
     h(
       "div",
       { class: "clash" },
-      ...pairCells(rich(b.clash.intuition, ctx), rich(b.clash.theory, ctx), true),
+      ...pairCells(rich(b.clash.intuition, ctx), rich(b.clash.theory, ctx)),
     ),
     h("p", { class: "gap" }, rich(b.clash.gap, ctx)),
     b.figure ? figure(b.figure) : null,

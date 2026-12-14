@@ -130,7 +130,7 @@ function theoryBar(t: Theory, o: LayoutOpts): HTMLElement {
     h(
       "ol",
       {},
-      row(url(`${t.id}/`), "sentence", "", `${t.title} 한눈에`, !o.chapter && !o.nav, false),
+      row(url(`${t.id}/`), "sentence", "", `${t.title} 소개`, !o.chapter && !o.nav, false),
       t.chapters.map((c, k) => row(url(`${t.id}/ch/${c.slug}/`), c.icon, String(k + 1), c.title, o.chapter === k + 1, done.has(k + 1))),
     ),
   ]);
@@ -147,7 +147,7 @@ function theoryBar(t: Theory, o: LayoutOpts): HTMLElement {
   );
 }
 
-/** 왼쪽 메뉴 (FR-W-02 0.21): 묶음 › 이론(이론 페이지) › 챕터, 수식집, 용어집, 직관 모음 */
+/** 왼쪽 메뉴 (FR-W-02 0.22): 묶음 › 이론 › 이론 소개, 챕터, 수식집, 용어집, 직관 모음 */
 function sideNav(o: LayoutOpts): HTMLElement {
   const linked = new Set(o.linked ?? []);
   const groups = [...new Set([...theories.map((t) => t.group), ...upcoming.map((u) => u.group)])];
@@ -179,11 +179,12 @@ function sideNav(o: LayoutOpts): HTMLElement {
             return h(
               "li",
               { class: "theory-item" },
-              // 이론 이름 = 이론 페이지 (FR-W-02 0.21: 개요·첫 화면 항목을 합침)
-              h("a", { class: "theory-name", href: url(`${t.id}/`), "aria-current": isThis && !o.chapter && !o.nav ? "page" : null }, t.title),
+              h("a", { class: "theory-name", href: url(`${t.id}/`) }, t.title),
               h(
                 "ul",
                 { class: "pages" },
+                // 이론 소개가 1장 위 첫 항목 (FR-W-02 0.22, PC-06 맥락 먼저)
+                item(url(`${t.id}/`), `${t.title} 소개`, isThis && !o.chapter && !o.nav),
                 t.chapters.map((c, k) =>
                   item(
                     url(`${t.id}/ch/${c.slug}/`),

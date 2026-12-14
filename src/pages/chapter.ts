@@ -11,7 +11,6 @@ import { layout, openRailNote, pager, progressBar, setRail } from "../ui/layout"
 import { railFor, termsIn } from "../ui/rail";
 import { para } from "../ui/terms";
 import { ctxAfterChapter, ctxAtSection } from "./terms-at";
-import { character } from "../ui/characters";
 
 export function chapterPage(t: Theory, slug: string): void {
   const n = t.chapters.findIndex((c) => c.slug === slug) + 1;
@@ -146,7 +145,6 @@ export function chapterPage(t: Theory, slug: string): void {
     h(
       "section",
       { class: "ch-end", "aria-label": "다음으로" },
-      h("div", { class: "ch-end-chr" }, character("ground", "smile", 48), character("train", "smile", 48)),
       h(
         "div",
         { class: "ch-end-count" },

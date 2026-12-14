@@ -29,10 +29,10 @@ function body(o: Overview, withTimeline = false): HTMLElement[] {
   ];
 }
 
-/** 이론 개요 절 (FR-X-09 0.21 ④): 이론 페이지 아래쪽에 붙는다. 첫머리·사실 칸은 페이지 머리가 맡는다 */
+/** 배경 (FR-X-09 0.22 ②, PC-06 맥락 먼저): 이론 소개 페이지에서 한 문장보다 먼저 온다. 첫머리·사실 칸은 페이지 머리가 맡는다 */
 export function overviewSections(t: Theory): HTMLElement[] {
   return [
-    h("h2", { id: "about", class: "about-h" }, `${t.title} 개요`),
+    h("h2", { id: "about", class: "about-h" }, "먼저, 배경"),
     timeline(),
     ...t.overview.sections.map((s) =>
       h(
@@ -46,7 +46,7 @@ export function overviewSections(t: Theory): HTMLElement[] {
   ];
 }
 
-/** 옛 주소 /<이론-id>/overview/ (FR-X-09 0.21): 이론 페이지 개요 절로 넘긴다 */
+/** 옛 주소 /<이론-id>/overview/ (FR-X-09): 이론 소개 페이지 배경으로 넘긴다 */
 export function overviewPage(t: Theory): void {
   location.replace(url(`${t.id}/`) + location.search + "#about");
 }

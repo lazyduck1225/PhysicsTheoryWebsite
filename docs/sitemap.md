@@ -10,8 +10,8 @@
 ├─ /glossary/                        S-T 사이트 전체 용어집 (FR-X-12, 0.21)
 ├─ /intuitions/                      S-I 사이트 전체 직관 모음 (FR-X-12, 0.21)
 ├─ /relativity/                      S-G 상대성이론 개요 (묶음 개요, FR-X-08, 2026-12-07)
-├─ /special-relativity/              S-00 특수상대성이론 이론 페이지: 머리·사실 칸 → 뼈대 문장 5조각 → 장 지도 → 개요 절 #about (FR-X-09 0.21, 개요 + 첫 화면 합침)
-│  ├─ overview                       (옛 주소) 이론 페이지 #about으로 넘김 (0.21)
+├─ /special-relativity/              S-00 특수상대성이론 소개: 머리·사실 칸 → 배경 #about → 뼈대 문장 5조각 → 장 지도 (FR-X-09 0.22, 맥락 먼저)
+│  ├─ overview                       (옛 주소) 이론 소개 페이지 배경 #about으로 넘김 (0.21)
 │  ├─ #piece-1 … #piece-5            S-01 조각 패널
 │  ├─ ch/1-light                     1장 광속 불변 (끝에 속도 합성 반전, D-04)
 │  ├─ ch/2-simultaneity              2장 동시성의 상대성 (수식 없음, D-05)
