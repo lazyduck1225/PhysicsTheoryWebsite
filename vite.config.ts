@@ -1,13 +1,13 @@
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { groups } from "./content/groups";
-import { site } from "./content/site";
+import { SITE_NAME, site } from "./content/site";
 import { theories } from "./content/theories";
 
 // GitHub Pages 주소가 https://lazyduck1225.github.io/PhysicsTheoryWebsite/ 라서 base가 필요하다.
 // 나중에 개인 도메인을 붙이면 base를 "/"로 바꾼다.
 const BASE = "/PhysicsTheoryWebsite/";
-const SITE = "물리이론 시뮬레이터 사이트";
+const SITE = SITE_NAME;
 
 // 페이지마다 HTML 파일 하나 (D-14). 주소는 sitemap.md, 폴더 + index.html 꼴이라 끝에 /가 붙는다 [제안, architecture.md 8절].
 // HTML은 손으로 만들지 않고 content/theories.ts에서 찍어 낸다 (FR-X-01). 루트 index.html만 실제 파일이다.
@@ -54,7 +54,7 @@ function meta(title: string): string {
   return [
     `  <meta name="description" content="${esc(DESC)}">`,
     `  <meta property="og:type" content="website">`,
-    `  <meta property="og:site_name" content="${esc(`${SITE}(가제)`)}">`,
+    `  <meta property="og:site_name" content="${esc(SITE)}">`,
     `  <meta property="og:title" content="${esc(title)}">`,
     `  <meta property="og:description" content="${esc(DESC)}">`,
     `  <meta property="og:locale" content="ko_KR">`,

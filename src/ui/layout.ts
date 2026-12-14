@@ -2,7 +2,7 @@
 // 상단바 / [왼쪽 메뉴 │ 본문 │ 오른쪽 보조 칸] / 푸터. 모바일은 왼쪽 메뉴가 서랍 (NFR-R-03).
 // 화면 코드는 이론 이름을 모른다: 메뉴는 content/theories.ts의 theories·upcoming에서 만든다 (FR-X-01, FR-X-07).
 import { readChapters } from "../progress";
-import { site } from "../../content/site";
+import { SITE_NAME, site } from "../../content/site";
 import { groups as groupDefs } from "../../content/groups";
 import { theories, upcoming } from "../../content/theories";
 import type { Theory } from "../../content/types";
@@ -10,7 +10,7 @@ import { h, s as svg, url } from "./dom";
 import { dropdown } from "./dropdown";
 import { chapterIcon } from "./icons";
 
-export const SITE_NAME = "물리이론 시뮬레이터 사이트";
+export { SITE_NAME };
 
 export interface LayoutOpts {
   theory?: Theory;
@@ -248,7 +248,7 @@ function footer(): HTMLElement {
         h(
           "div",
           { class: "about" },
-          h("p", { class: "name" }, `${SITE_NAME}(가제)`, h("span", { class: "badge" }, "시험판")),
+          h("p", { class: "name" }, SITE_NAME, h("span", { class: "badge" }, "시험판")),
           h("p", { class: "lead" }, site.footerLead),
         ),
         h(
@@ -267,7 +267,7 @@ function footer(): HTMLElement {
       h(
         "div",
         { class: "footer-bottom" },
-        h("p", {}, `© ${year} ${SITE_NAME}(가제) · 돈을 받지 않고 만듭니다`),
+        h("p", {}, `© ${year} ${SITE_NAME} · 돈을 받지 않고 만듭니다`),
         h("p", {}, "전공자 감수 전입니다."),
       ),
     ),

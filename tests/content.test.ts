@@ -66,4 +66,12 @@ describe("공유 미리보기 (R-5 NFR-P-03)", () => {
     const html = (await import("../index.html?raw")).default as string;
     expect(html).toContain(`<meta name="description" content="${site.headline} ${site.footerLead}">`);
   });
+  it("루트 index.html 제목·og 사이트 이름은 SITE_NAME과 같다 (R-5 FR-W-10)", async () => {
+    const { SITE_NAME } = await import("../content/site");
+    const html = (await import("../index.html?raw")).default as string;
+    expect(SITE_NAME).toBe("PhysicaLab");
+    expect(html).toContain(`<title>${SITE_NAME}</title>`);
+    expect(html).toContain(`<meta property="og:site_name" content="${SITE_NAME}">`);
+    expect(html).not.toContain("가제");
+  });
 });

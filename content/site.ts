@@ -1,6 +1,9 @@
 // 사이트 홈 문구 (R-5 FR-X-05, screens.md 3-1). 사이트 문장은 합니다체(R-2). 초안: Claude, 승인: 상현 [검토 필요]
 // 검증 요약은 content/about.ts "어떻게 확인합니까"와 어긋나지 않게 쓴다.
 
+/** 사이트 이름 (R-5 FR-W-10): PhysicaLab 한 가지. 화면·빌드는 이 값만 쓴다 */
+export const SITE_NAME = "PhysicaLab";
+
 export interface SitePage {
   /** 홈 머리 문구 (R-5 FR-X-05 0.18, 컨셉 "알면 재밌어지는 물리학 이론"). 물리 진술 R-4 SR-S-05 */
   headline: string;
