@@ -250,7 +250,8 @@ function footer(): HTMLElement {
         h(
           "div",
           { class: "about" },
-          h("p", { class: "name" }, SITE_NAME, h("span", { class: "badge" }, "시험판")),
+          // 사이트 이름도 워드마크로 (R-6 C-44): 그림은 aria-hidden, 읽는 이름은 숨긴 글자
+          h("p", { class: "name" }, wordmark(), h("span", { class: "visually-hidden" }, SITE_NAME), h("span", { class: "badge" }, "시험판")),
           h("p", { class: "lead" }, site.footerLead),
         ),
         h(

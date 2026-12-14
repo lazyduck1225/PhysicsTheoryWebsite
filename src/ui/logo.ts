@@ -1,4 +1,4 @@
-// PhysicaLab 로고 (R-6 C-44, 0.22): 마크 = 남색 정사각 + 라임 P(궤도) + 흰 입자 점, 워드마크 = Physica 700 + Lab 500.
+// PhysicaLab 로고 (R-6 C-44, 0.22): 마크 = 블랙(--nav) 정사각 + 라임 P(궤도) + 흰 입자 점, 워드마크 = Physica 700 + Lab 500.
 // 워드마크는 Space Grotesk(OFL-1.1) 글자 모양을 윤곽선으로 바꾼 것이라 글꼴 파일이 필요 없다.
 // 다시 만들 때: Space Grotesk 가변 글꼴에서 wght 700("Physica")·500("Lab"), 자간 −0.02em, 글자 크기 1000 단위로 윤곽선을 뽑는다.
 import { s as svg } from "./dom";
