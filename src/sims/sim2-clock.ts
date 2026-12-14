@@ -28,7 +28,11 @@ function clocks(simplified?: string[]): HTMLElement {
     legend: ["ground", "train", "light"],
     legendNames: { ground: "땅의 빛시계", train: "기차의 빛시계" },
     simplified,
-    formula: (f) => `\\Delta t = \\gamma\\cdot\\Delta t_0 \\quad\\Rightarrow\\quad ${fix(f.t, 1)} = ${fix(gamma(f.v), 3)} \\times ${fix(f.t / gamma(f.v), 2)}`,
+    // 재생 전(0초)에는 "0 = γ × 0" 대신 식과 지금 γ만 보인다
+    formula: (f) =>
+      f.t === 0
+        ? `\\Delta t = \\gamma\\cdot\\Delta t_0, \\quad \\gamma = ${fix(gamma(f.v), 3)}`
+        : `\\Delta t = \\gamma\\cdot\\Delta t_0 \\quad\\Rightarrow\\quad ${fix(f.t, 1)} = ${fix(gamma(f.v), 3)} \\times ${fix(f.t / gamma(f.v), 2)}`,
     draw: (f) => draw(f),
   }).root;
 }

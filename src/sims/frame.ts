@@ -7,12 +7,11 @@ import { onV, setV, urlV } from "../ui/speed";
 
 export const C_KMH = 299792.458 * 3600;
 export const KTX = 300 / C_KMH;
+// 프리셋 4개 (R-5 FR-S-04 0.20): 일상 속도 · 본문 예시 둘 · 빛 가까이
 const PRESETS: [string, number][] = [
   ["KTX", KTX],
-  ["0.5c", 0.5],
   ["0.6c", 0.6],
   ["0.8c", 0.8],
-  ["0.9c", 0.9],
   ["0.99c", 0.99],
 ];
 

@@ -272,3 +272,19 @@ describe("수식 카드 숫자 (A3-12)", () => {
     expect(formula("interval").calc?.at(-1)?.value).toBe(String(Math.round(interval(lorentz(10, 6, v).t, lorentz(10, 6, v).x))));
   });
 });
+
+describe("홈 체험 무대 판독기 (R-4 FIG-05 0.10)", () => {
+  it("0.6c: 땅 10초 동안 기차 8초, 한 왕복 끝(땅 10칸 = 8γ)에 땅 1.25초·기차 1초, 비는 늘 γ", async () => {
+    const { clockSeconds } = await import("../src/figures/hero-clock");
+    const a = clockSeconds(80, 0.6);
+    expect(a.ground).toBeCloseTo(10, 10);
+    expect(a.train).toBeCloseTo(8, 10);
+    const b = clockSeconds(8 * 1.25, 0.6);
+    expect(b.ground).toBeCloseTo(1.25, 10);
+    expect(b.train).toBeCloseTo(1, 10);
+    for (const v of [0, 0.3, 0.8, 0.99]) {
+      const c = clockSeconds(40, v);
+      expect(c.ground / c.train).toBeCloseTo(1 / Math.sqrt(1 - v * v), 10);
+    }
+  });
+});
