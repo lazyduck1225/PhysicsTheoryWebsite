@@ -85,11 +85,13 @@ input[type="range"]:focus-visible { outline: 2px solid var(--focus); outline-off
 
 /* ── 공통 틀 (screens.md 3절) ── */
 .topbar { position: relative; z-index: 25; display: flex; flex-wrap: wrap; row-gap: 0; gap: .75rem 2rem; align-items: center; min-height: 3.5rem; padding: 0 2rem; background: var(--nav); color: var(--surface); }
-.topbar .brand { display: inline-flex; align-items: center; gap: .625rem; font-weight: 700; font-size: 1.125rem; letter-spacing: -.02em; text-decoration: none; color: var(--surface); white-space: nowrap; }
-.logo .logo-frame { fill: var(--surface); stroke: var(--surface); stroke-width: 1.5; }
-.logo .logo-world { stroke: var(--ink); stroke-width: 2; }
-.logo .logo-light { stroke: var(--light); stroke-width: 1.5; stroke-dasharray: 2.5 2; }
-.logo .logo-dot { fill: var(--train); }
+.topbar .brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.125rem; letter-spacing: -.02em; text-decoration: none; color: var(--surface); white-space: nowrap; }
+/* 로고 (R-6 C-44): 마크 남색 정사각 + 라임 P + 흰 입자, 워드마크는 글자색 한 색 */
+.logo { flex-shrink: 0; }
+.logo .logo-tile { fill: var(--nav); }
+.logo .logo-p { fill: none; stroke: var(--lime); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.logo .logo-particle { fill: var(--surface); stroke: var(--nav); stroke-width: 2; }
+.wordmark { display: block; width: 5.247em; height: .914em; fill: currentColor; }
 .topbar nav { margin-left: auto; display: flex; gap: .25rem; }
 .topbar nav a { padding: .55rem .75rem; text-decoration: none; white-space: nowrap; color: var(--on-dark-muted); font-weight: 400; font-size: .875rem; }
 .topbar nav a:hover { color: var(--surface); text-decoration: underline; }

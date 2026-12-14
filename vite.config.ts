@@ -58,6 +58,9 @@ function meta(title: string): string {
     `  <meta property="og:title" content="${esc(title)}">`,
     `  <meta property="og:description" content="${esc(DESC)}">`,
     `  <meta property="og:locale" content="ko_KR">`,
+    // 로고 마크 아이콘 (R-6 C-44): public/의 파일, Vite가 base를 붙인다
+    `  <link rel="icon" href="/favicon.svg" type="image/svg+xml">`,
+    `  <link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
   ].join("\n");
 }
 
