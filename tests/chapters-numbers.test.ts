@@ -47,7 +47,7 @@ const sec = (chapter: number, section: number) => sr.chapters[chapter - 1].secti
 const formula = (id: string) => sr.formulas.find((f) => f.id === id)!;
 
 describe("1장 속도 합성 (F+)", () => {
-  const b = sec(1, 4);
+  const b = sec(1, 5);
   it("시속 100 km 기차에서 30 km 공: 130보다 약 0.0000000000003 km 느리다", () => {
     const short = additionShortfall(100 / C_KMH, 30 / C_KMH) * C_KMH;
     expect(Number(short.toPrecision(1))).toBe(3e-13);
@@ -58,6 +58,24 @@ describe("1장 속도 합성 (F+)", () => {
     expect(b.experiment.result).toContain(`${fmt(add(0.5, 0.5))}c`);
     expect(b.experiment.table?.rows[2][3]).toBe(`약 ${fmt(add(0.9, 0.9), 3)}c`);
     expect(add(1, 0.5)).toBe(1);
+  });
+});
+
+describe("1장 피조 실험 각주 (SR-S-51)", () => {
+  const note = sr.chapters[0].footnotes?.find((f) => f.text.startsWith("피조"))?.text ?? "";
+  const n = 1.333; // 물의 굴절률
+  const water = 7; // 물 속도 m/s
+  // 속도 합성으로 흐르는 물속 빛의 속도를 구하고, 고인 물속 빛보다 얼마나 빨라졌는지 (m/s)
+  const gain = (add(1 / n, water / C_MS) - 1 / n) * C_MS;
+  it("고인 물속 빛은 c의 약 0.75배", () => {
+    expect(fmt(1 / n)).toBe("0.75");
+    expect(note).toContain("약 0.75배");
+  });
+  it("물이 초속 7 m로 흐르면 빛은 약 3 m만 빨라진다 (그냥 더하면 7 m)", () => {
+    expect(Math.round(gain)).toBe(3);
+    expect(gain / water).toBeCloseTo(1 - 1 / n ** 2, 6); // 약 0.44
+    expect(note).toContain("초속 7 m");
+    expect(note).toContain("약 3 m만");
   });
 });
 
