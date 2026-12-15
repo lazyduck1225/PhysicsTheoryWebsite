@@ -11,6 +11,7 @@ import { layout, openRailNote, pager, progressBar, setRail } from "../ui/layout"
 import { railFor, termsIn } from "../ui/rail";
 import { para } from "../ui/terms";
 import { ctxAfterChapter, ctxAtSection } from "./terms-at";
+import { pieceHref } from "../ui/pieces";
 
 export function chapterPage(t: Theory, slug: string): void {
   const n = t.chapters.findIndex((c) => c.slug === slug) + 1;
@@ -53,7 +54,7 @@ export function chapterPage(t: Theory, slug: string): void {
           c.sections[0] ? h("p", { class: "ch-band-q" }, c.sections[0].blocks.question) : null,
         ),
       ),
-      h("p", { class: "opening" }, c.opening, " ", h("a", { href: url(`${t.id}/#piece-${c.pieces[0]}`) }, "한 문장에서 보기")),
+      h("p", { class: "opening" }, c.opening, " ", h("a", { href: pieceHref(t, c.pieces[0]) }, "한 문장에서 보기")),
       h(
         "nav",
         { "aria-label": "이 장의 섹션" },

@@ -11,7 +11,8 @@ import { glossaryPage } from "./pages/glossary";
 import { homePage } from "./pages/home";
 import { notFoundPage } from "./pages/notfound";
 import { intuitionsPage } from "./pages/intuitions";
-import { groupPage, overviewPage } from "./pages/overview";
+import { groupPage } from "./pages/overview";
+import { overviewPage } from "./pages/theory-overview";
 import { theoryPage } from "./pages/theory";
 
 const { page, theory: theoryId, slug = "", group = "" } = document.body.dataset;

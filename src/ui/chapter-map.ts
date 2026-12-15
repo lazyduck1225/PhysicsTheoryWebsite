@@ -1,27 +1,13 @@
-// 장 지도 (R-5 FR-X-05 ③·FR-X-09 ③, R-6 C-33): 장마다 카드 하나. 홈과 이론 페이지가 같이 쓴다.
-import { site } from "../../content/site";
+// 장 지도 (R-5 FR-X-09 ②, R-6 C-33): 장마다 카드 하나. 이론 개요 끝에 둔다.
 import type { Theory } from "../../content/types";
 import { readChapters, readingMinutes } from "../progress";
-import { h, url } from "./dom";
+import { h } from "./dom";
 import { chapterHref } from "./formula-card";
 import { chapterIcon } from "./icons";
 
-/** first: 맨 앞에 이론 소개 카드를 둘지 (PC-06 맥락 먼저). 이론 소개 페이지 안에서는 두지 않는다 */
-export function chapterMap(t: Theory, first = true): HTMLElement {
+/** 장 지도는 이론 개요 끝에만 둔다 (FR-X-09 ②, R-6 C-33 0.23: 출발 카드 없앰) */
+export function chapterMap(t: Theory): HTMLElement {
   const done = readChapters(t.id);
-  const head = first
-    ? h(
-        "li",
-        {},
-        h(
-          "a",
-          { class: "ch-card first", href: url(`${t.id}/`) },
-          h("span", { class: "ch-card-top" }, chapterIcon("sentence", 40), h("span", { class: "ch-num" }, "출발")),
-          h("span", { class: "ch-card-title" }, `${t.title} 소개`),
-          h("span", { class: "ch-card-q" }, site.home.firstCard),
-        ),
-      )
-    : null;
   const cards = t.chapters.map((c, i) =>
     h(
       "li",
@@ -36,5 +22,5 @@ export function chapterMap(t: Theory, first = true): HTMLElement {
       ),
     ),
   );
-  return h("ol", { class: "ch-map" }, head, cards);
+  return h("ol", { class: "ch-map" }, cards);
 }

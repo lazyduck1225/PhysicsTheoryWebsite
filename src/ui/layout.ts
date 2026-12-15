@@ -96,7 +96,7 @@ export function layout(o: LayoutOpts): Frame {
   return { main, map: t ? side : null, rail };
 }
 
-/** 상단바 사이트 메뉴 (FR-W-07 0.21, R-6 C-38·DS-54): 이론 ▾ · 수식집 · 용어집 · 직관 모음 */
+/** 상단바 사이트 메뉴 (FR-W-07 0.24, R-6 C-38·DS-54): 물리이론 ▾ · 수식집 · 용어집 · 직관 모음 */
 function siteMenu(o: LayoutOpts): Node[] {
   const cur = (on: boolean) => (on ? "page" : null);
   const names = [...new Set([...theories.map((t) => t.group), ...upcoming.map((u) => u.group)])];
@@ -109,17 +109,18 @@ function siteMenu(o: LayoutOpts): Node[] {
       h(
         "ul",
         {},
+        // 묶음 개요가 맨 위 (FR-W-07 0.24)
+        gr ? h("li", {}, h("a", { class: "th-group-link", href: url(`${gr.id}/`), "aria-current": cur(o.nav === "group" && o.group === g) }, `${g} 개요`)) : null,
         theories
           .filter((t) => t.group === g)
           .map((t) => h("li", {}, h("a", { href: url(`${t.id}/`), "aria-current": cur(o.theory?.id === t.id) }, h("span", {}, t.title), h("span", { class: "th-meta" }, `${t.chapters.length}장`)))),
         upcoming.filter((u) => u.group === g).map((u) => h("li", {}, h("span", { class: "th-soon" }, h("span", {}, u.title), h("span", { class: "badge" }, "준비 중")))),
-        gr ? h("li", {}, h("a", { class: "th-group-link", href: url(`${gr.id}/`), "aria-current": cur(o.nav === "group" && o.group === g) }, `${g} 개요`)) : null,
       ),
     );
   });
-  const site = (key: "formulas" | "glossary" | "intuitions", label: string) =>
+  const siteLink = (key: "formulas" | "glossary" | "intuitions", label: string) =>
     h("a", { class: "wide-only", href: url(`${key}/`), "aria-current": cur(!!o.site && o.nav === key) }, label);
-  return [dropdown("이론", "th-menu", panel), site("formulas", "수식집"), site("glossary", "용어집"), site("intuitions", "직관 모음")];
+  return [dropdown(site.theoriesHeading, "th-menu", panel), siteLink("formulas", "수식집"), siteLink("glossary", "용어집"), siteLink("intuitions", "직관 모음")];
 }
 
 /** 이론 줄 (FR-W-09, R-6 C-41): 이론 이름 · 장 목록 ▾ · 수식집 · 용어집 · 직관 모음 (모두 그 이론 범위) */
@@ -132,7 +133,8 @@ function theoryBar(t: Theory, o: LayoutOpts): HTMLElement {
     h(
       "ol",
       {},
-      row(url(`${t.id}/`), "sentence", "", `${t.title} 소개`, !o.chapter && !o.nav, false),
+      row(url(`${t.id}/`), "sentence", "", `${t.title} 배경`, !o.chapter && !o.nav, false),
+      row(url(`${t.id}/overview/`), "sentence", "", `${t.title} 개요`, o.nav === "overview", false),
       t.chapters.map((c, k) => row(url(`${t.id}/ch/${c.slug}/`), c.icon, String(k + 1), c.title, o.chapter === k + 1, done.has(k + 1))),
     ),
   ]);
@@ -149,7 +151,7 @@ function theoryBar(t: Theory, o: LayoutOpts): HTMLElement {
   );
 }
 
-/** 왼쪽 메뉴 (FR-W-02 0.22): 묶음 › 이론 › 이론 소개, 챕터, 수식집, 용어집, 직관 모음 */
+/** 왼쪽 메뉴 (FR-W-02 0.24): 묶음 › 이론 › 배경, 개요, 챕터, 수식집, 용어집, 직관 모음 */
 function sideNav(o: LayoutOpts): HTMLElement {
   const linked = new Set(o.linked ?? []);
   const groups = [...new Set([...theories.map((t) => t.group), ...upcoming.map((u) => u.group)])];
@@ -185,8 +187,9 @@ function sideNav(o: LayoutOpts): HTMLElement {
               h(
                 "ul",
                 { class: "pages" },
-                // 이론 소개가 1장 위 첫 항목 (FR-W-02 0.22, PC-06 맥락 먼저)
-                item(url(`${t.id}/`), `${t.title} 소개`, isThis && !o.chapter && !o.nav),
+                // 배경·개요가 1장 위 두 항목 (FR-W-02 0.24, PC-06 맥락 먼저)
+                item(url(`${t.id}/`), `${t.title} 배경`, isThis && !o.chapter && !o.nav),
+                item(url(`${t.id}/overview/`), `${t.title} 개요`, isThis && o.nav === "overview"),
                 t.chapters.map((c, k) =>
                   item(
                     url(`${t.id}/ch/${c.slug}/`),

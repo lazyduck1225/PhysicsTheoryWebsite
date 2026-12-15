@@ -1,4 +1,4 @@
-// 개요 페이지 (R-5 FR-X-08·09, R-6 C-24). 묶음 개요(/<묶음-id>/)와 이론 개요(/<이론-id>/overview/)가 같은 틀을 쓴다.
+// 개요 틀 (R-5 FR-X-08·09, R-6 C-24). 묶음 개요(/<묶음-id>/)와 이론 배경(/<이론-id>/)이 같은 사실 칸·절 모양을 쓴다.
 import { groups } from "../../content/groups";
 import { theories, upcoming } from "../../content/theories";
 import type { Overview, Theory } from "../../content/types";
@@ -29,26 +29,20 @@ function body(o: Overview, withTimeline = false): HTMLElement[] {
   ];
 }
 
-/** 배경 (FR-X-09 0.22 ②, PC-06 맥락 먼저): 이론 소개 페이지에서 한 문장보다 먼저 온다. 첫머리·사실 칸은 페이지 머리가 맡는다 */
+/** 배경 절 (FR-X-09 0.24 ①): 이론 배경 페이지 본문. 첫머리·사실 칸은 페이지 머리가 맡는다 */
 export function overviewSections(t: Theory): HTMLElement[] {
   return [
-    h("h2", { id: "about", class: "about-h" }, "먼저, 배경"),
     timeline(),
     ...t.overview.sections.map((s) =>
       h(
         "section",
         { class: "ov-section" },
-        h("h3", { id: s.id }, s.heading),
+        h("h2", { id: s.id }, s.heading),
         ...s.paras.map((p) => h("p", {}, p)),
         s.list ? h("ul", {}, s.list.map((li) => h("li", {}, li))) : null,
       ),
     ),
   ];
-}
-
-/** 옛 주소 /<이론-id>/overview/ (FR-X-09): 이론 소개 페이지 배경으로 넘긴다 */
-export function overviewPage(t: Theory): void {
-  location.replace(url(`${t.id}/`) + location.search + "#about");
 }
 
 export function groupPage(id: string): void {
@@ -72,7 +66,7 @@ export function groupPage(id: string): void {
             { class: "theory-card" },
             h("h3", {}, h("a", { href: url(`${t.id}/`) }, t.title)),
             h("p", { class: "meta" }, t.overview.facts.find((f) => f.label === "다루는 것")?.value ?? ""),
-            h("div", { class: "btn-row" }, h("a", { class: "btn primary", href: url(`${t.id}/`) }, "시작하기"), h("a", { class: "btn", href: url(`${t.id}/#about`) }, "개요 읽기")),
+            h("div", { class: "btn-row" }, h("a", { class: "btn primary", href: url(`${t.id}/`) }, "배경부터 읽기"), h("a", { class: "btn", href: url(`${t.id}/overview/`) }, "개요 보기")),
           ),
         ),
         upcoming

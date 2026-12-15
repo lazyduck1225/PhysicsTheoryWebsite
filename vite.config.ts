@@ -33,9 +33,9 @@ function pages(): Page[] {
   for (const g of groups) out.push({ path: `${g.id}/`, title: `${g.name} 개요 · ${SITE}`, data: { page: "group", group: g.id } });
   for (const t of theories) {
     const th = { theory: t.id };
-    out.push({ path: `${t.id}/`, title: `${t.title} 소개 · ${SITE}`, data: { page: "theory", ...th } });
-    // 옛 개요 주소: 이론 페이지 #about으로 넘긴다 (FR-X-09 0.21)
-    out.push({ path: `${t.id}/overview/`, title: `개요 · ${t.title}`, data: { page: "overview", ...th } });
+    // 이론 배경·개요 두 페이지 (FR-X-09 0.24)
+    out.push({ path: `${t.id}/`, title: `${t.title} 배경 · ${SITE}`, data: { page: "theory", ...th } });
+    out.push({ path: `${t.id}/overview/`, title: `${t.title} 개요 · ${SITE}`, data: { page: "overview", ...th } });
     t.chapters.forEach((c, k) => out.push({ path: `${t.id}/ch/${c.slug}/`, title: `${k + 1}장 ${c.title} · ${t.title}`, data: { page: "chapter", ...th, slug: c.slug } }));
     out.push({ path: `${t.id}/formulas/`, title: `수식집 · ${t.title}`, data: { page: "formulas", ...th } });
     for (const f of t.formulas)

@@ -10,6 +10,7 @@ import { getV, onV, setV, V_MAX, vLabel } from "../ui/speed";
 import { theories } from "../../content/theories";
 import { theoryFilter } from "../ui/theory-filter";
 import { rich } from "../ui/terms";
+import { pieceHref } from "../ui/pieces";
 
 export function formulaPage(t: Theory, slug: string): void {
   const k = t.formulas.findIndex((f) => formulaSlug(f.id) === slug);
@@ -130,7 +131,7 @@ export function formulaMapPage(t: Theory): void {
     const rows: [string, Node | (Node | string)[] | string][] = [
       ["답하는 질문", f.answers],
       ["기호", f.symbols?.length ? f.symbols.map((y, i) => [i ? " · " : "", inlineMath(toTex(y.sym)), " ", y.plain]).flat() : "식 안의 기호는 수식 카드에서 봅니다"],
-      ["한 문장에서", pieces.length ? pieces.map(([p, k], i) => [i ? ", " : "", h("a", { href: url(`${t.id}/#piece-${k + 1}`) }, `${circled(k)} "${p.text.trim()}"`)]).flat() : "문장에 직접 나오지 않고, 장에서 이어집니다"],
+      ["한 문장에서", pieces.length ? pieces.map(([p, k], i) => [i ? ", " : "", h("a", { href: pieceHref(t, k + 1) }, `${circled(k)} "${p.text.trim()}"`)]).flat() : "문장에 직접 나오지 않고, 장에서 이어집니다"],
       ["나오는 장", f.chapters?.length ? f.chapters.map((n, i) => [i ? ", " : "", h("a", { href: chapterHref(t, n) }, `${n}장 ${t.chapters[n - 1].title}`)]).flat() : "—"],
       ["0.6c에서", f.valueAt ? f.valueAt(0.6) : "—"],
     ];
