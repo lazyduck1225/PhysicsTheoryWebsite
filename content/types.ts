@@ -231,7 +231,9 @@ export interface Theory {
 export interface Fact {
   label: string;
   value: string;
-  photo?: { image: string; alt: string; caption: string; credit: string; license: string; source: string };
+  /** 값 아래 설명 세 문장 안팎 (R-5 FR-X-08 0.28) */
+  detail?: string;
+  photo?: { image: string; alt: string; caption: string };
 }
 
 /** 개요 페이지 (R-5 FR-X-08·09). 묶음 개요와 이론 개요가 같은 모양을 쓴다 */

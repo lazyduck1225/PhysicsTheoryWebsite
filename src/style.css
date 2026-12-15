@@ -552,8 +552,8 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .fact-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center top; border-radius: 0; max-height: 20rem; }
 @media (min-width: 40rem) { .fact-photo img { max-height: none; } }
 .fact-photo figcaption { margin-top: .5rem; font-size: .8125rem; line-height: 1.5; color: var(--muted); }
-.fact-photo .credit { display: block; }
-.fact-photo .credit a { color: inherit; }
+/* 사실 칸 설명 줄 (R-6 C-49 0.28) */
+.facts dd.fact-detail { margin-top: .5rem; font-weight: 400; font-size: .875rem; line-height: 1.65; color: var(--ink); }
 .intro-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem; }
 .intro-head h2 { margin: 0; font-size: 1.125rem; }
 .intro-head a { font-size: .9375rem; }

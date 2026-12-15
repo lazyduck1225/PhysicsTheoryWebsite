@@ -19,18 +19,14 @@ export function factsEl(o: Overview, cls = "facts"): HTMLElement {
         f.photo ? { class: "fact-photo" } : {},
         h("dt", {}, f.label),
         h("dd", {}, f.value),
-        // 사진 사실 칸 (R-6 C-49, R-2 CW-65): 캡션 + 출처·라이선스
+        f.detail ? h("dd", { class: "fact-detail" }, f.detail) : null,
+        // 사진 사실 칸 (R-6 C-49, R-2 CW-65 0.12): 캡션만
         f.photo
           ? h(
               "figure",
               {},
               h("img", { src: url(f.photo.image), alt: f.photo.alt, width: "640", height: "800", loading: "lazy", decoding: "async" }),
-              h(
-                "figcaption",
-                {},
-                f.photo.caption,
-                h("span", { class: "credit" }, "사진: ", h("a", { href: f.photo.source, rel: "noopener" }, f.photo.credit), ` · ${f.photo.license}`),
-              ),
+              h("figcaption", {}, f.photo.caption),
             )
           : null,
       ),
