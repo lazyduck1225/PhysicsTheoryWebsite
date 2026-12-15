@@ -1023,3 +1023,103 @@ strong.num-b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .cg-sun { fill: var(--lime); }
 .cg-earth { fill: var(--s-text); }
 .cg-label { fill: var(--s-text-2); font-size: 16px; font-weight: 600; }
+
+/* 편집 모드 (R-5 FR-W-11, R-6 C-48). 주소 ?edit=1일 때만 생기는 요소들 */
+.edit-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--nav);
+  color: #fff;
+  font-size: 14px;
+  border-top: 3px solid var(--lime);
+}
+.edit-bar strong {
+  background: var(--lime);
+  color: var(--lime-ink);
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.edit-bar span {
+  flex: 1;
+  color: var(--on-dark-muted);
+}
+.edit-bar b {
+  color: #fff;
+}
+.edit-bar button {
+  font: inherit;
+  white-space: nowrap;
+  background: transparent;
+  color: #fff;
+  border: 1px solid var(--on-dark-muted);
+  padding: 4px 10px;
+  cursor: pointer;
+}
+html.editing body {
+  padding-bottom: 64px;
+}
+.edit-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+}
+.edit-pen {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  background: var(--lime);
+  color: var(--lime-ink);
+  border: 1px solid var(--ink);
+  font-size: 14px;
+  line-height: 1;
+  text-decoration: none;
+  transform: translateY(-4px);
+}
+.edit-pen[hidden] {
+  display: none;
+}
+.edit-pen:hover,
+.edit-pen:focus-visible {
+  background: var(--ink);
+  color: var(--lime);
+  outline: none;
+}
+.edit-target {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
+  background: var(--accent-soft);
+}
+.edit-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  z-index: 1001;
+  transform: translateX(-50%);
+  max-width: min(36rem, 92vw);
+  padding: 10px 14px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.edit-toast.on {
+  opacity: 1;
+}
+@media (max-width: 40rem) {
+  .edit-bar span {
+    display: none;
+  }
+}
