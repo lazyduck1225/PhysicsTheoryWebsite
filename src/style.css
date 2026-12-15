@@ -999,3 +999,17 @@ strong.num-b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .piece-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; }
 .piece-more { margin: 0; font-size: .9375rem; }
 .piece-panel { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+
+/* 구성 특징 띠 블랙 (R-6 DS-53·C-45 0.24): 먹색 카드 + 흰 글자, 라임은 꼬리표·링크·강조만 */
+.band-dark { background: var(--nav); color: var(--surface); }
+.band-dark .band-lead { color: var(--on-dark-muted); }
+.band-dark .feature { background: var(--footer); border-color: var(--s-line); color: var(--surface); }
+.band-dark .feature-body, .band-dark .sample-tag { color: var(--on-dark-muted); }
+.band-dark .sample { background: var(--nav); color: var(--surface); }
+.band-dark .feature-link { color: var(--surface); }
+.band-dark .feature-link:hover { color: var(--lime-ink); background: var(--lime); }
+.band-dark .katex { color: var(--surface); }
+.band-dark [style*="#b34700"] { color: var(--s-moving) !important; }
+.band-dark [style*="#6b4fbb"] { color: var(--s-light) !important; }
+.band-dark [style*="#00796b"] { color: var(--s-gamma) !important; }
+.band-dark :focus-visible { outline-color: var(--surface); }

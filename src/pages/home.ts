@@ -1,5 +1,5 @@
 // S-H 사이트 홈 (R-5 FR-X-05 0.24, R-6 DS-53·C-30·C-45·C-46, screens.md 3-1). 이론이 하나여도 바로 보내지 않는다.
-// 홈은 사이트 전체의 입구다: 머리(라임, 이론 바로가기) / 물리이론(흰) / 구성 특징(회청) / 보는 방법(흰).
+// 홈은 사이트 전체의 입구다: 머리(라임, 이론 바로가기) / 물리이론(흰) / 구성 특징(블랙) / 보는 방법(회청).
 // 특정 이론의 내용을 펼치지 않는다. 예로 쓰는 조각은 첫 이론에서 뽑고 이름표에 이론 이름을 단다. 숫자는 모두 콘텐츠 데이터에서 센다.
 import { groups } from "../../content/groups";
 import { site } from "../../content/site";
@@ -176,10 +176,10 @@ export function homePage(): void {
     head,
     // ② 물리이론
     band("band-light", bandHead(`읽을 수 있는 이론 ${theories.length}개`, site.theoriesHeading, site.theoriesLead), theoryMap()),
-    // ③ 구성 특징 (회청)
-    band("band-gray", bandHead("네 갈래", site.home.featuresHeading, site.home.featuresLead), features(first)),
+    // ③ 구성 특징 (블랙, R-6 DS-53 0.24)
+    band("band-dark", bandHead("네 갈래", site.home.featuresHeading, site.home.featuresLead), features(first)),
     // ④ 보는 방법
-    band("band-light", bandHead("네 단계", site.home.guideHeading, site.home.guideLead), guideSteps(first)),
+    band("band-gray", bandHead("네 단계", site.home.guideHeading, site.home.guideLead), guideSteps(first)),
     // 검증 띠는 S-50을 내린 동안 뺀다 (R-5 NFR-V-03 0.13 [보류]). 글은 content/site.ts verifyHeading·verifyText에 남김
   );
 }
