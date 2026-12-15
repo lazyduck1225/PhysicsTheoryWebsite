@@ -24,7 +24,7 @@ describe("R-5 FR-W-11 편집 모드", () => {
   });
 
   it("화면 글이 원고 문자열 일부여도 찾는다", () => {
-    const m = bestMatch("빛시계 하나로 따라가고", index);
+    const m = bestMatch("빛시계 하나로 따라갈 수 있고", index);
     expect(m?.line).toBe(lineOf("달리는 기차 안의 시계는"));
   });
 

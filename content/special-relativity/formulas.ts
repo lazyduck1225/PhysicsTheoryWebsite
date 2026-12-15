@@ -96,7 +96,7 @@ const gamma: Formula = {
       at06: "10 = 8 ÷ 0.8 = 1.25 × 8",
     },
   ],
-  misconception: "속도에 비례해서 늘어난다고 생각하기 쉽습니다. 0.45c에서 약 1.12, 0.9c에서 약 2.29로, 빛 속도 가까이에서 치솟습니다.",
+  misconception: "γ는 속도에 비례해서 늘지 않습니다. 0.45c에서 약 1.12, 0.9c에서 약 2.29로, 빛 속도 가까이에서 치솟습니다.",
   links: [
     { to: "time", relation: "γ는 시간 지연을 빛시계로 유도할 때 나온 배율입니다." },
     { to: "length", relation: "길이도 같은 γ로 나눕니다." },
@@ -471,7 +471,7 @@ const add: Formula = {
       at06: "1.2 ÷ 1.36 = 약 0.88",
     },
   ],
-  misconception: "0.6c + 0.6c = 1.2c라고 생각하기 쉽습니다. 실제로는 약 0.88c입니다. 빛보다 느린 두 속도를 합치면 늘 빛보다 느립니다.",
+  misconception: "0.6c + 0.6c는 1.2c가 아닙니다. 합성하면 약 0.88c입니다. 빛보다 느린 두 속도를 합치면 늘 빛보다 느립니다.",
   links: [{ to: "lorentz", relation: "로렌츠 변환을 두 번 쓰면 이 식이 나옵니다." }],
   chapters: [1, 5],
 };
@@ -535,7 +535,7 @@ const interval: Formula = {
       outOfScope: true,
     },
   ],
-  misconception: "피타고라스 정리처럼 더한다고 생각하기 쉽습니다. 시공간 간격은 빼기입니다. 그래서 시간 차이가 같아도 멀리 떨어질수록 s는 작아집니다.",
+  misconception: "피타고라스 정리와 달리 시공간 간격은 뺍니다. 시간 차이가 같아도 멀리 떨어질수록 s는 작아집니다.",
   links: [
     { to: "lorentz", relation: "로렌츠 변환으로 바꿔도 s는 같습니다." },
     { to: "energy", relation: "E² − (pc)² = (mc²)²와 같은 빼기 꼴입니다." },
