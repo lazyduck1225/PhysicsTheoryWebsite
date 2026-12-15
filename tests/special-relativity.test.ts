@@ -9,9 +9,12 @@ import {
   gamma,
   gammaMinusOne,
   interval,
+  interval3,
   lorentz,
+  lorentz3,
   lorentzInverse,
   proper,
+  separation,
   timeLag,
 } from "../src/physics/special-relativity";
 
@@ -161,5 +164,47 @@ describe("실단위 극소값 (NFR-Q-05)", () => {
   it("1g의 mc² ≈ 8.98755e13 J", () => {
     const c = 299792458;
     expect((0.001 * c * c) / 8.98755e13).toBeCloseTo(1, 5);
+  });
+});
+
+// 기대값: docs/formula-map.md 4-1절 손 계산 (R-4 SR-S-46~49)
+describe("광원뿔 (SIM-4 3D)", () => {
+  const A = { t: 5, x: 3, y: 0 }; // 원뿔 안
+  const B = { t: 5, x: 3, y: 4 }; // 원뿔 면
+  const C = { t: 3, x: 5, y: 0 }; // 원뿔 밖
+  it("s² = t² − x² − y²: 16 / 0 / −16, 구역 안 / 면 / 밖", () => {
+    expect(interval3(A.t, A.x, A.y)).toBe(16);
+    expect(interval3(B.t, B.x, B.y)).toBe(0);
+    expect(interval3(C.t, C.x, C.y)).toBe(-16);
+    expect([A, B, C].map((e) => separation(interval3(e.t, e.x, e.y)))).toEqual(["inside", "on", "outside"]);
+  });
+  it("0.6c·0.8c 기차가 잰 시각 t′", () => {
+    expect(lorentz3(A, 0.6).t).toBeCloseTo(4, TOL);
+    expect(lorentz3(B, 0.6).t).toBeCloseTo(4, TOL);
+    expect(lorentz3(C, 0.6).t).toBeCloseTo(0, TOL);
+    expect(lorentz3(A, 0.8).t).toBeCloseTo(13 / 3, TOL);
+    expect(lorentz3(C, 0.8).t).toBeCloseTo(-5 / 3, TOL);
+  });
+  it("y는 그대로, s²와 구역은 누가 재도 같다", () => {
+    const r = seeded(46);
+    for (let k = 0; k < 200; k++) {
+      const e = { t: (r() - 0.5) * 12, x: (r() - 0.5) * 12, y: (r() - 0.5) * 12 };
+      const v = (r() - 0.5) * 1.9;
+      const p = lorentz3(e, v);
+      expect(p.y).toBe(e.y);
+      expect(interval3(p.t, p.x, p.y)).toBeCloseTo(interval3(e.t, e.x, e.y), 6);
+    }
+    for (const e of [A, B, C]) expect(separation(interval3(lorentz3(e, 0.9).t, lorentz3(e, 0.9).x, e.y), 1e-6)).toBe(separation(interval3(e.t, e.x, e.y)));
+  });
+  it("원뿔 안 사건은 어떤 속도에서도 순서가 그대로, 밖 사건은 0.6c를 넘으면 뒤집힌다 (SR-S-33, SR-S-48)", () => {
+    for (let v = -0.99; v < 0.99; v += 0.01) expect(lorentz3(A, v).t).toBeGreaterThan(0);
+    expect(lorentz3(C, 0.5).t).toBeGreaterThan(0);
+    expect(lorentz3(C, 0.7).t).toBeLessThan(0);
+  });
+  it("기차의 시간축 (vt, t)과 '같은 순간' 면 (x, vx)은 기차가 재면 각각 x′ = 0, t′ = 0 (SR-S-49)", () => {
+    for (const v of [0.3, 0.6, 0.8]) {
+      expect(lorentz3({ t: 7, x: 7 * v, y: 2 }, v).x).toBeCloseTo(0, TOL);
+      expect(lorentz3({ t: 4 * v, x: 4, y: -3 }, v).t).toBeCloseTo(0, TOL);
+    }
   });
 });

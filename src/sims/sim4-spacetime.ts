@@ -4,11 +4,14 @@ import { gamma, interval, lorentz, lorentzInverse } from "../physics/special-rel
 import { h, s } from "../ui/dom";
 import { fix } from "../ui/num";
 import { cell, type Frame, label, line, makeFrame, slider } from "./frame";
+import { sim4Cone } from "./sim4-cone";
 
 const XR = 12; // x: −12 ~ 12 광년
 const TR = 13; // t: 0 ~ 13 년
 
 export function sim4(spec: string, simplified?: string[]): HTMLElement {
+  // 5장 광원뿔 절: 공간 둘 + 시간 3D 모드 (R-5 SIM-4 3D)
+  if (spec.includes("광원뿔")) return sim4Cone(spec, simplified);
   const mini = spec.includes("축소판");
   const withDistance = spec.includes("거리");
   const showLorentz = spec.includes("수식 두 줄");

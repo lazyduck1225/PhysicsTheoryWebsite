@@ -174,7 +174,7 @@ describe("수식 카드 7개 (R-4 5절, A3-12)", () => {
 });
 
 describe("용어집·기호 (A3-11, R-3)", () => {
-  it("용어집이 R-3 1절의 용어 13개를 모두 담는다 (FR-T-03)", () => {
+  it("용어집이 R-3 1절의 용어를 모두 담는다 (FR-T-03)", () => {
     const names = glossary(sr).map((e) => e.name);
     expect(new Set(names)).toEqual(new Set(terms.keys()));
     expect(names.length).toBe(terms.size);
