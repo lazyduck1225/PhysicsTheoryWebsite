@@ -9,7 +9,33 @@ import { figure, timeline } from "../figures";
 
 /** 사실 칸: 이론 첫 화면 "이 이론은"도 같은 모양을 쓴다 */
 export function factsEl(o: Overview, cls = "facts"): HTMLElement {
-  return h("dl", { class: cls }, o.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.value))));
+  const withPhoto = o.facts.some((f) => f.photo);
+  return h(
+    "dl",
+    { class: withPhoto ? `${cls} has-photo` : cls },
+    o.facts.map((f) =>
+      h(
+        "div",
+        f.photo ? { class: "fact-photo" } : {},
+        h("dt", {}, f.label),
+        h("dd", {}, f.value),
+        // 사진 사실 칸 (R-6 C-49, R-2 CW-65): 캡션 + 출처·라이선스
+        f.photo
+          ? h(
+              "figure",
+              {},
+              h("img", { src: url(f.photo.image), alt: f.photo.alt, width: "640", height: "800", loading: "lazy", decoding: "async" }),
+              h(
+                "figcaption",
+                {},
+                f.photo.caption,
+                h("span", { class: "credit" }, "사진: ", h("a", { href: f.photo.source, rel: "noopener" }, f.photo.credit), ` · ${f.photo.license}`),
+              ),
+            )
+          : null,
+      ),
+    ),
+  );
 }
 
 function body(o: Overview, withTimeline = false): HTMLElement[] {

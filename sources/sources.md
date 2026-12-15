@@ -21,6 +21,7 @@
 | # | 제목 | 만든 곳 | 연도 | 출처 URL | 라이선스 | 파일 | 용도 | 화면 표기 |
 |---|---|---|---|---|---|---|---|---|
 | P1 | Pandora's Cluster (Abell 2744), weic2305a | NASA, ESA, CSA, I. Labbe (Swinburne), R. Bezanson (U. Pittsburgh), A. Pagan (STScI) | 2023 | https://esawebb.org/images/weic2305a/ | CC BY 4.0 (https://esawebb.org/copyright/) | `public/images/home-banner.jpg` (Screensize JPEG 1280×974를 1280×480으로 가로 띠 자름) | 홈 대배너 (R-5 FR-X-10). 캡션은 R-4 SR-H-15 | "사진: NASA, ESA, CSA, I. Labbe, R. Bezanson, A. Pagan · CC BY 4.0" + 원본 링크 |
+| P2 | Albert Einstein 초상 (위키미디어 공용 "Albert Einstein Head.jpg", 원본은 미국 의회도서관 소장) | Orren Jack Turner (Princeton, N.J.) | 1947 | https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head.jpg | 퍼블릭 도메인(미국): 1947년 저작권 등록 뒤 갱신 안 됨(PD-US-not renewed). 위키미디어 표기상 일부 나라에서는 사진가 사망 연도에 따라 보호될 수 있음. 한국 보호기간은 사진가 사망 연도 미확인이라 [검토 필요] | `public/images/einstein-1947.jpg` (상현이 준 원본 4530×5607을 가운데 4:5로 잘라 640×800 흑백 JPEG) | 상대성이론 개요 사실 칸 "누가" (R-5 FR-X-08, R-6 C-49). 캡션은 R-4 SR-H-17 | "사진: Orren Jack Turner · 퍼블릭 도메인(미국)" + 원본 링크 |
 
 ## 링크만 둔 자료
 

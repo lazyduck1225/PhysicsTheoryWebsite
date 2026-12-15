@@ -544,6 +544,16 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 @media (min-width: 64rem) { .facts.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .facts.compact dd { font-size: .9375rem; }
 .intro-facts { margin: 0 0 1.5rem; }
+/* C-49 사진 사실 칸 (R-6 0.27): "누가" 칸이 왼쪽에서 세 줄 높이, 나머지는 오른쪽에 쌓인다 */
+.facts.has-photo > div:not(.fact-photo) { align-self: stretch; }
+@media (min-width: 40rem) { .facts .fact-photo { grid-row: span 3; } }
+.fact-photo { display: flex; flex-direction: column; }
+.fact-photo figure { margin: .75rem 0 0; }
+.fact-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center top; border-radius: 0; max-height: 20rem; }
+@media (min-width: 40rem) { .fact-photo img { max-height: none; } }
+.fact-photo figcaption { margin-top: .5rem; font-size: .8125rem; line-height: 1.5; color: var(--muted); }
+.fact-photo .credit { display: block; }
+.fact-photo .credit a { color: inherit; }
 .intro-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem; }
 .intro-head h2 { margin: 0; font-size: 1.125rem; }
 .intro-head a { font-size: .9375rem; }
