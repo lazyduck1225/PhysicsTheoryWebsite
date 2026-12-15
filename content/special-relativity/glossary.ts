@@ -26,6 +26,7 @@ export const symbols: SymbolEntry[] = [
     plain: "시공간 간격. s² = (cΔt)² − (Δx)². 두 사건을 모두 지나는 시계가 잰 시간과 같다",
     unit: "년",
   },
+  { sym: "y", read: "와이", plain: "x와 직각인 또 하나의 위치 방향", unit: "광년" },
 ];
 
 export const plainWords: PlainWord[] = [
@@ -43,6 +44,11 @@ export const plainWords: PlainWord[] = [
     concept: "관성계",
     siteWord: "흔들림 없이 일정하게 움직이는 사람(관찰자)",
     why: "이론 페이지의 한 문장과 1장이 이미 일상어로 말합니다. 따로 이름을 세우지 않습니다.",
+  },
+  {
+    concept: "시간꼴·빛꼴·공간꼴",
+    siteWord: "닿을 수 있는 곳 · 빛으로만 닿는 곳 · 닿을 수 없는 곳",
+    why: "5장 광원뿔 절의 새 말은 광원뿔 하나입니다. 교과서 이름은 설명 중에 한 번만 밝힙니다.",
   },
   {
     concept: "정지 에너지",

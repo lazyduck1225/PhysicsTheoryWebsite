@@ -68,6 +68,34 @@ export function interval(t: number, x: number): number {
   return t * t - x * x;
 }
 
+export interface Event3D {
+  t: number;
+  x: number;
+  y: number;
+}
+
+/** 공간 둘로 그린 시공간 간격 s² = t² − x² − y² (광원뿔 그림, R-4 SR-S-47). */
+export function interval3(t: number, x: number, y: number): number {
+  return t * t - x * x - y * y;
+}
+
+/** x 방향으로 달리는 기차의 로렌츠 변환. 움직임에 수직인 y는 그대로다 (SR-S-10, SR-S-49). */
+export function lorentz3(e: Event3D, v: number): Event3D {
+  const p = lorentz(e.t, e.x, v);
+  return { t: p.t, x: p.x, y: e.y };
+}
+
+export type Separation = "inside" | "on" | "outside";
+
+/**
+ * 원점에서 본 사건의 구역 (R-4 SR-S-47). s² > 0 원뿔 안, = 0 원뿔 면, < 0 원뿔 밖.
+ * 부동소수 오차 때문에 |s²|가 eps 이하면 원뿔 면으로 본다.
+ */
+export function separation(s2: number, eps = 1e-9): Separation {
+  if (Math.abs(s2) <= eps) return "on";
+  return s2 > 0 ? "inside" : "outside";
+}
+
 /** (덤) 속도 합성 w = (u + v)/(1 + uv). u = 1(빛)도 받는다: 결과는 항상 1. */
 export function add(u: number, v: number): number {
   if (Math.abs(u) > 1 || Math.abs(v) > 1) throw new RangeError("속도는 빛 속도를 넘을 수 없습니다.");

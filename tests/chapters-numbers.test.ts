@@ -13,6 +13,8 @@ import {
   gammaMinusOne,
   interval,
   lorentz,
+  lorentz3,
+  interval3,
   lorentzInverse,
   proper,
 } from "../src/physics/special-relativity";
@@ -145,7 +147,18 @@ describe("5장 시공간 (F4, S)", () => {
   });
   it("사건 (0년, 10광년)은 기차에서 −7.5년", () => {
     expect(lorentz(0, 10, 0.6).t).toBeCloseTo(-7.5, 10);
-    expect(sec(5, 4).experiment.tryThis).toContain("−7.5년");
+    expect(sec(5, 5).experiment.tryThis).toContain("−7.5년");
+  });
+  it("광원뿔 절: (3년, 5광년)은 원뿔 밖(9 − 25 = −16), 0.6c에서 동시·넘으면 먼저 (SR-S-47·48)", () => {
+    expect(interval3(3, 5, 0)).toBe(-16);
+    expect(sec(5, 4).experiment.result).toContain("9 − 25 = −16");
+    expect(lorentz3({ t: 3, x: 5, y: 0 }, 0.6).t).toBeCloseTo(0, 10);
+    expect(lorentz3({ t: 3, x: 5, y: 0 }, 0.61).t).toBeLessThan(0);
+    expect(sec(5, 4).experiment.tryThis).toContain("0.6c보다 올려");
+    // 0.6c: 시간축 1년에 0.6광년, '같은 순간' 면 1광년에 0.6년 (SR-S-49)
+    expect(lorentz3({ t: 1, x: 0.6, y: 0 }, 0.6).x).toBeCloseTo(0, 10);
+    expect(lorentz3({ t: 0.6, x: 1, y: 0 }, 0.6).t).toBeCloseTo(0, 10);
+    expect(sec(5, 4).explain.why[0]).toContain("1년에 0.6광년씩");
   });
 });
 
