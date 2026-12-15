@@ -6,6 +6,7 @@ export const groups: TheoryGroup[] = [
   {
     id: "relativity",
     name: "상대성이론",
+    figure: "FIG-06",
     overview: {
       lead: "아인슈타인이 내놓은 두 이론, 특수상대성이론과 일반상대성이론을 함께 부르는 이름입니다. 둘 다 시간과 공간이 누구에게나 똑같은 무대가 아니라는 데서 출발합니다.",
       facts: [

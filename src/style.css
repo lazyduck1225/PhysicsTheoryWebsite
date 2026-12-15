@@ -1013,3 +1013,13 @@ strong.num-b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .band-dark [style*="#6b4fbb"] { color: var(--s-light) !important; }
 .band-dark [style*="#00796b"] { color: var(--s-gamma) !important; }
 .band-dark :focus-visible { outline-color: var(--surface); }
+
+/* 묶음 개요 머리 그림 (R-6 C-29 ② 0.25, R-4 FIG-06): 어두운 면 위 휘어진 격자, 그라디언트·빛 번짐 없음 */
+.fig-head-art { margin: 0 0 1.5rem; }
+.fig-head-art .cg-svg { max-width: none; overflow: hidden; }
+.cg-bg { fill: var(--stage); }
+.cg-line { fill: none; stroke: var(--s-text-2); stroke-width: 1; }
+.cg-orbit { fill: none; stroke: var(--lime); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.cg-sun { fill: var(--lime); }
+.cg-earth { fill: var(--s-text); }
+.cg-label { fill: var(--s-text-2); font-size: 16px; font-weight: 600; }

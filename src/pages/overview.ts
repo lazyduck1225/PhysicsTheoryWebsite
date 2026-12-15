@@ -5,7 +5,7 @@ import type { Overview, Theory } from "../../content/types";
 import { h, url } from "../ui/dom";
 import { layout, pager, setRail } from "../ui/layout";
 import { basicsRail } from "../ui/rail";
-import { timeline } from "../figures";
+import { figure, timeline } from "../figures";
 
 /** 사실 칸: 이론 첫 화면 "이 이론은"도 같은 모양을 쓴다 */
 export function factsEl(o: Overview, cls = "facts"): HTMLElement {
@@ -52,6 +52,8 @@ export function groupPage(id: string): void {
   if (members[0]) setRail(rail, basicsRail(members[0], "overview"));
   main.append(
     h("header", { class: "page-head" }, h("h1", {}, `${g.name} 개요`)),
+    // 머리 그림 (FR-X-08 0.25, R-6 C-29 ②): 제목 바로 아래
+    ...(g.figure ? [figure(g.figure)].filter((x): x is HTMLElement => x !== null) : []),
     ...body(g.overview),
     h(
       "section",
