@@ -61,9 +61,6 @@ function openPopover(btn: HTMLElement, entry: GlossaryEntry, theoryId: string): 
 /** 강조 표기 (R-2 CW-37, R-6 DS-40): ==형광펜==, **굵은 숫자**. 표기를 빼면 원문 그대로다 */
 const MARKS = /(==[^=]+==|\*\*[^*]+\*\*)/;
 
-/** 강조 표기를 지운 원문 (글자 수 세기·화면 읽기용 문장) */
-export const plainText = (text: string): string => text.replace(/==([^=]+)==/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1");
-
 /** 문장 하나를 강조와 용어 밑줄이 붙은 조각으로 */
 export function rich(text: string, ctx?: TermCtx): DocumentFragment {
   const frag = document.createDocumentFragment();

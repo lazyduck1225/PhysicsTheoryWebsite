@@ -64,7 +64,7 @@
 body { margin: 0; line-height: 1.7; font-size: 1rem; letter-spacing: -.01em; }
 @media (max-width: 40rem) { body { font-size: .9375rem; } }
 /* 측정값·번호는 같은 폭 숫자 (R-6 DS-23, 0.16: 글꼴은 Pretendard 하나) */
-.mono, .num, .calc .value, .fmap .node .val, .rf-at, .rf-val, .read-time { font-variant-numeric: tabular-nums; }
+.num, .calc .value, .fmap .node .val, .rf-at, .rf-val, .read-time { font-variant-numeric: tabular-nums; }
 /* 링크 (R-6 DS-06 0.22): 먹 글자 + 굵은 라임 밑줄. 흰 바탕에서 라임이 옅어 밑줄을 두껍게, 올림은 라임 면 */
 a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
 /* 본문 속 글 링크만 라임 띠 (상단바·푸터·카드 링크는 각자 모양) */
@@ -115,7 +115,7 @@ html { scroll-padding-top: calc(var(--top-h) + 1rem); scroll-padding-bottom: 1re
 .visually-hidden:focus { position: static; width: auto; height: auto; clip: auto; }
 h3 { font-size: clamp(1.1875rem, 2vw, 1.4375rem); line-height: 1.3; margin: 2rem 0 .5rem; }
 /* 명조는 18px 아래로 쓰지 않는다: 작은 제목은 고딕 (R-6 DS-22) */
-.rail-card > h2, .first-guide h2, .fentry h3, .intro-head h2, .formula-card h3, .sim h3, .step h3 { font-family: var(--font-sans); letter-spacing: -.01em; }
+.rail-card > h2, .first-guide h2, .fentry h3, .formula-card h3, .sim h3, .step h3 { font-family: var(--font-sans); letter-spacing: -.01em; }
 
 /* 경로는 본문 글줄과 같은 폭에 맞춘다 (아래 .content > .crumbs) */
 /* ── 페이지 틀 (R-6 DS-50~52, C-12·C-17~C-20) ── */
@@ -256,9 +256,6 @@ h3 { font-size: clamp(1.1875rem, 2vw, 1.4375rem); line-height: 1.3; margin: 2rem
 .sentence .piece:nth-child(even) { background: color-mix(in srgb, var(--mark) 25%, transparent); }
 .sentence .piece[aria-pressed="true"] { background: var(--mark); box-shadow: 0 0 0 3px var(--ink); }
 .sentence .piece sup { font-size: .4em; font-weight: 600; margin-left: .15rem; color: var(--muted); }
-.three { background: var(--surface); border-radius: var(--radius-md); padding: .75rem 1.5rem; }
-.three dt { font-weight: 600; }
-.three dd { margin: 0 0 .5rem; }
 .pager { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin: 1.5rem 0; }
 
 /* ── 버튼 ── */
@@ -417,7 +414,6 @@ details[open] > summary::before { transform: rotate(90deg); }
 .sim .v-label { display: flex; justify-content: space-between; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .sim .limit { color: var(--s-moving); font-size: .85rem; min-height: 1.2em; }
 .sim .simplified { font-size: .85rem; color: var(--muted); margin: .5rem 0 0; padding-left: 1.1rem; }
-.sim .simplified-head { font-size: .8rem; font-weight: 600; color: var(--muted); margin-top: .5rem; }
 .sim .placeholder { padding: 1rem; text-align: center; color: var(--muted); background: var(--sunken); border-radius: var(--radius-sm); }
 .sim .legend { display: flex; flex-wrap: wrap; gap: .75rem; font-size: .8125rem; color: var(--muted); margin-top: .5rem; }
 .sim .legend span::before { content: ""; display: inline-block; width: 1.2rem; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: .3rem; }
@@ -447,7 +443,6 @@ details[open] > summary::before { transform: rotate(90deg); }
 .fill-ink { fill: var(--ink); }
 .fill-muted { fill: var(--muted); }
 .fill-surface { fill: var(--surface); }
-.fill-mark { fill: var(--mark); }
 .fill-accent { fill: var(--accent); }
 svg text { font-size: 13px; fill: var(--ink); font-family: inherit; }
 svg text.small { font-size: 11px; fill: var(--muted); }
@@ -486,7 +481,7 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .shell.wide .content > .crumbs { max-width: none; }
 
 /* 흰 판 안의 카드: 흰 바탕 + 얇은 선, 안쪽 옅은 칸은 --bg (R-6 DS-07) */
-.page .hero, .page .three, .page table.glossary, .page .fmap .node { border: 1px solid var(--ink); }
+.page .hero, .page table.glossary, .page .fmap .node { border: 1px solid var(--ink); }
 .page .fmap .item { background: var(--surface); }
 .page .fmap .node:hover { border-color: var(--accent); }
 .page .section-pills a { background: var(--sunken); }
@@ -503,21 +498,8 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .band-inner { max-width: 77rem; margin: 0 auto; }
 .band-title { font-size: clamp(1.5rem, 2.6vw, 1.75rem); font-weight: 700; letter-spacing: -.03em; margin: .5rem 0 .5rem; }
 .band-lead { color: var(--muted); max-width: 44rem; margin: 0; }
-.site-hero .band-inner { display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1fr); align-items: center; }
-@media (min-width: 56rem) { .site-hero .band-inner { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4rem; } }
 .site-definition { font-size: clamp(1.875rem, 3.6vw, 2.5rem); font-weight: 700; line-height: 1.25; letter-spacing: -.03em; margin: 0 0 1rem; }
 .site-lead { color: var(--muted); font-size: 1.0625rem; max-width: 34rem; margin: 0 0 1.75rem; }
-.theory-list { list-style: none; margin: 0; padding: 0; }
-.theory-list > li { border-top: 1px solid var(--line); padding: 1.5rem 0 0; }
-.theory-list .eyebrow { margin: 0; font-size: .85rem; font-weight: 600; color: var(--muted); }
-.theory-list .eyebrow a { color: inherit; }
-.theory-list h3 { font-size: 1.375rem; margin: .25rem 0 .5rem; }
-.theory-list h3 a { color: var(--ink); text-decoration: none; }
-.theory-list .sentence-quote { margin: 0 0 1rem; max-width: 44rem; }
-.chapter-list { list-style: none; margin: 0 0 1.25rem; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .9375rem; }
-.chapter-list a { color: var(--ink); }
-.soon-line { margin: 1.5rem 0 0; color: var(--muted); }
-.soon-line b { color: var(--ink); font-weight: 600; }
 /* 개요 묶음 페이지가 쓰는 이론 카드 */
 .theory-cards { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 48rem) { .theory-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -543,7 +525,6 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .facts.compact { margin: .75rem 0 0; }
 @media (min-width: 64rem) { .facts.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .facts.compact dd { font-size: .9375rem; }
-.intro-facts { margin: 0 0 1.5rem; }
 /* C-49 사진 사실 칸 (R-6 0.27): "누가" 칸이 왼쪽에서 세 줄 높이, 나머지는 오른쪽에 쌓인다 */
 .facts.has-photo > div:not(.fact-photo) { align-self: stretch; }
 @media (min-width: 40rem) { .facts .fact-photo { grid-row: span 3; } }
@@ -554,9 +535,6 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .fact-photo figcaption { margin-top: .5rem; font-size: .8125rem; line-height: 1.5; color: var(--muted); }
 /* 사실 칸 설명 줄 (R-6 C-49 0.28) */
 .facts dd.fact-detail { margin-top: .5rem; font-weight: 400; font-size: .875rem; line-height: 1.65; color: var(--ink); }
-.intro-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem; }
-.intro-head h2 { margin: 0; font-size: 1.125rem; }
-.intro-head a { font-size: .9375rem; }
 .ov-section h2 { margin-top: 2.5rem; }
 .ov-section ul { padding-left: 1.25rem; }
 .ov-section li { margin: .5rem 0; }
@@ -717,9 +695,6 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 /* ── 상단 장 목록 (C-38, DS-54 0.17) ── */
 .topbar nav { align-items: center; }
 .topbar nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--lime); }
-.ch-menu-wrap { position: relative; }
-.ch-menu-btn { padding: .55rem .75rem; border: 0; background: none; color: var(--on-dark-muted); font-size: .875rem; cursor: pointer; white-space: nowrap; }
-.ch-menu-btn:hover, .ch-menu-btn[aria-expanded="true"] { color: var(--surface); }
 .ch-menu { position: absolute; right: 0; top: calc(100% + .5rem); z-index: 40; width: 20rem; padding: .5rem; background: var(--surface); border: 1px solid var(--ink); box-shadow: var(--shadow-2); }
 .ch-menu ol { list-style: none; margin: 0; padding: 0; }
 .ch-menu a { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: .4rem .75rem; color: var(--ink) !important; text-decoration: none; font-size: .9375rem; }
@@ -834,7 +809,7 @@ html.has-tbar { --top-h: 6.25rem; }
 
 /* 강조 4종 (DS-40, R-2 CW-37) */
 mark.hl { background: linear-gradient(transparent 55%, var(--mark) 55%); color: inherit; padding: 0 .1em; }
-.quiz mark.hl, .band-ink mark.hl { background: none; color: var(--lime); font-weight: 600; }
+.quiz mark.hl { background: none; color: var(--lime); font-weight: 600; }
 strong.num-b { font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* 직관 충돌 (C-03·DS-56 0.20): 실제로는 흰 칸, 두 칸 같은 높이 */
@@ -883,29 +858,13 @@ strong.num-b { font-weight: 700; font-variant-numeric: tabular-nums; }
 /* 직관 카드 (C-26 0.20): 선 대신 여백 */
 .collection-theory .icard { border-top: 0; padding: 0; margin: 0 0 2rem; }
 
-/* 용어 카드 (C-42) */
+/* 용어집 찾기·정렬 (C-42) */
 .g-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin: 0 0 1rem; }
 .g-search { flex: 1 1 16rem; min-height: 44px; padding: 0 1rem; border: 1px solid var(--ink); background: var(--surface); font: inherit; }
 .g-tools .g-sort { margin: 0; }
-.term-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 48rem) { .term-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.term-card { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem; background: var(--surface); border: 1px solid var(--ink); }
-.term-card h4 { margin: 0; font-size: 1.125rem; font-weight: 700; }
-.term-card .tc-plain { margin: 0; font-size: .9375rem; }
-.term-card .muted { margin: 0; font-size: .875rem; }
-.tc-more summary { cursor: pointer; font-size: .875rem; color: var(--accent); }
-.tc-more p { margin: .5rem 0 0; font-size: .9375rem; }
-.tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: auto 0 0; padding-top: .25rem; }
 .tag { display: inline-block; padding: .15rem .6rem; border-radius: var(--radius-pill); background: var(--bg); color: var(--ink); font-size: .8125rem; text-decoration: none; }
 .tag:hover { background: var(--lime); }
-.term-card.plain { background: var(--bg); border-color: var(--line); }
 .sub-h { margin: 2.5rem 0 1rem; font-size: 1.125rem; }
-.sym-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 40rem) { .sym-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 64rem) { .sym-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.sym-card { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--ink); }
-.sym-card p { margin: .2rem 0 0; font-size: .9375rem; }
-.sym-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; height: 2.75rem; padding: 0 .4rem; background: var(--tint-term); font-size: 1.25rem; flex: none; }
 
 /* 홈 이론 지도 (FR-X-05 0.21 ②) · 이론 페이지 (FR-X-09 0.21) */
 .theory-group + .theory-group { margin-top: 2rem; }

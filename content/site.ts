@@ -15,7 +15,6 @@ export interface SitePage {
   /** 머리 오른쪽 수식 읽기 예 (R-6 C-23): 수식 id, 보일 묶음(groups[].part), 머리글 */
   exampleFormula: string;
   exampleGroup: string;
-  exampleCaption: string;
   /** 홈 물리이론 띠 제목 (FR-X-05 0.24 ②, 옛 "이론 지도"). 상단바 메뉴 이름도 이 값 (FR-W-07) */
   theoriesHeading: string;
   theoriesLead: string;
@@ -51,7 +50,6 @@ export const site: SitePage = {
   lead: "내 시계로 재면, 나에 대해 달리는 시계는 정말로 느리게 갑니다. 어렵게만 느껴졌던 물리 이론을 문장과 시뮬레이터로 하나씩 따라가 봅니다.",
   exampleFormula: "gamma",
   exampleGroup: "√(1 − v²/c²)",
-  exampleCaption: "예를 들어 이 식은 이렇게 읽습니다",
   theoriesHeading: "물리이론",
   theoriesLead: "지금 읽을 수 있는 이론과 만들고 있는 이론입니다. 이론은 계속 늘어납니다.",
   upcomingNote: "준비 중입니다.",
