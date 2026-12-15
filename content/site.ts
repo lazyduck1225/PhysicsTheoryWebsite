@@ -16,28 +16,25 @@ export interface SitePage {
   exampleFormula: string;
   exampleGroup: string;
   exampleCaption: string;
+  /** 홈 물리이론 띠 제목 (FR-X-05 0.24 ②, 옛 "이론 지도"). 상단바 메뉴 이름도 이 값 (FR-W-07) */
   theoriesHeading: string;
-  /** 홈 이론 지도 첫머리 (FR-X-05 0.21 ②) */
   theoriesLead: string;
   /** 준비 중 이론 뒤에 붙는 말 */
   upcomingNote: string;
   verifyHeading: string;
   verifyText: string;
-  /** 홈 여섯 띠 문구 (R-5 FR-X-05 0.17, R-6 DS-53). {n}·{theory}는 화면 코드가 데이터에서 센 값으로 바꾼다 */
+  /** 홈 띠 문구 (R-5 FR-X-05 0.24, R-6 DS-53·C-45·C-46) */
   home: {
-    counts: string;
-    mapHeading: string;
-    mapLead: string;
-    firstCard: string;
-    formulasHeading: string;
-    formulasLead: string;
-    readingHeading: string;
-    readingLead: string;
-    intuitionsHeading: string;
-    intuitionsLead: string;
-    /** 직관 맛보기에 고르는 자리: [장, 절] (1부터) */
+    featuresHeading: string;
+    featuresLead: string;
+    /** 구성 특징 네 칸 (FR-X-05 ③): 한 장 정리 / 개별 이론 / 수식 / 직관 */
+    features: Record<"summary" | "chapters" | "formulas" | "intuitions", { tag: string; title: string; body: string; link: string }>;
+    guideHeading: string;
+    guideLead: string;
+    /** 보는 방법 단계 넷 (FR-X-05 ④): 한 문장 → 직관 비교 → 오른쪽 수식 → 예측·시뮬레이터 */
+    steps: { title: string; body: string }[];
+    /** 보는 방법 ② 직관 비교 예에 쓰는 자리: [장, 절] (1부터) */
     intuitionPicks: [number, number][];
-    seeAll: string;
   };
   /** 장 끝 띠 (R-6 C-37, FR-C-04) */
   chapterEnd: { read: string; next: string; last: string };
@@ -55,25 +52,30 @@ export const site: SitePage = {
   exampleFormula: "gamma",
   exampleGroup: "√(1 − v²/c²)",
   exampleCaption: "예를 들어 이 식은 이렇게 읽습니다",
-  theoriesHeading: "이론 지도",
+  theoriesHeading: "물리이론",
   theoriesLead: "지금 읽을 수 있는 이론과 만들고 있는 이론입니다. 이론은 계속 늘어납니다.",
   upcomingNote: "준비 중입니다.",
   verifyHeading: "어떻게 확인합니까",
   verifyText:
     "아직 전공자의 감수를 받지 않았습니다. 대신 화면의 숫자는 모두 같은 계산 함수에서 나오고 사이트를 고칠 때마다 자동으로 확인합니다. 문장은 자료와 대조하고, 다른 AI의 교차 검토와 커뮤니티 리뷰도 받을 예정입니다.",
   home: {
-    counts: "이론 {theories}개 · {chapters}장 · 핵심 수식 {formulas}개 · 다 읽어도 약 {minutes}분",
-    mapHeading: "{chapters}장으로 따라가는 {theory}",
-    mapLead: "장마다 질문 하나에서 출발합니다. 처음이라면 소개에서 배경부터 읽으세요.",
-    firstCard: "이 이론이 왜 나왔는지 배경부터 읽고, 이론 전체를 한 문장으로 줄여 봅니다.",
-    formulasHeading: "수식은 다섯 개면 됩니다",
-    formulasLead: "숫자는 모두 기차가 빛 속도의 0.6배로 달릴 때 값입니다.",
-    readingHeading: "수식을 읽는다는 것",
-    readingLead: "기호 하나하나가 무엇인지, 몇 글자씩 묶으면 무슨 뜻인지, 식 전체가 무엇을 말하는지 차례로 읽습니다.",
-    intuitionsHeading: "읽다 보면 \"정말?\" 하게 되는 곳",
-    intuitionsLead: "흔한 생각과 실제로는 어떤지를 나란히 놓았습니다.",
-    intuitionPicks: [[3, 1], [4, 1], [6, 1]],
-    seeAll: "전체 보기",
+    featuresHeading: "PhysicaLab은 이렇게 짜여 있습니다",
+    featuresLead: "이론 하나를 네 갈래로 나눠 놓았습니다. 어느 쪽에서 들어와도 서로 이어집니다.",
+    features: {
+      summary: { tag: "한 장 정리", title: "이론을 한 문장으로", body: "이론 전체를 한 문장으로 줄이고, 그 문장을 부분마다 풀었습니다. 장으로 들어가기 전에 큰 그림부터 잡습니다.", link: "개요 보기" },
+      chapters: { tag: "개별 이론", title: "질문 하나씩, 장으로", body: "장마다 질문 하나에서 출발합니다. 먼저 답을 예상해 보고, 시뮬레이터를 움직여 확인합니다.", link: "1장부터 읽기" },
+      formulas: { tag: "수식", title: "수식은 읽는 것", body: "핵심 수식을 기호, 묶음, 식 전체 순서로 읽습니다. 화면의 숫자는 모두 같은 계산에서 나옵니다.", link: "수식집" },
+      intuitions: { tag: "직관", title: "\"정말?\" 하게 되는 곳", body: "상식과 어긋나는 곳마다 흔한 생각과 실제로는 어떤지를 나란히 놓았습니다.", link: "직관 모음" },
+    },
+    guideHeading: "이렇게 읽어 나가면 됩니다",
+    guideLead: "본문은 아래 네 가지가 맞물려 있습니다. 이 순서로 따라가면 길을 잃지 않습니다.",
+    steps: [
+      { title: "한 문장으로 큰 그림을 잡습니다", body: "이론마다 개요에 이론 전체를 줄인 문장이 있습니다. 형광펜 부분을 하나씩 풀어 읽으면, 장으로 들어가기 전에 이 이론이 무엇을 말하는지 먼저 잡힙니다." },
+      { title: "헷갈리는 곳은 직관과 나란히 봅니다", body: "읽다 보면 상식과 어긋나는 곳이 나옵니다. 그 자리마다 \"흔한 생각\"과 \"실제로는\"을 두 칸에 놓았습니다. 생각이 어디서 갈리는지 비교해 보세요." },
+      { title: "오른쪽에 수식을 같이 둡니다", body: "넓은 화면에서는 오른쪽 해설 칸에 지금 읽는 부분의 수식과 원리가 따라옵니다. 문장이 식의 어느 부분 이야기인지 맞춰 보면 수식이 덜 낯섭니다." },
+      { title: "먼저 예상하고, 움직여서 확인합니다", body: "절마다 답을 먼저 고르게 합니다. 고른 다음 시뮬레이터로 속도를 바꿔 보며 확인하고 다음 절로 넘어갑니다. 장을 다 읽으면 수식집과 직관 모음에서 한 번에 정리합니다." },
+    ],
+    intuitionPicks: [[3, 1]],
   },
   chapterEnd: { read: "장 읽음", next: "다음 장", last: "수식집에서 다섯 수식 다시 보기" },
   notFound: {

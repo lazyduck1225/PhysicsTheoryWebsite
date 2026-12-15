@@ -81,6 +81,8 @@ export interface Piece {
   /** 뼈대 문장에서 이 조각에 해당하는 글자 그대로 */
   text: string;
   topic: string;
+  /** 개요 페이지 풀이 카드의 짧은 풀이 두세 문장 (R-5 FR-X-09 ②, R-2 CW-19). claims에 있는 진술만 쓴다 */
+  gist: string;
   term: Term;
   /** 연결된 수식 id (formulas의 id) */
   formulas: string[];

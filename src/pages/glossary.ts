@@ -11,9 +11,10 @@ import { basicsRail } from "../ui/rail";
 import { layout, setRail } from "../ui/layout";
 import { inlineMath, toTex } from "../ui/math";
 import { theoryFilter } from "../ui/theory-filter";
+import { pieceHref } from "../ui/pieces";
 
 const where = (t: Theory, e: GlossaryEntry): string => {
-  if (e.anchor.startsWith("piece-")) return url(`${t.id}/#${e.anchor}`);
+  if (e.anchor.startsWith("piece-")) return pieceHref(t, Number(e.anchor.slice(6)));
   const [slug, sec] = e.anchor.split("#");
   return url(`${t.id}/ch/${slug}/#${sec}`);
 };

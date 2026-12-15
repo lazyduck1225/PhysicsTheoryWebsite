@@ -11,6 +11,7 @@ import { basicsRail } from "../ui/rail";
 import { rich } from "../ui/terms";
 import { theoryFilter } from "../ui/theory-filter";
 import { groupHead } from "./glossary";
+import { pieceHref } from "../ui/pieces";
 
 interface Card {
   question: string;
@@ -25,7 +26,7 @@ function groupsOf(t: Theory): { id: string; icon?: string; title: string; cards:
       id: `${t.id}-first`,
       icon: "sentence",
       title: "한 문장",
-      cards: t.pieces.map((p, k) => ({ question: p.blocks.question, clash: p.blocks.clash, where: `한 문장 ${circled(k)} ${p.topic}`, href: url(`${t.id}/#piece-${k + 1}`) })),
+      cards: t.pieces.map((p, k) => ({ question: p.blocks.question, clash: p.blocks.clash, where: `한 문장 ${circled(k)} ${p.topic}`, href: pieceHref(t, k + 1) })),
     },
     ...t.chapters.map((c, i) => ({
       id: `${t.id}-${c.slug}`,
