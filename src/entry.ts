@@ -14,6 +14,7 @@ import { intuitionsPage } from "./pages/intuitions";
 import { groupPage } from "./pages/overview";
 import { overviewPage } from "./pages/theory-overview";
 import { theoryPage } from "./pages/theory";
+import { EDIT_KEY, editModeFrom } from "./edit/source-index";
 
 const { page, theory: theoryId, slug = "", group = "" } = document.body.dataset;
 const theory = theories.find((t) => t.id === theoryId);
@@ -59,3 +60,10 @@ switch (page) {
   default:
     homePage();
 }
+
+// 편집 모드 (R-5 FR-W-11): ?edit=1이면 켜고 이 브라우저에 기억, ?edit=0이면 끈다. 일반 방문자는 이 코드를 내려받지 않는다
+const editing = editModeFrom(location.search, localStorage.getItem(EDIT_KEY));
+if (editing) {
+  localStorage.setItem(EDIT_KEY, "1");
+  void import("./edit/edit-mode").then((m) => m.startEditMode());
+} else localStorage.removeItem(EDIT_KEY);

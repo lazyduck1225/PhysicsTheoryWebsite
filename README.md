@@ -17,6 +17,15 @@ npm run build    # 배포용 빌드 → dist/
 
 `main`에 푸시하면 GitHub Actions가 테스트 → 빌드 → GitHub Pages 배포를 한다. 테스트가 실패하면 배포되지 않는다.
 
+## 사이트에서 문장 고치기 (편집 모드, R-5 FR-W-11)
+
+1. 사이트 주소 끝에 `?edit=1`을 붙여 연다. 예: `https://lazyduck1225.github.io/PhysicsTheoryWebsite/?edit=1`. 이 브라우저에 기억되니 다른 페이지로 옮겨도 켜져 있다.
+2. 고칠 글 오른쪽 위의 연필(✎)을 누르면 GitHub 웹 편집기가 그 글이 있는 `content/` 파일의 그 줄로 열린다. 문장 앞부분이 복사돼 있으니 줄이 어긋나면 찾기(Ctrl/⌘+F)에 붙여 넣는다.
+3. 따옴표 안 글만 고친다(따옴표·쉼표는 그대로). `==형광펜==`, `**굵게**` 표시는 유지한다.
+4. "Commit changes…" → **Create a new branch for this commit and start a pull request** → "Propose changes" → "Create pull request". `main`에 바로 커밋하지 않는다(R-1 6절).
+5. PR에서 테스트(금지 표현·용어 등)가 돈다. 실행 요약에 AI 티 후보가 적힌다. 초록이면 머지한다.
+6. 끄기: 화면 아래 띠의 "편집 모드 끄기" 또는 `?edit=0`.
+
 ## 폴더
 
 | 위치 | 내용 |

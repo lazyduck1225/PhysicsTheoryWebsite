@@ -13,8 +13,9 @@ permissions:
   pages: write
   id-token: write
 
+# PR 실행(편집 모드로 만든 PR 포함, R-5 FR-W-11)은 PR마다 따로 묶는다. 배포 실행과 한 묶음이면 서로 취소한다
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -28,6 +29,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # AI 티 후보 (R-2 5-3절): 판단이 필요해 실패시키지 않고 PR 실행 요약에만 적는다
+      - name: AI 티 후보
+        if: github.event_name == 'pull_request'
+        run: |
+          { echo '### AI 티 후보 (R-2 5-3절, scripts/ai-tells.mjs)'; echo '```'; node scripts/ai-tells.mjs; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
