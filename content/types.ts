@@ -251,6 +251,8 @@ export interface TheoryGroup {
   id: string;
   /** Theory.group과 같은 이름 */
   name: string;
+  /** 제목 아래 머리 그림의 R-4 그림 ID (R-5 FR-X-08 0.25, R-6 C-29 ②). 예: "FIG-06" */
+  figure?: string;
   overview: Overview;
 }
 

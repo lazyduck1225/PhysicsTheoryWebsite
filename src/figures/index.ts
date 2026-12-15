@@ -2,6 +2,7 @@
 // 숫자는 src/physics에서 나온다 (CLAUDE.md 5절). 움직이지 않는 SVG: 움직임은 시뮬레이터가 맡는다.
 import { contract, gamma } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
+import { curvedGrid } from "./curved-grid";
 import { fix } from "../ui/num";
 
 /** 그림 ID와 쓰는 진술 (테스트가 R-4 4-1 표와 대조한다) */
@@ -12,6 +13,8 @@ export const FIGURES: Record<string, { claims: string[] }> = {
   "FIG-04": { claims: ["SR-H-04", "SR-H-01", "SR-H-06", "SR-H-12", "SR-H-14", "SR-H-09"] },
   // 홈 체험 무대 (src/figures/hero-clock.ts, R-5 FR-X-11)
   "FIG-05": { claims: ["SR-S-05", "SR-P-02", "SR-S-17"] },
+  // 상대성이론 개요 머리 그림 (src/figures/curved-grid.ts, R-5 FR-X-08, R-6 C-29 ②)
+  "FIG-06": { claims: ["SR-H-13", "SR-H-16"] },
 };
 
 /** "FIG-03@0.8"처럼 뒤에 속도를 붙일 수 있다. 모르는 ID면 null */
@@ -20,6 +23,7 @@ export function figure(spec: string): HTMLElement | null {
   if (id === "FIG-01") return chase();
   if (id === "FIG-02") return lightClock();
   if (id === "FIG-03") return trainTunnel(Number(arg ?? 0.8));
+  if (id === "FIG-06") return curvedGrid();
   return null;
 }
 
