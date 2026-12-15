@@ -10,9 +10,22 @@ export const groups: TheoryGroup[] = [
     overview: {
       lead: "아인슈타인이 내놓은 두 이론, 특수상대성이론과 일반상대성이론을 함께 부르는 이름입니다. 둘 다 시간과 공간이 누구에게나 똑같은 무대가 아니라는 데서 출발합니다.",
       facts: [
-        { label: "누가", value: "알베르트 아인슈타인" },
-        { label: "특수상대성이론", value: "1905년. 일정하게 움직이는 사람들의 시간과 공간" },
+        // 순서 (R-5 FR-X-08 0.27, 상현): 누가 → 일반상대성이론 → 특수상대성이론 → 바꾼 생각
+        {
+          label: "누가",
+          value: "알베르트 아인슈타인",
+          // 캡션은 R-4 SR-H-17, 출처·라이선스는 sources/sources.md P2
+          photo: {
+            image: "images/einstein-1947.jpg",
+            alt: "흰 머리가 부스스하고 콧수염이 있는 노년의 아인슈타인이 트위드 재킷을 입고 정면을 바라보는 흑백 초상 사진",
+            caption: "알베르트 아인슈타인, 1947년",
+            credit: "Orren Jack Turner",
+            license: "퍼블릭 도메인(미국)",
+            source: "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head.jpg",
+          },
+        },
         { label: "일반상대성이론", value: "1915년. 중력과 가속까지" },
+        { label: "특수상대성이론", value: "1905년. 일정하게 움직이는 사람들의 시간과 공간" },
         { label: "바꾼 생각", value: "시간과 공간은 따로 있는 무대가 아니라 하나로 묶인 시공간" },
       ],
       sections: [

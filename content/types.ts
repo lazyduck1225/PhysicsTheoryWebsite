@@ -227,12 +227,19 @@ export interface Theory {
   principles: Record<string, string>;
 }
 
+/** 사실 칸 하나. photo는 "누가" 칸의 인물 사진 (R-2 CW-65, R-6 C-49). 파일은 public/ 아래 */
+export interface Fact {
+  label: string;
+  value: string;
+  photo?: { image: string; alt: string; caption: string; credit: string; license: string; source: string };
+}
+
 /** 개요 페이지 (R-5 FR-X-08·09). 묶음 개요와 이론 개요가 같은 모양을 쓴다 */
 export interface Overview {
   /** 페이지 첫머리 한두 문장 */
   lead: string;
   /** 사실 칸: 이론 첫 화면 "이 이론은"과 개요 머리에 함께 쓴다 */
-  facts: { label: string; value: string }[];
+  facts: Fact[];
   sections: OverviewSection[];
 }
 
