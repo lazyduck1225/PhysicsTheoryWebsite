@@ -1,4 +1,4 @@
-// 비교 그림 4개 (1장 섹션 1·2, 2장 섹션 1, 4장 섹션 2). SIM 번호 없이 한 섹션의 실험 하나만 보여 주는 작은 그림이다.
+// 비교 그림 5개 (1장 섹션 1·2·3, 2장 섹션 1, 4장 섹션 2). SIM 번호 없이 한 섹션의 실험 하나만 보여 주는 작은 그림이다.
 // 1·2장 그림은 일상 속도라 상대론 효과가 보이지 않는다 (그림이 다루는 것도 그 점). 4장 그림만 γ를 쓴다 (src/physics).
 import { contract, gamma } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
@@ -7,6 +7,7 @@ import { cell, type Frame, label, line, makeFrame, slider, toggle } from "./fram
 
 /** 비교 그림 이름에 맞는 그림. 모르는 이름이면 null */
 export function compare(spec: string): HTMLElement | null {
+  if (spec.includes("두 자로 잰 컵의 자리")) return cupRulers();
   if (spec.includes("돌이 떨어지는 길")) return stoneDrop();
   if (spec.includes("공 던지기")) return ballToss();
   if (spec.includes("두 도시의 시계")) return twoCities();
@@ -22,6 +23,64 @@ function train(f: Frame, x: number, y: number, w: number, hgt = 44): void {
     s("rect", { x, y, width: w, height: hgt, rx: 6, class: "fill-train", opacity: 0.85 }),
     s("rect", { x: x + w / 2 - 14, y: y + 8, width: 28, height: 16, rx: 3, class: "fill-surface" }),
   );
+}
+
+// 1장 섹션 1 (R-4 SR-S-52): 같은 컵의 자리를 승객의 자와 승강장의 자로 잰다. 0을 어디 두느냐만 다르다.
+// 일상 속도(초속 10 m)라 상대론 효과는 없다. 숫자는 그냥 더하기(50 + 이동 거리 + 2)로 충분하다.
+function cupRulers(): HTMLElement {
+  const SEAT0 = 50; // 처음 승객 자리 (승강장 0에서 m)
+  const CUP = 2; // 승객 자리에서 컵까지 (m)
+  const RUN = 3; // 재생 한 번 = 3초
+  const SPEED = 10; // 출발하면 초속 10 m
+  const PX = 6.5; // 1 m = 6.5 px
+  const X0 = 30; // 승강장 0의 화면 위치
+  const X = (m: number) => X0 + m * PX;
+  return makeFrame({
+    title: "두 자로 잰 컵의 자리: 승객의 자와 승강장의 자",
+    W: 640,
+    H: 250,
+    play: { rate: 0.5, tMax: 1 },
+    opt: { go: false },
+    draw: (f) => {
+      const go = !!f.opt.go;
+      const sec = f.t * RUN;
+      const seat = SEAT0 + (go ? SPEED * sec : 0);
+      const cupGround = seat + CUP;
+      // 기차와 승객의 자 (기차에 붙어 같이 간다)
+      const ty = 60;
+      f.svg.append(s("rect", { x: X(seat - 12), y: ty, width: 26 * PX, height: 50, rx: 6, class: "fill-train", opacity: 0.25 }));
+      f.svg.append(line(X(seat - 10), ty + 70, X(seat + 12), ty + 70, "stroke-train", 2));
+      for (let m = -10; m <= 12; m += 2) {
+        f.svg.append(line(X(seat + m), ty + 64, X(seat + m), ty + 76, "stroke-train", 2));
+        if (m % 10 === 0 || m === CUP) f.svg.append(label(X(seat + m), ty + 92, `${m}`, "small", "middle"));
+      }
+      f.svg.append(
+        label(X(seat - 10), ty - 10, "승객의 자 (0 = 승객 자리)", "small"),
+        s("circle", { cx: X(seat), cy: ty + 32, r: 9, class: "fill-muted" }),
+        s("rect", { x: X(cupGround) - 6, y: ty + 26, width: 12, height: 16, rx: 2, class: "fill-accent" }),
+      );
+      // 승강장과 승강장의 자 (땅에 붙어 있다)
+      const gy = 200;
+      f.svg.append(line(X0 - 20, gy, 630, gy, "stroke-ground", 3));
+      for (let m = 0; m <= 90; m += 10) {
+        f.svg.append(line(X(m), gy - 8, X(m), gy + 8, "stroke-ground", 2), label(X(m), gy + 26, `${m}`, "small", "middle"));
+      }
+      f.svg.append(
+        label(X0 + 16, gy - 16, "승강장의 자 (0 = 서 있는 사람 발밑)", "small"),
+        s("rect", { x: X0 - 6, y: gy - 44, width: 12, height: 34, rx: 4, class: "fill-ground" }),
+        line(X(cupGround), ty + 44, X(cupGround), gy, "stroke-line", 1),
+      );
+      f.readout.replaceChildren(
+        cell("시간", `${fix(sec, 1)}초`),
+        cell("승객이 잰 컵 자리", `앞으로 ${CUP} m`),
+        cell("승강장에서 잰 컵 자리", `앞으로 ${fix(cupGround, 0)} m`),
+      );
+    },
+    extra: (f) => [
+      h("div", { class: "btn-row" }, toggle("기차 출발 (초속 10 m)", f, "go", () => (f.t = 0))),
+      h("p", { class: "muted" }, "두 숫자는 둘 다 맞습니다. 0을 어디에 두었는지만 다릅니다."),
+    ],
+  }).root;
 }
 
 // 1장 섹션 1: 같은 돌의 길을 승객과 땅이 따로 잰다.

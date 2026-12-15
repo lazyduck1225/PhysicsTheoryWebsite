@@ -36,7 +36,7 @@ function wrap(svgEl: SVGElement, caption: string, id: string): HTMLElement {
   return h("figure", { class: "fig", "data-fig": id }, svgEl, h("figcaption", {}, caption));
 }
 
-// FIG-01 1장 3절: 공은 쫓아가며 재면 덜 빠르게 재지고, 빛은 쫓아가며 재도 c다.
+// FIG-01 1장 4절: 공은 쫓아가며 재면 덜 빠르게 재지고, 빛은 쫓아가며 재도 c다.
 function chase(): HTMLElement {
   const row = (y: number, what: "공" | "빛"): SVGElement[] => {
     const light = what === "빛";
