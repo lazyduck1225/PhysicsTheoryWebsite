@@ -36,7 +36,6 @@ npm run build    # 배포용 빌드 → dist/
 | `content/site.ts` | 사이트 이름과 홈 문구 |
 | `content/<이론>/` | 뼈대 문장·조각·용어·챕터·수식 데이터. 새 이론은 폴더 하나 + `content/theories.ts`에 한 줄 |
 | `tests/` | 자동 테스트. 기대값은 `docs/formula-map.md` 8절 |
-| `public/prototype/` | 기획 단계의 단일 HTML 프로토타입 (원본 그대로) |
 | `scripts/ai-tells.mjs` | 원고의 AI 티 후보 찾기 (R-2 5-3절) |
 | `docs/` | 기획안, 화면, 사이트맵, 수식 지도, 아키텍처(`architecture.md`) |
 | `docs/rules/` | **규칙 문서.** 제작의 단일 기준. 목록과 변경 절차는 `CLAUDE.md` |
