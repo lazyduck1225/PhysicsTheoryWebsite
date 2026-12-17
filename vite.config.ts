@@ -25,11 +25,11 @@ function pages(): Page[] {
   // { path: "about/", title: `검증 방식 · ${SITE}`, data: { page: "about" } }
   // 찾을 수 없음 (FR-W-08): GitHub Pages가 배포 폴더 맨 위 404.html을 내준다
   const out: Page[] = [{ path: "404.html", title: `찾을 수 없음 · ${SITE}`, data: { page: "notfound" } }];
-  // 묶음 개요 (FR-X-08)
   // 사이트 층 모음 페이지 (R-5 FR-X-12): 모든 이론의 것을 이론별로
   out.push({ path: "formulas/", title: `수식집 · ${SITE}`, data: { page: "site-formulas" } });
   out.push({ path: "glossary/", title: `용어집 · ${SITE}`, data: { page: "site-glossary" } });
   out.push({ path: "intuitions/", title: `직관 모음 · ${SITE}`, data: { page: "site-intuitions" } });
+  // 묶음 개요 (FR-X-08)
   for (const g of groups) out.push({ path: `${g.id}/`, title: `${g.name} 개요 · ${SITE}`, data: { page: "group", group: g.id } });
   for (const t of theories) {
     const th = { theory: t.id };
