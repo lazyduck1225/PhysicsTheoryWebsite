@@ -49,7 +49,6 @@
 | `content/theories.ts` | 사이트에 실린 이론 목록 |
 | `tests/` | 자동 테스트 |
 | `public/images/` | 사진(출처는 `sources/`) |
-| `public/prototype/` | 기획 단계 프로토타입 원본. 새 구조로 옮기면서 참고만 한다 |
 | `scripts/ai-tells.mjs` | 원고 AI 티 후보 찾기 (R-2 5-3절). CI 실행 요약에 적힌다 |
 | `docs/` | 기획·화면·사이트맵·수식 지도·이 문서 |
 | `docs/rules/` | 규칙 문서 (작성 규칙, 용어집, 이론 정의서, 개발 요건, 디자인 시스템, 검증). 목록은 `CLAUDE.md` |
