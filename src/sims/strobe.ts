@@ -10,24 +10,28 @@ export interface Hole {
   h: number;
 }
 
-/** 옆에서 본 기차의 윤곽: 뒤끝 x1, 앞코 끝 x2, 지붕 y1, 바닥 y2 */
-export function trainPath(x1: number, x2: number, y1: number, y2: number): string {
-  const [w, hgt] = [x2 - x1, y2 - y1];
+/**
+ * 옆에서 본 기차의 윤곽: 뒤끝 x1, 앞코 끝 x2, 지붕 y1, 바닥 y2.
+ * rest = 멈춰 있을 때의 길이. 짧게 재진 기차는 멈춘 윤곽을 가로로만 줄인다 (R-4 FIG-10: 앞코도 같은 비율).
+ */
+export function trainPath(x1: number, x2: number, y1: number, y2: number, rest = x2 - x1): string {
+  const [w, hgt] = [rest, y2 - y1];
+  const X = (d: number): number => x1 + (d * (x2 - x1)) / rest;
   const r = Math.min(8, w / 6, hgt / 4);
   const nose = Math.min(hgt * 0.55, w * 0.4);
   const drop = Math.min(hgt * 0.68, nose * 2.2); // 앞코가 내려오는 높이. 키 큰 기차가 종 모양이 되지 않게
-  return `M${x1},${y2} V${y1 + r} Q${x1},${y1} ${x1 + r},${y1} H${x2 - nose} Q${x2 - nose * 0.1},${y1 + drop * 0.06} ${x2},${y1 + drop} V${y2}Z`;
+  return `M${x1},${y2} V${y1 + r} Q${x1},${y1} ${X(r)},${y1} H${X(w - nose)} Q${X(w - nose * 0.1)},${y1 + drop * 0.06} ${x2},${y1 + drop} V${y2}Z`;
 }
 
 const hole = (b: Hole): string => `M${b.x},${b.y} V${b.y + b.h} H${b.x + b.w} V${b.y}Z`;
 
 /** 지금의 기차: 꽉 찬 면. holes는 뚫린 창 */
-export const trainNow = (x1: number, x2: number, y1: number, y2: number, holes: Hole[] = []): SVGPathElement =>
-  s("path", { d: trainPath(x1, x2, y1, y2) + holes.map(hole).join(""), class: "fill-train", "fill-rule": "evenodd" });
+export const trainNow = (x1: number, x2: number, y1: number, y2: number, holes: Hole[] = [], rest?: number): SVGPathElement =>
+  s("path", { d: trainPath(x1, x2, y1, y2, rest) + holes.map(hole).join(""), class: "fill-train", "fill-rule": "evenodd" });
 
 /** 지난 자리의 기차: 윤곽선. age 0(방금) ~ 1(가장 오래됨) */
-export const trainPast = (x1: number, x2: number, y1: number, y2: number, age: number): SVGPathElement =>
-  s("path", { d: trainPath(x1, x2, y1, y2), fill: "none", class: "stroke-train", "stroke-width": 1.5, opacity: past(age) });
+export const trainPast = (x1: number, x2: number, y1: number, y2: number, age: number, rest?: number): SVGPathElement =>
+  s("path", { d: trainPath(x1, x2, y1, y2, rest), fill: "none", class: "stroke-train", "stroke-width": 1.5, opacity: past(age) });
 
 const past = (age: number): number => 0.5 - 0.35 * Math.max(0, Math.min(1, age));
 

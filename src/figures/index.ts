@@ -133,7 +133,7 @@ function trainTunnel(v: number): HTMLElement {
     const k = narrow ? 3.2 : 4.4; // 1 m의 크기 (px)
     return [
     text(0, y - 12, head, "fig-head"),
-    trainNow(0, len * k, y, y + 34),
+    trainNow(0, len * k, y, y + 34, [], L0 * k),
     text((len * k) / 2, y + 22, `${fix(len, 0)} m`, "fig-on", "middle"),
     narrow ? text(0, y + 54, note, "fig-result") : text(len * k + 12, y + 22, note, "fig-result"),
     ];

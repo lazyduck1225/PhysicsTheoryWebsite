@@ -70,14 +70,14 @@ function tunnelPlace(f: Frame): { front: number; trainLen: number; entrance: num
   return { front: 200, trainLen: TRAIN, entrance, tunnelLen, handle: entrance + tunnelLen / 2, time: (m) => ((m - tunnelLen / 2 - a) / (b - a)) * T };
 }
 
-/** 앞코까지가 기차 길이다: 앞코 끝 = front. 창문도 같은 비율로 짧아진다. past = 지난 자리의 앞코 끝들 (R-6 DS-46) */
+/** 앞코까지가 기차 길이다: 앞코 끝 = front. 창문과 앞코도 같은 비율로 짧아진다. past = 지난 자리의 앞코 끝들 (R-6 DS-46) */
 function drawTrain(f: Frame, front: number, len: number, past: number[] = []): void {
   const k = PX(f);
   const [y1, y2] = [96, 148];
-  for (const p of past) f.svg.append(trainPast((p - len) * k, p * k, y1, y2, (front - p) / 185));
+  for (const p of past) f.svg.append(trainPast((p - len) * k, p * k, y1, y2, (front - p) / 185, TRAIN * k));
   const x = (r: number) => (front - len + len * r) * k;
   const holes: Hole[] = [0.07, 0.24, 0.41, 0.58].map((r) => ({ x: x(r), y: y1 + 12, w: len * 0.11 * k, h: 16 }));
-  f.svg.append(trainNow((front - len) * k, front * k, y1, y2, holes));
+  f.svg.append(trainNow((front - len) * k, front * k, y1, y2, holes, TRAIN * k));
 }
 
 /** 재생 시작부터 지금까지 같은 간격(장면 시간 1)으로 찍은 시각들 */

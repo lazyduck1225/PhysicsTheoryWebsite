@@ -34,6 +34,7 @@ function clocks(simplified?: string[]): HTMLElement {
     play: { rate: 2, tMax: T_END, start: T_END },
     legend: ["ground", "train", "light"],
     legendNames: { ground: "땅의 빛시계", train: "기차의 빛시계", light: "빛이 간 길 (고리 하나에 1초)" },
+    note: "움직이는 쪽은 폭도 짧게 재지지만, 이 그림에서는 그대로 그렸습니다. 시계가 가는 빠르기에는 영향이 없습니다.",
     simplified,
     grab: {
       at: (f) => {

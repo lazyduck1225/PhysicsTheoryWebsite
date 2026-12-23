@@ -56,7 +56,6 @@ const chase: Scene = {
 
 // 2장: 양 끝에 동시에 친 번개, 앞으로 가는 승객 (FIG-08). 길이 1 = 기차 반 길이, 땅의 시계
 const X2 = (f: Frame, x: number) => f.W / 2 + x * (f.compact ? 100 : 180);
-const V2 = 0.15;
 const bolts: Scene = {
   H: 230,
   compact: { H: 230 },
@@ -65,9 +64,10 @@ const bolts: Scene = {
   max: 0.5,
   play: { rate: 0.45, tMax: 2, start: 0.72 },
   grab: {
-    at: (f) => [X2(f, Math.max(V2, f.v) * f.t), 96],
-    to: (f, x) => f.toT((x - X2(f, 0)) / (X2(f, 1) - X2(f, 0)) / Math.max(V2, f.v)),
-    hint: "승객을 옆으로 끌거나 재생을 누르면 시간이 흐릅니다.",
+    // 앞쪽 빛은 기차 속도와 관계없이 늘 같은 빠르기로 온다. 그래서 멈춘 기차에서도 손잡이가 된다
+    at: (f) => [X2(f, 1 - f.t), 132],
+    to: (f, x) => f.toT(1 - (x - X2(f, 0)) / (X2(f, 1) - X2(f, 0))),
+    hint: "앞쪽 번개의 빛을 옆으로 끌거나 재생을 누르면 시간이 흐릅니다.",
   },
   draw: (f) => {
     const v = f.v;
@@ -84,12 +84,12 @@ const bolts: Scene = {
       const x = X2(f, side);
       f.svg.append(s("path", { d: `M${x + 5},58 l-12,26 h9 l-7,28 l18,-34 h-9 l7,-20Z`, class: "fill-accent", opacity: 0.9 }));
       const lx = side * (1 - t);
-      if (Math.abs(lx) <= 1.7) f.svg.append(line(x, 132, X2(f, lx), 132, "stroke-light", 2.5), s("circle", { cx: X2(f, lx), cy: 132, r: 7, class: "fill-light" }));
+      f.svg.append(line(x, 132, X2(f, lx), 132, "stroke-light", 2.5), s("circle", { cx: X2(f, lx), cy: 132, r: 7, class: "fill-light" }));
     }
     // 한가운데 승객
     const cx = X2(f, px);
     f.svg.append(s("circle", { cx, cy: 96, r: 8, class: "fill-ink" }), line(cx, 104, cx, 124, "stroke-ink", 5), line(X2(f, 0), road, X2(f, 0), road + 10, "stroke-ground", 3));
-    const say = t < front ? "번개는 동시에 쳤습니다. 빛이 오는 중입니다." : t < back ? "앞쪽 빛이 승객에게 먼저 닿았습니다." : "뒤쪽 빛도 닿았습니다.";
+    const say = t >= back && v === 0 ? "두 빛이 동시에 닿았습니다." : t < front ? "번개는 동시에 쳤습니다. 빛이 오는 중입니다." : t < back ? "앞쪽 빛이 승객에게 먼저 닿았습니다." : "뒤쪽 빛도 닿았습니다.";
     f.svg.append(put(f, f.W / 2, 32, say, "", "middle"), put(f, X2(f, 0), road + 28, "땅에서 잰 한가운데"));
   },
 };
@@ -147,8 +147,8 @@ const shorter: Scene = {
     f.svg.append(line(0, y + 72, f.W, y + 72, "stroke-ink", 2));
     f.svg.append(
       s("path", { d: trainPath(x0, x0 + L, y, y + 71), class: "ghost-body" }),
-      // 창문도 같은 비율로 짧아진다
-      trainNow(x0, x0 + len, y, y + 71, [0.06, 0.21, 0.36, 0.51, 0.66].map((r) => ({ x: x0 + len * r, y: y + 16, w: len * 0.1, h: 20 }))),
+      // 창문과 앞코도 같은 비율로 짧아진다
+      trainNow(x0, x0 + len, y, y + 71, [0.06, 0.21, 0.36, 0.51, 0.66].map((r) => ({ x: x0 + len * r, y: y + 16, w: len * 0.1, h: 20 })), L),
     );
     f.svg.append(
       put(f, x0, 34, "점선은 멈춰 있을 때의 기차", "small", "start"),
@@ -194,9 +194,10 @@ const shear: Scene = {
       const e = lorentzInverse(t1, x1, f.v);
       return at(e.x, e.t);
     };
+    // 땅의 눈금처럼 시각과 거리가 0 이상인 칸만 그린다
     for (let n = 0; n <= 24; n += 2) {
-      seg(P(-60, n), P(60, n), "stroke-train", n ? 1.2 : 3.5, n ? 0.75 : 1);
-      seg(P(n, -60), P(n, 60), "stroke-train", n ? 1.2 : 3.5, n ? 0.75 : 1);
+      seg(P(0, n), P(60, n), "stroke-train", n ? 1.2 : 3.5, n ? 0.75 : 1);
+      seg(P(n, 0), P(n, 60), "stroke-train", n ? 1.2 : 3.5, n ? 0.75 : 1);
     }
     seg(at(0, 0), at(N, N), "stroke-light", 3.5);
     const [lx, ly] = at(7.2, 7.2);
@@ -259,14 +260,17 @@ const wall: Scene = {
     const tall = 196;
     const E = (v: number) => (gammaMinusOne(v) / gammaMinusOne(0.99)) * tall;
     const x = x0 + f.v * w;
+    // 자리는 물체의 앞끝으로 잰다: 벽은 물체의 반폭만큼 앞에 있어, 0.99c에서도 물체가 벽에 닿지 않는다
+    const R = 11;
+    const wallX = x0 + w + R + 2.5;
     const pts: string[] = [];
     for (let k = 0; k <= 200; k++) pts.push(`${x0 + (k / 200) * f.v * w},${base - E((k / 200) * f.v)}`);
     f.svg.append(
-      line(x0, base, x0 + w, base, "stroke-muted", 1),
-      line(x0 + w, 24, x0 + w, 276, "stroke-light", 5),
-      put(f, x0 + w - 12, 36, "빛의 속도", "", "end"),
+      line(x0, base, wallX, base, "stroke-muted", 1),
+      line(wallX, 24, wallX, 276, "stroke-light", 5),
+      put(f, wallX - 12, 36, "빛의 속도", "", "end"),
       s("polyline", { points: pts.join(" "), fill: "none", class: "stroke-train", "stroke-width": 2, opacity: 0.6 }),
-      s("rect", { x: x - 11, y: base - E(f.v), width: 22, height: E(f.v), class: "fill-train" }),
+      s("rect", { x: x - R, y: base - E(f.v), width: 2 * R, height: E(f.v), class: "fill-train" }),
       s("circle", { cx: x, cy: 252, r: 10, class: "fill-ink" }),
       put(f, x - (E(f.v) > tall - 40 ? 18 : -11), Math.max(66, base - E(f.v) - 10), "움직임의 에너지", "", "end"),
     );
