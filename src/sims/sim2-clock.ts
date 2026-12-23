@@ -4,6 +4,7 @@ import { dilate, gamma, lightClock } from "../physics/special-relativity";
 import { s } from "../ui/dom";
 import { fix, plain } from "../ui/num";
 import { cell, type Frame, line, makeFrame, put } from "./frame";
+import { clockFrame, clockPast, lightNow, lightPast, tick, trainNow, trainPast } from "./strobe";
 
 const C_MS = 299792458;
 
@@ -17,7 +18,7 @@ const T_END = 10; // 보는 사람의 시계로 10초
 /** 장면 배치. 가로와 세로가 같은 눈금이라 화면의 비스듬한 길 : 곧은 길이 그대로 γ : 1이다 (R-5 FR-S-17) */
 function place(f: Frame): { k: number; restX: number; restTop: number; top: number; x: (run: number) => number; dir: 1 | -1; x0: number } {
   const dir = f.observer === "ground" ? 1 : -1; // 승객 기준이면 땅의 시계가 뒤로 간다
-  const [k, restX, restTop, top, from] = f.compact ? [29, 34, 34, 204, 26] : [44, 60, 48, 48, 180];
+  const [k, restX, restTop, top, from] = f.compact ? [29, 34, 34, 204, 26] : [44, 60, 48, 48, 160];
   const x0 = dir === 1 ? from : from + T_END * k;
   return { k, restX, restTop, top, dir, x0, x: (run) => x0 + dir * run * k };
 }
@@ -26,13 +27,13 @@ function clocks(simplified?: string[]): HTMLElement {
   return makeFrame({
     title: "빛시계 두 개 (SIM-2)",
     W: 640,
-    H: 286,
-    compact: { H: 362 },
+    H: 292,
+    compact: { H: 372 },
     speed: { v0: 0.6, max: 0.99 },
     observer: { ground: "땅", train: "승객" },
     play: { rate: 2, tMax: T_END, start: T_END },
     legend: ["ground", "train", "light"],
-    legendNames: { ground: "땅의 빛시계", train: "기차의 빛시계", light: "빛이 간 길 (점 하나에 1초)" },
+    legendNames: { ground: "땅의 빛시계", train: "기차의 빛시계", light: "빛이 간 길 (고리 하나에 1초)" },
     simplified,
     grab: {
       at: (f) => {
@@ -65,13 +66,11 @@ function draw(f: Frame): void {
 
   // 보는 사람 곁에 멈춰 있는 시계
   const rest = lightClock(0, f.t, MIRROR);
-  mirrors(f, restX, restTop, k, me);
-  f.svg.append(
-    line(restX, restTop, restX, restTop + MIRROR * k, "stroke-light", 1.5),
-    s("circle", { cx: restX, cy: restTop + (MIRROR - rest.height) * k, r: 6, class: "fill-light" }),
-  );
+  body(f, restX, restTop, k, me);
+  for (let t = 0; t <= f.t - 0.1; t++) f.svg.append(lightPast(restX, restTop + (MIRROR - lightClock(0, t, MIRROR).height) * k));
+  f.svg.append(lightNow(restX, restTop + (MIRROR - rest.height) * k));
   if (f.compact) f.svg.append(put(f, restX + 34, restTop + 40, name[me], "", "start"), put(f, restX + 34, restTop + 62, `${fix(rest.own, 1)}초`, "num", "start"), put(f, restX + 34, restTop + 84, "빛이 곧게 오르내립니다", "small", "start"));
-  else f.svg.append(put(f, 8, restTop - 16, `${name[me]} ${fix(rest.own, 1)}초`, "", "start"), put(f, 8, restTop + MIRROR * k + 34, `거울 사이 ${MIRROR}칸`, "small", "start"));
+  else f.svg.append(put(f, 8, restTop - 24, `${name[me]} ${fix(rest.own, 1)}초`, "", "start"), put(f, 8, restTop + MIRROR * k + 44, `거울 사이 ${MIRROR}칸`, "small", "start"));
 
   // 나에 대해 움직이는 시계: 10초 동안 갈 길을 먼저 옅게 깔아 둔다. 멈춰 있어도 속도를 바꾸면 이 길이 바뀐다 (FR-S-15)
   const zigzag = (until: number) => {
@@ -83,20 +82,20 @@ function draw(f: Frame): void {
   };
   f.svg.append(s("polyline", { points: zigzag(T_END), fill: "none", class: "stroke-light ghost", "stroke-width": 1.5 }));
   if (f.t < T_END) {
-    const g = s("g", { class: "ghost" });
-    f.svg.append(g);
-    mirrors(f, x(f.v * T_END), top, k, other, g);
+    f.svg.append(past(f, x(f.v * T_END), top, k, other, 0.6));
   }
-  f.svg.append(s("polyline", { points: zigzag(f.t), fill: "none", class: "stroke-light", "stroke-width": 2.5 }));
-  // 보는 사람의 시계로 1초마다 점: 간격이 늘 한 칸이라 빛의 속도가 그대로라는 것이 보인다 (SR-P-02)
-  for (let t = 1; t <= f.t + 1e-9; t++) f.svg.append(s("circle", { cx: x(f.v * t), cy: Y(lightClock(f.v, t, MIRROR).height), r: 2.5, class: "fill-light" }));
+  // 연속 사진: 보는 사람의 시계로 1초마다 찍힌 자리 (R-6 DS-46)
+  for (let t = 0; t <= f.t - 0.1; t++) f.svg.append(past(f, x(f.v * t), top, k, other, (f.t - t) / T_END), tick(x(f.v * t), bottom + 20));
   const cx = x(now.run);
-  mirrors(f, cx, top, k, other);
+  body(f, cx, top, k, other);
+  f.svg.append(s("polyline", { points: zigzag(f.t), fill: "none", class: "stroke-light", "stroke-width": 1.5 }));
+  // 보는 사람의 시계로 1초마다 고리: 간격이 늘 한 칸이라 빛의 속도가 그대로라는 것이 보인다 (SR-P-02)
+  for (let t = 0; t <= f.t - 0.1; t++) f.svg.append(lightPast(x(f.v * t), Y(lightClock(f.v, t, MIRROR).height)));
   f.svg.append(
-    s("circle", { cx, cy: Y(now.height), r: 6, class: "fill-light" }),
-    put(f, cx, top - 16, `${name[other]} ${fix(now.own, 1)}초`, "", "middle"),
-    line(x(0), bottom + 14, cx, bottom + 14, `stroke-${other}`, 2),
-    put(f, (x(0) + cx) / 2, bottom + 34, `옆으로 ${fix(now.run, 1)}칸`, "small", "middle"),
+    lightNow(cx, Y(now.height)),
+    put(f, cx, top - 24, `${name[other]} ${fix(now.own, 1)}초`, "", "middle"),
+    tick(cx, bottom + 20, true),
+    put(f, (x(0) + cx) / 2, bottom + 44, `옆으로 ${fix(now.run, 1)}칸`, "small", "middle"),
   );
 
   const ground = me === "ground" ? rest.own : now.own;
@@ -110,10 +109,22 @@ function draw(f: Frame): void {
   );
 }
 
-/** 위아래 거울 한 쌍 */
-function mirrors(f: Frame, x: number, top: number, k: number, who: "ground" | "train", into: SVGElement = f.svg): void {
-  const w = f.compact ? 13 : 18;
-  for (const y of [top, top + MIRROR * k]) into.append(line(x - w, y, x + w, y, `stroke-${who}`, 4));
+/** 시계 폭과 기차 반 길이. 길이 수축은 이 장면에 그리지 않는다 (3장 단순화한 점) */
+const size = (f: Frame) => (f.compact ? { w: 13, half: 25 } : { w: 18, half: 42 });
+
+/** 지금의 시계: 기차의 시계는 기차 창 안에, 땅의 시계는 기둥 사이에 */
+function body(f: Frame, x: number, top: number, k: number, who: "ground" | "train"): void {
+  const { w, half } = size(f);
+  const bottom = top + MIRROR * k;
+  if (who === "train") f.svg.append(trainNow(x - half, x + half, top - 16, bottom + 14, [{ x: x - w, y: top - 5, w: 2 * w, h: MIRROR * k + 10 }]));
+  f.svg.append(clockFrame(x, top, bottom, w, who, who === "ground"));
+}
+
+/** 지난 자리의 시계 */
+function past(f: Frame, x: number, top: number, k: number, who: "ground" | "train", age: number): SVGElement {
+  const { w, half } = size(f);
+  const bottom = top + MIRROR * k;
+  return who === "train" ? trainPast(x - half, x + half, top - 16, bottom + 14, age) : clockPast(x, top, bottom, w, age);
 }
 
 /** 3장 뮤온: 하늘 10 km에서 생겨 v로 내려온다. 땅에서 재면 수명이 γ배 */

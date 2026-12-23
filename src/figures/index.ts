@@ -1,5 +1,6 @@
 // 설명 그림 (R-5 FR-P-10, R-6 C-29). 그림은 R-4 4-1 대응표의 진술을 그린다. 새 진술을 넣지 않는다.
 // 숫자는 src/physics에서 나온다 (CLAUDE.md 5절). 움직이지 않는 SVG: 움직임은 시뮬레이터가 맡는다.
+import { trainNow } from "../sims/strobe";
 import { contract, gamma } from "../physics/special-relativity";
 import { h, NARROW, s } from "../ui/dom";
 import { curvedGrid } from "./curved-grid";
@@ -98,7 +99,7 @@ function lightClock(): HTMLElement {
   const rx = narrow ? 4 : 40; // 기차 상자
   const L = [
     text(0, 16, "기차 안에서 재면", "fig-head"),
-    s("rect", { x: rx, y: top - 6, width: 64, height: t0 * u + 12, fill: "none", class: "stroke-train", "stroke-width": 2 }),
+    trainNow(rx, rx + 66, top - 9, base + 9, [{ x: rx + 14, y: top - 2, w: 36, h: t0 * u + 4 }]),
     s("line", { x1: rx + 32, y1: base, x2: rx + 32, y2: top, class: "stroke-light", "stroke-width": 3 }),
     text(rx + 74, top + (t0 * u) / 2 + 4, `${fix(t0, 0)}칸`, "fig-num"),
     text(rx + 32, base + 28, `${fix(t0, 0)}초`, "fig-result", "middle"),
@@ -132,7 +133,7 @@ function trainTunnel(v: number): HTMLElement {
     const k = narrow ? 3.2 : 4.4; // 1 m의 크기 (px)
     return [
     text(0, y - 12, head, "fig-head"),
-    s("rect", { x: 0, y, width: len * k, height: 34, class: "fill-train" }),
+    trainNow(0, len * k, y, y + 34),
     text((len * k) / 2, y + 22, `${fix(len, 0)} m`, "fig-on", "middle"),
     narrow ? text(0, y + 54, note, "fig-result") : text(len * k + 12, y + 22, note, "fig-result"),
     ];

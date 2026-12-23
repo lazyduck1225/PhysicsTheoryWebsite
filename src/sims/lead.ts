@@ -4,6 +4,7 @@ import type { Chapter } from "../../content/types";
 import { add, contract, gammaMinusOne, lorentzInverse, proper } from "../physics/special-relativity";
 import { s } from "../ui/dom";
 import { type Frame, type FrameOpts, label, line, makeFrame, put } from "./frame";
+import { trainNow, trainPast, trainPath } from "./strobe";
 
 type Scene = Pick<FrameOpts, "compact" | "draw" | "grab" | "play"> & { H: number; who: string; v0: number; max: number };
 
@@ -14,12 +15,6 @@ function arrow(f: Frame, x1: number, x2: number, y: number, cls: string): void {
   const color = cls.replace("stroke-", "fill-");
   const head = Math.min(14, Math.max(0, x2 - x1));
   f.svg.append(line(x1, y, x2 - head, y, cls, 5), s("path", { d: `M${x2},${y} l${-head},-9 v18Z`, class: color }));
-}
-
-/** 옆에서 본 기차. 앞코 끝 = x2 */
-function train(f: Frame, x1: number, x2: number, y: number, hgt: number, cls = "fill-train"): void {
-  const nose = Math.min(16, (x2 - x1) / 3);
-  f.svg.append(s("path", { d: `M${x1},${y} H${x2 - nose} L${x2},${y + hgt / 2} V${y + hgt} H${x1}Z`, class: cls }));
 }
 
 /** 시계 하나: 한 바퀴가 12초 */
@@ -80,10 +75,11 @@ const bolts: Scene = {
     const px = v * t;
     const [front, back] = [1 / (1 + v), 1 / (1 - v)];
     const road = 150;
-    const k = X2(f, 1) - X2(f, 0);
     f.svg.append(line(0, road, f.W, road, "stroke-ink", 2));
     // 기차: 번개가 친 순간 양 끝이 ±1에 있었다
-    f.svg.append(s("rect", { x: X2(f, px - 1), y: 112, width: 2 * k, height: road - 112, class: "fill-train", opacity: 0.35 }));
+    // 연속 사진 (R-6 DS-46): 땅의 시계로 0.25마다 찍힌 자리는 선으로 남는다
+    if (v > 0) for (let q = 0; q < t - 0.05; q += 0.25) f.svg.append(trainPast(X2(f, v * q - 1), X2(f, v * q + 1), 112, road, (t - q) / 2));
+    f.svg.append(s("path", { d: trainPath(X2(f, px - 1), X2(f, px + 1), 112, road), class: "fill-train", opacity: 0.35 }));
     for (const side of [-1, 1]) {
       const x = X2(f, side);
       f.svg.append(s("path", { d: `M${x + 5},58 l-12,26 h9 l-7,28 l18,-34 h-9 l7,-20Z`, class: "fill-accent", opacity: 0.9 }));
@@ -120,10 +116,13 @@ const clocks: Scene = {
     f.svg.append(line(0, road, f.W, road, "stroke-ink", 2));
     dial(f, X3(f, 0, 0), 74, 46, f.t, "ground");
     f.svg.append(put(f, X3(f, 0, 0) + 60, 70, "땅의 시계", "", "start"));
-    if (f.t < SEC) f.svg.append(s("rect", { x: far - 52, y: 172, width: 104, height: 100, fill: "none", class: "stroke-line", "stroke-width": 2 }));
-    f.svg.append(s("rect", { x: x - 52, y: 172, width: 104, height: 100, class: "fill-train", opacity: 0.35 }));
+    // 연속 사진 (R-6 DS-46): 땅의 시계로 2초마다 찍힌 자리. 길이 수축은 그리지 않는다 (R-4 FIG-09)
+    const car = (cx: number) => [cx - 56, cx + 62, 170, road] as const;
+    if (f.t < SEC) f.svg.append(trainPast(...car(far), 0.7));
+    if (f.v > 0) for (let q = 0; q < f.t - 0.1; q += 2) f.svg.append(trainPast(...car(X3(f, f.v, q)), (f.t - q) / SEC));
+    f.svg.append(trainNow(...car(x)));
     dial(f, x, 222, 42, proper(f.t, f.v), "train");
-    f.svg.append(put(f, x, 160, "기차의 시계"));
+    f.svg.append(put(f, x, 158, "기차의 시계"));
   },
 };
 
@@ -146,10 +145,11 @@ const shorter: Scene = {
     const y = 78;
     const len = contract(L, f.v);
     f.svg.append(line(0, y + 72, f.W, y + 72, "stroke-ink", 2));
-    train(f, x0, x0 + L, y, 68, "ghost-body");
-    train(f, x0, x0 + len, y, 68);
-    // 창문도 같은 비율로 짧아진다
-    for (let k = 0; k < 5; k++) f.svg.append(s("rect", { x: x0 + len * (0.08 + k * 0.165), y: y + 16, width: len * 0.1, height: 20, class: "fill-stage" }));
+    f.svg.append(
+      s("path", { d: trainPath(x0, x0 + L, y, y + 71), class: "ghost-body" }),
+      // 창문도 같은 비율로 짧아진다
+      trainNow(x0, x0 + len, y, y + 71, [0.06, 0.21, 0.36, 0.51, 0.66].map((r) => ({ x: x0 + len * r, y: y + 16, w: len * 0.1, h: 20 }))),
+    );
     f.svg.append(
       put(f, x0, 34, "점선은 멈춰 있을 때의 기차", "small", "start"),
       line(x0, y - 14, x0 + len, y - 14, "stroke-ground", 2),

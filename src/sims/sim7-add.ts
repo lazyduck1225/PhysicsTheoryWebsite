@@ -4,6 +4,7 @@ import { add, additionShortfall } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
 import { fix, plain } from "../ui/num";
 import { C_KMH, cell, type Frame, label, line, makeFrame, put } from "./frame";
+import { trainPath } from "./strobe";
 
 export function sim7(spec: string, simplified?: string[]): HTMLElement {
   return spec.includes("계산기") ? walker(simplified) : bars(simplified);
@@ -97,8 +98,7 @@ function walker(simplified?: string[]): HTMLElement {
       const [x1, x2] = f.compact ? [50, 270] : [160, 480];
       f.svg.append(
         line(6, y + 30, f.W - 6, y + 30, "stroke-ink", 2),
-        s("rect", { x: x1, y: y - 20, width: x2 - x1, height: 46, rx: 8, class: "fill-train", opacity: 0.85 }),
-        s("polygon", { points: `${x2},${y - 20} ${x2 + 20},${y + 3} ${x2},${y + 26}`, class: "fill-train" }),
+        s("path", { d: trainPath(x1, x2 + 20, y - 26, y + 29), class: "fill-train", opacity: 0.85 }),
         s("circle", { cx, cy: y - 2, r: 10, class: "fill-surface" }),
         line(cx, y - 2, cx + dir * 40, y - 2, "stroke-ink", 3),
         s("polygon", { points: `${cx + dir * 48},${y - 2} ${cx + dir * 38},${y - 8} ${cx + dir * 38},${y + 4}`, class: "fill-ink" }),

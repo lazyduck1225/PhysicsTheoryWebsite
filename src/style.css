@@ -395,6 +395,8 @@ details[open] > summary::before { transform: rotate(90deg); }
 .sim .scene svg text { font-size: 14px; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; stroke-linejoin: round; }
 .sim .scene svg text.small { font-size: 12.5px; }
 .sim .ghost { opacity: .4; }
+/* 지난 자리의 빛 (R-6 DS-46): 빈 고리 */
+.light-past { fill: var(--stage); stroke: var(--light); stroke-width: 1.75; }
 .sim .scene-hint, .sim .scene-note { margin: .5rem 0 0; font-size: .8125rem; line-height: 1.6; color: var(--muted); }
 .sim .scene-hint + .scene-note { margin-top: .15rem; }
 @media (hover: none) { .key-hint { display: none; } }
