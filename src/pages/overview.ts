@@ -6,6 +6,7 @@ import { h, url } from "../ui/dom";
 import { layout, pager, setRail } from "../ui/layout";
 import { basicsRail } from "../ui/rail";
 import { figure, timeline } from "../figures";
+import { createSim } from "../sims";
 
 /** 사실 칸: 이론 첫 화면 "이 이론은"도 같은 모양을 쓴다 */
 export function factsEl(o: Overview, cls = "facts"): HTMLElement {
@@ -62,6 +63,7 @@ export function overviewSections(t: Theory): HTMLElement[] {
         h("h2", { id: s.id }, s.heading),
         ...s.paras.map((p) => h("p", {}, p)),
         s.list ? h("ul", {}, s.list.map((li) => h("li", {}, li))) : null,
+        s.sim ? createSim(s.sim) : null,
       ),
     ),
   ];

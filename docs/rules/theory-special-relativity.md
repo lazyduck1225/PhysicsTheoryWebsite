@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 ID | R-4 (special-relativity) |
-| 버전 | 0.21 (초안, 길이를 재는 그림은 두 줄로) |
+| 버전 | 0.23 (초안, 일상 속도의 시계 차이) |
 | 상태 | 초안. 범위 확정(A1, IUSK-48)의 결정 D-01~D-20을 반영해 [미결]은 모두 풀었다. 남은 [검토 필요]가 풀리면 1.0 |
 | 적용 대상 | 특수상대론 원고 전부, `src/physics/special-relativity.ts`, `tests/special-relativity.test.ts` |
 | 반영 위치 | `content/special-relativity/`, `src/physics/special-relativity.ts`, 테스트 기대값(`docs/formula-map.md` 8절) |
@@ -47,6 +47,7 @@
 | ID | 진술 | 수식 | 챕터 | 출처 | 검증 |
 |---|---|---|---|---|---|
 | SR-S-01 | 일상 속도에서는 속도를 그냥 더해도 맞다. 차이는 재기 어려울 만큼 작다 (공 130 km/h 부족분 ≈ 3.35×10⁻¹³ km/h) | F+ | 1 | 대중서 §VI, formula-map 5절 | [물리 검증] |
+| SR-S-57 | 땅의 시계로 t가 지나는 동안 일정한 빠르기 v로 움직이는 시계는 t·(1 − 1/γ)만큼 뒤처진다. 1년이면 시속 300 km(KTX)는 약 100만분의 1.2초, 시속 900 km(여객기)는 약 100만분의 11초, 시속 약 2만 8천 km(국제우주정거장)는 약 0.011초다. 속도 효과만 센 값이다. 높은 곳의 시계가 중력 때문에 땅의 시계보다 빨리 가는 효과(일반상대성이론)가 따로 있고, 여객기 높이(약 10 km)에서는 그쪽이 더 크다(gh/c² ≈ 1.1×10⁻¹² 대 v²/2c² ≈ 3.5×10⁻¹³) | F2 | 배경 | F2에서 계산. 우주정거장 속도는 NASA 안내(시속 약 17,500마일) | [물리 검증] (0.23 추가) |
 | SR-S-02 | 빛의 속도에는 무엇을 더해도 c다 | F+ | 1 | 1905a §5 | [물리 검증] · 출처 대조 ✓ 2026-12-07 |
 | SR-S-03 | 한 관찰자에게 동시인 떨어진 두 사건은, 그와 상대적으로 움직이는 관찰자에게는 동시가 아니다 | F4 | 2 | 대중서 §IX, T&W 3.4 | [물리 검증] |
 | SR-S-04 | 눈으로 보는 순서와 재는 순서는 다를 수 있다. 관찰자의 기록은 빛이 오는 시간을 뺀 시계 기록이다 | — | 2 | T&W 2.7 | [물리 검증] |
@@ -220,3 +221,4 @@
 | 2026-12-24 | 0.19 | FIG-05·07~13 출처 대조와 재계산(상현 지시). 고친 것: FIG-10 앞코도 같은 비율로 짧아짐, FIG-13 물체가 벽을 넘지 않음, FIG-08 v = 0이면 동시, FIG-05 멈춘 동안 초도 멈춤·"왕복"은 한 번 건너기, FIG-11 눈금 범위, 생략한 길이 수축을 화면에 밝힘. 새 진술 없음 | `src/sims/lead.ts`, `src/sims/strobe.ts`, `src/sims/sim3-tunnel.ts`, `src/sims/sim2-clock.ts`, `src/figures/*`, 2·3·6·7장 `simplified`, `docs/verification/a5-1-source-table.md` 3-1절, `tests/strobe.test.ts`, `tests/chapters-numbers.test.ts` | IUSK-148 |
 | 2026-12-24 | 0.20 | FIG-14 모음 페이지 작은 그림 [물리 검증]. 새 진술 없음 | `src/figures/stills.ts`, `src/figures/index.ts`, `tests/stills.test.ts` | IUSK-149 |
 | 2026-12-24 | 0.21 | FIG-10·14 길이 그림을 겹치지 않고 두 줄로, FIG-02·05·09 시계를 실은 낮은 차 (상현 지적 2개). 진술과 숫자는 그대로 | `src/sims/strobe.ts`, `src/sims/lead.ts`, `src/sims/sim2-clock.ts`, `src/sims/sim3-tunnel.ts`, `src/figures/*` | IUSK-150 |
+| 2026-12-24 | 0.23 | SR-S-57 일상 속도에서 시계가 뒤처지는 양 [물리 검증] (0.22와 SR-S-56은 같은 날 다른 PR이 쓴다) | `src/physics/special-relativity.ts`(`behind`, `timeToFallBehind`), `src/sims/sim9-everyday.ts`, `content/special-relativity/overview.ts`, `docs/formula-map.md` 8절, `tests/everyday.test.ts` | IUSK-154 |

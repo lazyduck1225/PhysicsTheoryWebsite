@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 ID | R-5 |
-| 버전 | 0.38 (초안, 링크로 들어오는 사람) |
+| 버전 | 0.39 (초안, 일상 속도로 재 보기) |
 | 상태 | 초안. [검토 필요] 표시가 모두 풀리면 1.0 확정 |
 | 적용 대상 | 사이트가 해야 하는 일 전부: 화면 동작, 시뮬레이터, 수식, 접근성, 정확성, 이론 추가 구조 |
 | 반영 위치 | `src/`, `content/types.ts`, `tests/` |
@@ -176,6 +176,7 @@
 | SIM-6 | — | 기차 안팎에서 빛 속도 재기 | — (handoff 11절) | 첫 화면 ②, 1장 |
 | SIM-7 | F+ | 속도 합성: 덧셈 막대 vs 실제 막대 | 5절 | 1장 끝 (D-04) |
 | SIM-8 | F2+F4 | 쌍둥이: 다이어그램 위 나이 비교 | — (handoff 11절, SIM-4 재사용) | 6장 |
+| SIM-9 | F2 | 일상 속도로 재 보기(0.39): 탈것(걷기·KTX·여객기·우주정거장·빛의 60%)과 기간(하루·1년·80년)을 고르면 시계가 얼마나 늦는지 한 문장으로 답하고, 1초 늦으려면 얼마나 걸리는지 덧붙인다. 아주 작은 값은 지수 대신 "100만분의 1.2초"처럼 읽는 말로 적는다. 속도 효과만 센 값이고 중력 효과는 뺐다는 것을 단순화한 점에 적는다 (R-4 SR-S-57) | — | 배경 페이지 "평소엔 왜 못 느낍니까" |
 
 ### FR-M 수식 지도
 
@@ -344,3 +345,4 @@
 | 2026-12-24 | 0.36 | FR-X-12 모음 페이지 작은 그림, 사이트 층 수식집에도 속도 막대, FR-S-12 수식집의 단순화 한 줄 (UI/UX 90 계획 PR 6) | `src/pages/formulas.ts`, `src/pages/glossary.ts`, `src/pages/intuitions.ts`, `src/figures/stills.ts`, `src/sims/frame.ts`, `src/sims/sim2-clock.ts`, `content/special-relativity/chapters/3-time.ts`(3절은 승객 기준에서 시작) | IUSK-149 |
 | 2026-12-24 | 0.37 | 물리를 처음 접하는 사람이 홈부터 장 끝까지 읽는 흐름을 돌려 찾은 불편(상현 "시뮬레이션 해보고 개선해줘"): FR-C-06 연 절 기억, FR-X-05 홈 이론 카드의 이어 읽기, FR-W-04 휴대폰은 절마다 해설, FR-H-08, FR-S-13 과제를 시뮬레이터 위로, FR-S-02 긴 식, FR-X-11 홈 무대에서 기호 뺌, SIM-4 점 찍기 | `src/progress.ts`, `src/pages/{chapter,home,theory,theory-overview,intuitions}.ts`, `src/ui/{blocks,layout,math,resume}.ts`, `src/sims/{frame,sim4-spacetime}.ts`, `src/figures/hero-clock.ts`, `src/style.css`, `tests/site.test.ts` | IUSK-152 |
 | 2026-12-24 | 0.38 | NFR-P-03 페이지마다 다른 설명·미리보기 그림·정식 주소, NFR-P-04 빌드 때 본문 글과 사이트맵 신설, FR-W-13 장 링크 보내기 신설 (다른 과학 사이트와 비교해 빠진 것) | `vite.config.ts`, `src/build/{page-text,og}.ts`, `scripts/og-images.mjs`, `public/og/`, `src/ui/share.ts`, `src/pages/chapter.ts`, `src/pages/formulas.ts`, `content/site.ts`, `tests/share.test.ts` | IUSK-153 |
+| 2026-12-24 | 0.39 | SIM-9 신설. "너무 작아서 못 느낀다"를 읽기만 하던 자리에서 직접 재 본다 | `src/sims/sim9-everyday.ts`, `src/pages/overview.ts`, `content/special-relativity/overview.ts`, `content/types.ts`, `src/style.css`, `tests/everyday.test.ts` | IUSK-154 |

@@ -224,6 +224,12 @@ h3 { font-size: clamp(1.1875rem, 2vw, 1.4375rem); line-height: 1.3; margin: 2rem
 .rail-inline .rail-card { background: var(--surface); }
 @media (min-width: 64rem) { .rail-inline { display: none; } }
 @media (max-width: 63.99rem) { .has-inline-rail .rail { display: none; } }
+/* 일상 속도로 재 보기 (SIM-9): 답 한 문장이 주인공 */
+.everyday .ev-out p { margin: 0; }
+.everyday .ev-say, .everyday .ev-until { color: var(--muted); font-size: .9375rem; }
+.everyday .ev-lag { margin: .35rem 0 .5rem; font-size: 1.25rem; font-weight: 600; line-height: 1.5; }
+.everyday .ev-lag b { color: var(--s-action); font-size: 1.75rem; font-weight: 700; white-space: nowrap; }
+.everyday .controls { margin-top: 1.25rem; gap: .6rem; }
 .rail-lead { font-weight: 600; font-size: .9375rem; }
 .rail-steps { margin: 0 0 .75rem; padding-left: 1.2rem; }
 .rail-steps li { margin: .25rem 0; }

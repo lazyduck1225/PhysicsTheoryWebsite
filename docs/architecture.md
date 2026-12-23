@@ -38,7 +38,7 @@
 | `src/entry.ts` | 모든 페이지의 입구. `<body data-page>`를 보고 `src/pages/`의 페이지를 만든다 |
 | `src/pages/` | 페이지: 홈, 묶음 개요, 이론 배경·개요, 챕터, 수식집·수식 항목, 용어집, 직관 모음, 404. `about.ts`(검증 방식)는 내린 상태로 남김 |
 | `src/ui/` | 공통 컴포넌트: 6블록, 용어 팝오버, 수식 렌더(KaTeX)·항 브래킷, 수식 카드, 상단바·챕터 지도 |
-| `src/sims/` | 시뮬레이터 SIM-1~8과 공통 틀(`frame.ts`), 비교 그림(`compare.ts`), 3D 광원뿔(`sim4-cone.ts`). 데이터의 `sim` 글자를 `index.ts`가 읽어 고른다 |
+| `src/sims/` | 시뮬레이터 SIM-1~9과 공통 틀(`frame.ts`), 비교 그림(`compare.ts`), 3D 광원뿔(`sim4-cone.ts`). 데이터의 `sim` 글자를 `index.ts`가 읽어 고른다 |
 | `src/figures/` | 본문 그림(FIG-n)과 홈 체험 무대(`hero-clock.ts`), 묶음 개요 머리 그림(`curved-grid.ts`) |
 | `src/edit/` | 문장 편집 모드 `?edit=1` (R-5 FR-W-11). `source-index.ts`는 DOM 없는 순수 함수라 테스트가 검사한다 |
 | `src/build/` | 빌드 때만 쓰는 순수 함수: 페이지마다 설명과 본문 글(`page-text.ts`), 미리보기 그림 목록(`og.ts`). `vite.config.ts`가 부른다 (R-5 NFR-P-03·04) |

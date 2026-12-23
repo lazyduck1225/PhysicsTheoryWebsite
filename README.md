@@ -31,7 +31,7 @@ npm run build    # 배포용 빌드 → dist/
 | 위치 | 내용 |
 |---|---|
 | `src/physics/` | 계산 함수. 화면과 테스트가 같은 함수를 쓴다 |
-| `src/pages/`, `src/ui/`, `src/sims/`, `src/figures/` | 페이지, 공통 컴포넌트, 시뮬레이터 SIM-1~8, 그림. 입구는 `src/entry.ts` |
+| `src/pages/`, `src/ui/`, `src/sims/`, `src/figures/` | 페이지, 공통 컴포넌트, 시뮬레이터 SIM-1~9, 그림. 입구는 `src/entry.ts` |
 | `src/edit/` | 문장 편집 모드 (위 절) |
 | `src/build/` | 빌드 때만 쓰는 순수 함수: 페이지마다 설명과 본문 글(`page-text.ts`), 미리보기 그림 목록(`og.ts`). `vite.config.ts`가 부른다 (R-5 NFR-P-03·04) |
 | `content/site.ts` | 사이트 이름과 홈 문구 |

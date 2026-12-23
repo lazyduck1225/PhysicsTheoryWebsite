@@ -42,6 +42,16 @@ export function timeLag(t0: number, v: number): number {
   return gammaMinusOne(v) * t0;
 }
 
+/** 바깥 시계로 t가 지나는 동안 움직이는 시계가 뒤처진 양 t − t/γ = t·(γ−1)/γ (R-4 SR-S-57). 아주 느린 속도에서도 자릿수가 산다 */
+export function behind(t: number, v: number): number {
+  return (gammaMinusOne(v) / gamma(v)) * t;
+}
+
+/** 움직이는 시계가 lag만큼 뒤처질 때까지 바깥 시계로 걸리는 시간. 멈춰 있으면 무한 */
+export function timeToFallBehind(lag: number, v: number): number {
+  return lag / behind(1, v);
+}
+
 /** F3. 길이 수축 L = L0/γ */
 export function contract(L0: number, v: number): number {
   return L0 / gamma(v);
