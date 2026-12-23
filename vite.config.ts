@@ -1,13 +1,18 @@
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { groups } from "./content/groups";
-import { SITE_NAME, site } from "./content/site";
+import { SITE_NAME } from "./content/site";
 import { theories } from "./content/theories";
+import { OG_HEIGHT, OG_WIDTH, ogFor } from "./src/build/og";
+import { esc, pageText } from "./src/build/page-text";
+import { formulaSlug } from "./src/ui/hrefs";
 
 // GitHub Pages 주소가 https://lazyduck1225.github.io/PhysicsTheoryWebsite/ 라서 base가 필요하다.
 // 나중에 개인 도메인을 붙이면 base를 "/"로 바꾼다.
 const BASE = "/PhysicsTheoryWebsite/";
 const SITE = SITE_NAME;
+// 정식 주소의 앞부분 (R-5 NFR-P-03 0.38). 도메인을 붙이면 BASE와 함께 바꾼다
+const ORIGIN = "https://lazyduck1225.github.io";
 
 // 페이지마다 HTML 파일 하나 (D-14). 주소는 sitemap.md, 폴더 + index.html 꼴이라 끝에 /가 붙는다 [제안, architecture.md 8절].
 // HTML은 손으로 만들지 않고 content/theories.ts에서 찍어 낸다 (FR-X-01). 루트 index.html만 실제 파일이다.
@@ -17,8 +22,6 @@ interface Page {
   title: string;
   data: Record<string, string>;
 }
-
-const formulaSlug = (id: string) => (id === "add" ? "velocity-add" : id);
 
 function pages(): Page[] {
   // 검증 방식 페이지(S-50, about/)는 내림 (R-5 NFR-V-03 0.13 [보류], IUSK-113). 다시 열면 아래 줄을 되살린다
@@ -46,21 +49,60 @@ function pages(): Page[] {
   return out;
 }
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+/** 루트 index.html은 손으로 둔 파일이라 목록에 없다. 메타와 본문 글은 같은 방법으로 넣는다 */
+const HOME: Page = { path: "", title: SITE, data: { page: "home" } };
 
-// 공유 미리보기 (R-5 NFR-P-03 0.20): 설명 문장은 홈 머리 문구 + 한 줄 소개
-const DESC = `${site.headline} ${site.footerLead}`;
-function meta(title: string): string {
+/** 주소·미리보기 그림·구조화 데이터 (R-5 NFR-P-03 0.38). 404는 정식 주소가 없다 */
+function linkMeta(p: Page): string {
+  const { description } = pageText(p.data, BASE);
+  const image = `${ORIGIN}${BASE}${ogFor(p.data)}`;
+  const lines = [
+    `  <meta property="og:image" content="${image}">`,
+    `  <meta property="og:image:width" content="${OG_WIDTH}">`,
+    `  <meta property="og:image:height" content="${OG_HEIGHT}">`,
+    `  <meta name="twitter:card" content="summary_large_image">`,
+  ];
+  if (p.data.page === "notfound") return [...lines, `  <meta name="robots" content="noindex">`].join("\n");
+  const href = `${ORIGIN}${BASE}${p.path}`;
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": p.data.page === "home" ? "WebSite" : "LearningResource",
+    name: p.title,
+    description,
+    url: href,
+    image,
+    inLanguage: "ko",
+    isAccessibleForFree: true,
+    ...(p.data.page === "home" ? {} : { isPartOf: { "@type": "WebSite", name: SITE, url: `${ORIGIN}${BASE}` } }),
+  };
   return [
-    `  <meta name="description" content="${esc(DESC)}">`,
+    ...lines,
+    `  <meta property="og:url" content="${href}">`,
+    `  <link rel="canonical" href="${href}">`,
+    `  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`,
+  ].join("\n");
+}
+
+/** 본문 글 (R-5 NFR-P-04): 자바스크립트가 돌면 숨기고, 화면이 그려지면 통째로 바뀐다 */
+const HIDE_TEXT = `  <script>document.documentElement.classList.add("js")</script>
+  <style>.js .page-text{display:none}.page-text{max-width:42rem;margin:0 auto;padding:1rem;font-family:sans-serif;line-height:1.7}</style>`;
+const bodyText = (p: Page) => `  <main class="page-text">${pageText(p.data, BASE).body}</main>`;
+
+// 공유 미리보기 (R-5 NFR-P-03): 설명은 그 페이지의 원고에서 뽑는다
+function meta(p: Page): string {
+  const desc = esc(pageText(p.data, BASE).description);
+  return [
+    `  <meta name="description" content="${desc}">`,
     `  <meta property="og:type" content="website">`,
     `  <meta property="og:site_name" content="${esc(SITE)}">`,
-    `  <meta property="og:title" content="${esc(title)}">`,
-    `  <meta property="og:description" content="${esc(DESC)}">`,
+    `  <meta property="og:title" content="${esc(p.title)}">`,
+    `  <meta property="og:description" content="${desc}">`,
     `  <meta property="og:locale" content="ko_KR">`,
+    linkMeta(p),
     // 로고 마크 아이콘 (R-6 C-44): public/의 파일, Vite가 base를 붙인다
     `  <link rel="icon" href="/favicon.svg" type="image/svg+xml">`,
     `  <link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
+    HIDE_TEXT,
   ].join("\n");
 }
 
@@ -74,14 +116,21 @@ function html(p: Page): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(p.title)}</title>
-${meta(p.title)}
+${meta(p)}
 </head>
 <body${attrs}>
-  <noscript>이 사이트의 그림과 시뮬레이터는 자바스크립트가 있어야 움직입니다.</noscript>
+  <noscript>이 사이트의 그림과 시뮬레이터는 자바스크립트가 있어야 움직입니다. 글은 아래에서 읽을 수 있습니다.</noscript>
+${bodyText(p)}
   <script type="module" src="/src/entry.ts"></script>
 </body>
 </html>
 `;
+}
+
+/** 찾을 수 없음 페이지를 뺀 모든 주소 (R-5 NFR-P-04) */
+function sitemap(list: Page[]): string {
+  const urls = [HOME, ...list].filter((p) => p.data.page !== "notfound").map((p) => `  <url><loc>${ORIGIN}${BASE}${p.path}</loc></url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
 // 이 파일이 있는 폴더 (node 타입 없이: Vite가 설정 파일의 import.meta.url을 원래 위치로 바꿔 준다)
@@ -103,6 +152,17 @@ function sitePages(): Plugin {
     }),
     resolveId: (id) => (byFile.has(id) ? id : null),
     load: (id) => (byFile.has(id) ? html(byFile.get(id)!) : null),
+    // 루트 index.html: 메타와 본문 글을 끼워 넣는다
+    transformIndexHtml: {
+      order: "pre",
+      handler: (src, ctx) =>
+        ctx.path === "/index.html"
+          ? src.replace("</head>", () => `${linkMeta(HOME)}\n${HIDE_TEXT}\n</head>`).replace("</noscript>", () => `</noscript>\n${bodyText(HOME)}`)
+          : src,
+    },
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap(list) });
+    },
     // 개발 서버: 같은 HTML을 주소로 돌려준다
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {

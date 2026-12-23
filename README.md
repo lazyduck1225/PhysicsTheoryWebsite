@@ -33,11 +33,13 @@ npm run build    # 배포용 빌드 → dist/
 | `src/physics/` | 계산 함수. 화면과 테스트가 같은 함수를 쓴다 |
 | `src/pages/`, `src/ui/`, `src/sims/`, `src/figures/` | 페이지, 공통 컴포넌트, 시뮬레이터 SIM-1~8, 그림. 입구는 `src/entry.ts` |
 | `src/edit/` | 문장 편집 모드 (위 절) |
+| `src/build/` | 빌드 때만 쓰는 순수 함수: 페이지마다 설명과 본문 글(`page-text.ts`), 미리보기 그림 목록(`og.ts`). `vite.config.ts`가 부른다 (R-5 NFR-P-03·04) |
 | `content/site.ts` | 사이트 이름과 홈 문구 |
 | `content/<이론>/` | 뼈대 문장·조각·용어·챕터·수식 데이터. 새 이론은 폴더 하나 + `content/theories.ts`에 한 줄 |
 | `tests/` | 자동 테스트. 기대값은 `docs/formula-map.md` 8절 |
 | `public/prototype/` | 기획 단계의 단일 HTML 프로토타입 (원본 그대로) |
 | `scripts/ai-tells.mjs` | 원고의 AI 티 후보 찾기 (R-2 5-3절) |
+| `scripts/og-images.mjs` | 링크 미리보기 그림 만들기 (`npm run build` 뒤에). 장·이론 제목이 바뀌면 다시 돌려 `public/og/`를 커밋한다. Playwright 필요 |
 | `docs/` | 기획안, 화면, 사이트맵, 수식 지도, 아키텍처(`architecture.md`) |
 | `docs/rules/` | **규칙 문서.** 제작의 단일 기준. 목록과 변경 절차는 `CLAUDE.md` |
 

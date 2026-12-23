@@ -40,6 +40,8 @@ export interface SitePage {
   chapterEnd: { read: string; left: (n: number) => string; next: string; last: string; report: string };
   /** 찾을 수 없음 페이지 (R-5 FR-W-08) */
   notFound: { title: string; body: string; home: string; start: string; formulas: string; chapters: string; report: string };
+  /** 장 끝 링크 보내기 (R-5 FR-W-13) */
+  share: string;
   /** 홈 대배너 사진 (R-5 FR-X-10, R-2 CW-65). caption은 R-4 SR-H-15. 파일은 public/ 아래 */
   banner: { image: string; alt: string; caption: string; credit: string; license: string; source: string };
 }
@@ -89,6 +91,7 @@ export const site: SitePage = {
     chapters: "장 목록",
     report: "사이트 안의 링크를 눌러 왔다면 끊어진 링크입니다.",
   },
+  share: "이 장 링크 보내기",
   banner: {
     image: "images/home-banner.jpg",
     alt: "검은 우주에 흰 은하와 붉은 은하 수천 개가 흩어져 있고, 가운데 오른쪽에 빛 갈래가 여섯 방향으로 뻗은 밝은 별이 있는 사진",

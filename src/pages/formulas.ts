@@ -4,6 +4,7 @@ import type { Theory } from "../../content/types";
 import { h, s, url } from "../ui/dom";
 import { formulaCard } from "../ui/formula-card";
 import { chapterHref, formulaHref, formulaSlug } from "../ui/hrefs";
+import { copyLink } from "../ui/share";
 import { still } from "../figures/stills";
 import { layout, pager, setRail } from "../ui/layout";
 import { basicsRail, railFor } from "../ui/rail";
@@ -190,14 +191,7 @@ function speedBar(self: object, onChange: (v: number) => void): HTMLElement {
     range.value = String(nv);
     onChange(nv);
   });
-  copy.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      copied.textContent = "복사했습니다";
-    } catch {
-      copied.textContent = "주소창의 링크를 복사하세요";
-    }
-  });
+  copy.addEventListener("click", () => copyLink(location.href, copied));
   return h("div", { class: "speed-bar" }, h("span", { class: "sb-head" }, h("i", { class: "v-sym" }, "v"), " = ", num), range, h("span", { class: "sb-foot" }, copy, copied));
 }
 

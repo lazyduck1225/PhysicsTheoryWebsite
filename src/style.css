@@ -607,6 +607,9 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .first-guide .btn-row { justify-content: flex-end; margin: 0; }
 .text-btn { border: 0; background: none; padding: .25rem .1rem; min-height: 32px; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .resume { margin: 1rem 0 0; }
+/* 장 링크 보내기 (R-5 FR-W-13) */
+.share-line { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 0 0 .75rem; }
+.share-done { font-size: .875rem; color: var(--muted); }
 
 /* ── 진행 표시 (C-28, FR-C-05·06) ── */
 .read-progress { position: fixed; top: var(--top-h); left: 0; right: 0; height: 3px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); z-index: 24; pointer-events: none; }
