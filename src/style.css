@@ -228,8 +228,9 @@ h3 { font-size: clamp(1.1875rem, 2vw, 1.4375rem); line-height: 1.3; margin: 2rem
 /* 푸터 (C-17, 0.22): 블랙 띠 */
 .footer { background: var(--footer); color: var(--surface); padding: 2rem 1.5rem 1.5rem; font-size: .8125rem; }
 .footer-inner { max-width: 77rem; margin: 0 auto; }
-.footer-top { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); padding-bottom: 1.25rem; }
-@media (min-width: 48rem) { .footer-top { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); } }
+.footer-top { display: grid; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 1.25rem; }
+@media (min-width: 48rem) { .footer-top { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 48rem) { .footer .about, .footer .report { grid-column: 1 / -1; } }
 .footer p { margin: 0; line-height: 1.6; }
 .footer .name { font-weight: 700; font-size: 1rem; letter-spacing: -.02em; display: flex; align-items: center; gap: .5rem; margin-bottom: .35rem; }
 .footer .name .badge { margin: 0; font-family: var(--font-sans); font-size: .6875rem; letter-spacing: 0; border-color: var(--on-dark-muted); color: var(--on-dark-muted); }
@@ -726,6 +727,8 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .ch-menu a[aria-current="page"] { background: var(--lime); font-weight: 600; box-shadow: none; }
 .ch-menu .num { min-width: 1rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 40rem) { .topbar nav .wide-only { display: none; } }
+/* 상단바에 모음 링크가 보이는 폭에서는 메뉴에서 뺀다 (FR-W-07 0.33) */
+@media (min-width: 40.01rem) { .side .narrow-only { display: none; } }
 
 /* 찾을 수 없음 (R-5 FR-W-08) */
 .notfound .band-inner { max-width: 46rem; }
@@ -793,7 +796,8 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .quiz .w-light { color: var(--s-light); }
 /* ── 0.20: 메뉴 두 층 · 강조 4종 · 실제로는 흰 칸 · 용어 줄 · 속도 막대 (R-6 0.20, IUSK-123) ── */
 html { --top-h: 3.5rem; }
-html.has-tbar { --top-h: 6.25rem; }
+/* 이론 줄은 왼쪽 메뉴가 서랍일 때만 (FR-W-09 0.33) */
+@media (max-width: 72rem) { html.has-tbar { --top-h: 6.25rem; } }
 .top-stack { position: sticky; top: 0; z-index: 25; }
 @media (max-width: 40rem) { html, html.has-tbar { --top-h: 0rem; } .top-stack { position: static; } }
 
@@ -816,6 +820,7 @@ html.has-tbar { --top-h: 6.25rem; }
 
 /* 이론 줄 (C-41) */
 .theory-bar { background: var(--surface); border-bottom: 1px solid var(--ink); }
+@media (min-width: 72.01rem) { .theory-bar { display: none; } }
 .theory-bar-inner { display: flex; align-items: center; gap: 1rem 2rem; min-height: 2.75rem; padding: 0 2rem; }
 .tb-name { display: flex; align-items: baseline; gap: .5rem; color: var(--ink); text-decoration: none; font-weight: 700; font-size: .9375rem; white-space: nowrap; }
 .tb-group { font-size: .75rem; font-weight: 600; color: var(--muted); }
@@ -937,50 +942,49 @@ strong.num-b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .home-head .btn.soon { background: transparent; border: 1px dashed var(--lime-ink); color: var(--lime-ink); opacity: .6; cursor: not-allowed; }
 .home-head .btn.soon small { font-size: .8125rem; font-weight: 400; }
 
-/* 구성 특징 카드 (R-6 C-45) */
-.features { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 40rem) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 64rem) { .features { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.feature { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; padding: 1.25rem; background: var(--surface); border: 1px solid var(--ink); }
-.feature h3 { margin: 0; font-size: 1.1875rem; font-weight: 700; }
-.feature-body { margin: 0; font-size: .9375rem; color: var(--muted); }
-.feature .sample { width: 100%; }
-.feature-link { margin-top: auto; font-weight: 600; }
-
 /* 예 칸 (C-45·C-46): 실제 화면 조각을 줄인 것. 보기용 */
 .sample { background: var(--sunken); padding: .9rem 1rem; font-size: .875rem; }
 .sample p { margin: 0 0 .4rem; }
 .sample p:last-child { margin-bottom: 0; }
-.sample-tag { font-size: .75rem !important; font-weight: 600; color: var(--muted); }
 .sample-q { font-weight: 600; }
 .sample .sentence-quote { margin: 0; }
 .sample .math { margin: .25rem 0 0; overflow-x: auto; overflow-y: hidden; }
-.sample-sentence { font-size: 1.0625rem; font-weight: 700; line-height: 1.6; }
-.sample-sentence .piece { padding: 0 .2rem; background: color-mix(in srgb, var(--mark) 45%, transparent); }
-.sample-sentence .piece:nth-child(even) { background: color-mix(in srgb, var(--mark) 25%, transparent); }
-.sample-sentence .piece:nth-child(3) { background: var(--mark); box-shadow: 0 0 0 2px var(--ink); }
-.sample-sentence sup { font-size: .6em; color: var(--muted); }
-.sample-card { margin-top: .6rem; padding: .75rem .9rem; background: var(--surface); border: 1px solid var(--ink); }
-.sample-card p { margin: .25rem 0 0; }
 .sample .clash { margin-top: .4rem; }
-.sample-split { display: grid; gap: .75rem; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 40rem) { .sample-split { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
-.sample-text { background: var(--surface); padding: .75rem .9rem; border: 1px solid var(--line); }
-.sample-rail { background: var(--surface); padding: .75rem .9rem; border: 1px solid var(--ink); }
-.sample-rail-title { font-size: .75rem; font-weight: 600; color: var(--muted); }
 .sample-choices { list-style: none; margin: .4rem 0; padding: 0; display: grid; gap: .35rem; }
 .sample-choices li { background: var(--surface); border: 1px solid var(--line); padding: .45rem .75rem; }
-.sample-note { color: var(--muted); }
 
-/* 보는 방법 단계 (R-6 C-46) */
-.guide-steps { list-style: none; margin: 0; padding: 0; }
-.guide-step { display: grid; gap: 1rem 2.5rem; grid-template-columns: minmax(0, 1fr); padding: 2rem 0; border-top: 1px solid var(--line); }
-.guide-step:first-child { border-top: 0; padding-top: 0; }
-@media (min-width: 64rem) { .guide-step { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
-.guide-n { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; background: var(--lime); color: var(--lime-ink); font-weight: 700; font-size: 1.25rem; }
-.guide-text h3 { margin: .75rem 0 .5rem; font-size: 1.1875rem; font-weight: 700; }
-.guide-text p { margin: 0; font-size: .9375rem; color: var(--muted); }
-.guide-step .sample { border: 1px solid var(--ink); background: var(--surface); }
+/* 읽는 법 세 칸 (R-6 C-45): 번호·제목 / 설명 / 화면 조각의 높이를 세 칸이 같이 맞춘다 */
+.guide-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+.guide-step { display: grid; gap: .75rem; align-content: start; padding: 1.25rem; background: var(--surface); border: 1px solid var(--ink); }
+@media (min-width: 64rem) {
+  .guide-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; }
+  .guide-step { grid-row: span 3; grid-template-rows: subgrid; }
+}
+.guide-head { display: flex; align-items: center; gap: .75rem; }
+.guide-head h3 { margin: 0; font-size: 1.1875rem; font-weight: 700; }
+.guide-n { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; background: var(--lime); color: var(--lime-ink); font-weight: 700; }
+.guide-body { margin: 0; font-size: .9375rem; color: var(--muted); }
+
+.guide-step .sample:has(> .clash) { padding: 0; background: none; }
+.guide-step .sample > .clash { margin-top: 0; }
+
+/* 다시 찾아볼 곳 (R-6 C-46) */
+.lookup { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--ink); }
+.lookup h3 { margin: 0 0 .5rem; font-size: 1rem; font-weight: 700; }
+.lookup ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 2rem; grid-template-columns: minmax(0, 1fr); }
+.lookup li { padding: .25rem 0 .75rem; }
+.lookup a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.0625rem; font-weight: 700; }
+.lookup p { margin: 0; font-size: .875rem; color: var(--muted); }
+@media (min-width: 40rem) { .lookup ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .lookup li + li { border-top: 1px solid var(--line); } }
+
+/* 틀린 곳 알리기 (R-5 FR-W-12), 찾은 말이 없을 때 (FR-T-03) */
+.report-line { font-size: .9375rem; color: var(--muted); }
+.notfound .report-line { margin-bottom: 2.5rem; }
+.report-line a { display: inline-block; padding: .25rem 0; }
+.g-empty { padding: 1.5rem; background: var(--surface); border: 1px solid var(--ink); }
+.g-empty p { margin: 0 0 .75rem; }
+.g-empty-q { font-size: 1.1875rem; font-weight: 700; }
 
 /* 조각 풀이 카드 (R-6 C-47) */
 .piece-cards { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; gap: 1rem; }
@@ -994,19 +998,6 @@ strong.num-b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .piece-more { margin: 0; font-size: .9375rem; }
 .piece-panel { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 
-/* 구성 특징 띠 블랙 (R-6 DS-53·C-45 0.24): 먹색 카드 + 흰 글자, 라임은 꼬리표·링크·강조만 */
-.band-dark { background: var(--nav); color: var(--surface); }
-.band-dark .band-lead { color: var(--on-dark-muted); }
-.band-dark .feature { background: var(--footer); border-color: var(--s-line); color: var(--surface); }
-.band-dark .feature-body, .band-dark .sample-tag { color: var(--on-dark-muted); }
-.band-dark .sample { background: var(--nav); color: var(--surface); }
-.band-dark .feature-link { color: var(--surface); }
-.band-dark .feature-link:hover { color: var(--lime-ink); background: var(--lime); }
-.band-dark .katex { color: var(--surface); }
-.band-dark [style*="#b34700"] { color: var(--s-moving) !important; }
-.band-dark [style*="#6b4fbb"] { color: var(--s-light) !important; }
-.band-dark [style*="#00796b"] { color: var(--s-gamma) !important; }
-.band-dark :focus-visible { outline-color: var(--surface); }
 
 /* 묶음 개요 머리 그림 (R-6 C-29 ② 0.25, R-4 FIG-06): 어두운 면 위 휘어진 격자, 그라디언트·빛 번짐 없음 */
 .fig-head-art { margin: 0 0 1.5rem; }

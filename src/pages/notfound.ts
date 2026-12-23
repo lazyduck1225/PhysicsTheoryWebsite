@@ -4,6 +4,7 @@ import { theories } from "../../content/theories";
 import { h, url } from "../ui/dom";
 import { chapterIcon } from "../ui/icons";
 import { layout } from "../ui/layout";
+import { reportLink } from "../ui/report";
 
 export function notFoundPage(): void {
   const { main } = layout({ home: true });
@@ -26,6 +27,7 @@ export function notFoundPage(): void {
           h("a", { class: "btn", href: url(`${t.id}/`) }, nf.start),
           h("a", { class: "btn", href: url(`${t.id}/formulas/`) }, nf.formulas),
         ),
+        h("p", { class: "report-line" }, nf.report, " ", reportLink()),
         h("h2", { class: "notfound-h" }, `${t.title} ${nf.chapters}`),
         h(
           "ol",

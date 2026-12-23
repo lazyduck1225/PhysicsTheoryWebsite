@@ -10,8 +10,12 @@ import { h, url } from "./dom";
 import { dropdown } from "./dropdown";
 import { chapterIcon } from "./icons";
 import { logoMark, wordmark } from "./logo";
+import { reportLink } from "./report";
 
 export { SITE_NAME };
+
+/** 모음 세 가지의 이름 */
+const COLLECTIONS = { formulas: "수식집", glossary: "용어집", intuitions: "직관 모음" } as const;
 
 export interface LayoutOpts {
   theory?: Theory;
@@ -120,7 +124,10 @@ function siteMenu(o: LayoutOpts): Node[] {
   });
   const siteLink = (key: "formulas" | "glossary" | "intuitions", label: string) =>
     h("a", { class: "wide-only", href: url(`${key}/`), "aria-current": cur(!!o.site && o.nav === key) }, label);
-  return [dropdown(site.theoriesHeading, "th-menu", panel), siteLink("formulas", "수식집"), siteLink("glossary", "용어집"), siteLink("intuitions", "직관 모음")];
+  const theoriesMenu = dropdown(site.theoriesHeading, "th-menu", panel);
+  // 같은 이름은 한 화면에 한 번 (FR-W-07 0.33): 이론 안에서는 왼쪽 메뉴·이론 줄이 그 이론 것을 맡는다
+  if (o.theory) return [theoriesMenu];
+  return [theoriesMenu, siteLink("formulas", "수식집"), siteLink("glossary", "용어집"), siteLink("intuitions", "직관 모음")];
 }
 
 /** 이론 줄 (FR-W-09, R-6 C-41): 이론 이름 · 장 목록 ▾ · 수식집 · 용어집 · 직관 모음 (모두 그 이론 범위) */
@@ -198,9 +205,12 @@ function sideNav(o: LayoutOpts): HTMLElement {
                     isThis && linked.has(k + 1) ? "chapter linked" : "chapter",
                   ),
                 ),
-                item(url(`${t.id}/formulas/`), "수식집", isThis && o.nav === "formulas"),
-                item(url(`${t.id}/glossary/`), "용어집", isThis && o.nav === "glossary"),
-                item(url(`${t.id}/intuitions/`), "직관 모음", isThis && o.nav === "intuitions"),
+                // 이론 밖 페이지에서는 상단바에 있는 이름이라 상단바가 줄어드는 폭에서만 보인다 (FR-W-07 0.33)
+                (["formulas", "glossary", "intuitions"] as const).map((key) => {
+                  const li = item(url(`${t.id}/${key}/`), COLLECTIONS[key], isThis && o.nav === key);
+                  if (!o.theory) li.classList.add("narrow-only");
+                  return li;
+                }),
               ),
             );
           }),
@@ -268,7 +278,15 @@ function footer(): HTMLElement {
             upcoming.map((u) => h("li", {}, h("span", { class: "soon" }, `${u.title} (준비 중)`))),
           ),
         ),
-        // 사이트 링크 칸은 S-50을 내린 동안 뺀다 (FR-W-05 0.13 [보류])
+        // 모아 보기: 이론 안에서도 사이트 전체 모음으로 가는 길 (FR-W-05 0.33)
+        h(
+          "nav",
+          { "aria-label": "모아 보기" },
+          h("p", { class: "head" }, "모아 보기"),
+          h("ul", {}, (["formulas", "glossary", "intuitions"] as const).map((key) => h("li", {}, h("a", { href: url(`${key}/`) }, COLLECTIONS[key])))),
+        ),
+        // 틀린 곳 알리기 (FR-W-12). 소개·검증 방식 링크는 S-50을 내린 동안 뺀다 (FR-W-05 0.13 [보류])
+        h("div", { class: "report" }, h("p", { class: "head" }, "이상한 데가 있습니까?"), h("p", {}, reportLink()), h("p", { class: "lead" }, site.report.note)),
       ),
       h(
         "div",
