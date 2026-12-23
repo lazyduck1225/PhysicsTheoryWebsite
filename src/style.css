@@ -222,6 +222,7 @@ h3 { font-size: clamp(1.1875rem, 2vw, 1.4375rem); line-height: 1.3; margin: 2rem
 .rail-inline { border: solid var(--line); border-width: 1px 0; margin: 0 0 1rem; }
 .rail-inline .rail-body { background: var(--bg); padding: .75rem; margin-bottom: .75rem; }
 .rail-inline .rail-card { background: var(--surface); }
+.rail-inline .tag { font-size: .75rem; }
 @media (min-width: 64rem) { .rail-inline { display: none; } }
 @media (max-width: 63.99rem) { .has-inline-rail .rail { display: none; } }
 /* 일상 속도로 재 보기 (SIM-9): 답 한 문장이 주인공 */
