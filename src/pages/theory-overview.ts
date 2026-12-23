@@ -141,7 +141,7 @@ export function overviewPage(t: Theory): void {
       { class: "page-head theory-head" },
       h("p", { class: "eyebrow" }, `${t.group} · 개요`),
       h("h1", {}, `${t.title} 개요`),
-      h("p", { class: "opening" }, `${t.title}을 한 문장으로 줄이면 아래와 같습니다. 문장을 부분마다 나눠 하나씩 풀었습니다. 부분마다 실험을 펼쳐 직접 확인해 볼 수 있습니다.`),
+      h("p", { class: "opening" }, `${t.title}이 말하는 것을 한 문장에 담았습니다. 문장을 ${t.pieces.length}부분으로 나눠, 부분마다 짧은 풀이와 실험을 하나씩 붙였습니다.`),
     ),
     guide,
     h("section", { class: "hero", "aria-label": "이론 한 문장" }, h("p", { class: "eyebrow" }, "이 이론을 한 문장으로 줄이면"), sentence, h("p", { class: "hint" }, "형광펜 부분을 누르면 아래 풀이로 갑니다. ", againBtn)),
