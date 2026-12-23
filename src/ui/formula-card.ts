@@ -128,7 +128,7 @@ function followTab(f: Formula): HTMLElement {
       wrap.append(h("p", {}, h("label", {}, "내 숫자로: v = ", input, " c"), note));
     }
   }
-  if (f.limits) wrap.append(h("h3", {}, "끝으로 가면"), h("p", {}, f.limits));
+  if (f.limits) wrap.append(h("h3", {}, "값을 끝까지 밀면"), h("p", {}, f.limits));
   if (f.steps?.length) {
     const n = f.steps.length;
     wrap.append(

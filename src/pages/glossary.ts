@@ -90,7 +90,7 @@ function theorySection(t: Theory, state: { order: "appear" | "abc"; q: string; r
   const sec = h(
     "section",
     { class: "collection-theory", "aria-label": t.title },
-    siteLevel ? h("div", { class: "collection-head" }, h("h2", {}, t.title), h("a", { class: "btn", href: url(`${t.id}/glossary/`) }, "이 이론 용어집만")) : null,
+    siteLevel ? h("div", { class: "collection-head" }, h("h2", {}, t.title), h("a", { class: "btn", href: url(`${t.id}/glossary/`) }, "이 이론의 용어만 보기")) : null,
     terms,
     h("h3", { class: "sub-h" }, "기호"),
     rowTable(

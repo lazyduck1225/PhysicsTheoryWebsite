@@ -151,7 +151,7 @@ function trainTunnel(v: number): HTMLElement {
 // FIG-04 이론 개요: 연표 (연도만, R-4 SR-H)
 export function timeline(): HTMLElement {
   const items: [string, string][] = [
-    ["1887", "빛의 매질 속 지구의 움직임을 찾지 못함 (마이컬슨·몰리)"],
+    ["1887", "에테르 속 지구의 움직임을 찾지 못함 (마이컬슨·몰리)"],
     ["1905", "특수상대성이론 발표 (아인슈타인)"],
     ["1908", "시간과 공간을 하나의 시공간으로 (민코프스키)"],
     ["1915", "일반상대성이론: 중력까지"],
