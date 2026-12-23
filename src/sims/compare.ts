@@ -4,6 +4,7 @@ import { contract, gamma } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
 import { fix } from "../ui/num";
 import { cell, type Frame, label, line, makeFrame, put, slider, toggle } from "./frame";
+import { trainNow, trainPath } from "./strobe";
 
 /** 비교 그림 이름에 맞는 그림. 모르는 이름이면 null */
 export function compare(spec: string): HTMLElement | null {
@@ -20,8 +21,7 @@ const kmh = (u: number) => (u === 0 ? "기차 멈춤" : `기차 시속 ${u} km`)
 /** 기차 옆모습 (창문 하나) */
 function train(f: Frame, x: number, y: number, w: number, hgt = 44): void {
   f.svg.append(
-    s("rect", { x, y, width: w, height: hgt, rx: 6, class: "fill-train", opacity: 0.85 }),
-    s("rect", { x: x + w / 2 - 14, y: y + 8, width: 28, height: 16, rx: 3, class: "fill-surface" }),
+    trainNow(x, x + w, y, y + hgt, [{ x: x + w / 2 - 14, y: y + 8, w: 28, h: 16 }]),
   );
 }
 
@@ -48,7 +48,7 @@ function cupRulers(): HTMLElement {
       const cupGround = seat + CUP;
       // 기차와 승객의 자 (기차에 붙어 같이 간다)
       const ty = 60;
-      f.svg.append(s("rect", { x: X(seat - 12), y: ty, width: 26 * PX, height: 50, rx: 6, class: "fill-train", opacity: 0.25 }));
+      f.svg.append(s("path", { d: trainPath(X(seat - 12), X(seat + 14), ty, ty + 50), class: "fill-train", opacity: 0.25 }));
       f.svg.append(line(X(seat - 10), ty + 70, X(seat + 12), ty + 70, "stroke-train", 2));
       for (let m = -10; m <= 12; m += 2) {
         f.svg.append(line(X(seat + m), ty + 64, X(seat + m), ty + 76, "stroke-train", 2));

@@ -5,10 +5,12 @@
 // 땅의 시계 초 = 땅의 시간 ÷ 8, 기차의 시계 초 = 땅의 시계 초 ÷ γ. 재생하는 동안 쌓이고 속도를 바꾸면 0부터.
 import { gamma } from "../physics/special-relativity";
 import { h, NARROW, reducedMotion, s } from "../ui/dom";
+import { clockFrame, lightNow, lightPast, tick, trainNow, trainPast } from "../sims/strobe";
 import { getV, onV, setV, V_MAX } from "../ui/speed";
 
 const UNITS = 8; // 기차 안에서 빛이 가는 길 (칸)
 const RATE = 5; // 땅의 시간으로 1초에 5칸
+const SHOT = 2; // 연속 사진 간격: 땅의 시간 2칸마다 한 번 (R-6 DS-46)
 const HOLD = 1.2; // 한 번 끝나고 멈춰 있는 시간(초)
 
 export function heroClock(): HTMLElement {
@@ -48,7 +50,7 @@ export function heroClock(): HTMLElement {
     const g = gamma(v);
     const T = UNITS * g; // 땅에서 잰 시간 = 빛의 비스듬한 길
     const side = T * v; // 기차가 옆으로 간 거리
-    const k = Math.min(24, (narrow ? 216 : 360) / Math.max(1, side)); // 한 칸의 픽셀. 비스듬한 길이 무대에 들어오게 같은 배율로 줄인다
+    const k = Math.min(24, (narrow ? 196 : 356) / Math.max(1, side)); // 한 칸의 픽셀. 비스듬한 길이 무대에 들어오게 같은 배율로 줄인다
     const bottom = 250;
     const top = bottom - UNITS * k;
     const gx = narrow ? 40 : 56; // 땅의 시계
@@ -56,20 +58,29 @@ export function heroClock(): HTMLElement {
     const tt = Math.min(t, T);
     const p = tt / T;
     const tx = x0 + side * k * p;
+    const body = narrow ? 32 : 46; // 기차 반 길이. 길이 수축은 이 장면에 그리지 않는다 (R-4 FIG-05)
+    const [roof, road] = [top - 16, bottom + 14];
+    const X = (q: number) => x0 + q * v * k;
+    const shots: number[] = [];
+    for (let q = 0; q < tt - 0.2; q += SHOT) shots.push(q);
     svg.replaceChildren(
+      s("line", { x1: 0, y1: road, x2: narrow ? 340 : 560, y2: road, class: "stroke-ground", "stroke-width": 2 }),
       // 땅의 시계: 빛이 위아래로 오간다 (땅의 시간 tt)
-      clock(gx, top, bottom, "ground"),
-      s("circle", { cx: gx, cy: bottom - bounce(tt) * (bottom - top), r: 5, class: "fill-light" }),
-      text(gx, bottom + 22, "땅의 시계", "small", "middle"),
+      clockFrame(gx, top, bottom, 18, "ground"),
+      ...shots.map((q) => lightPast(gx, bottom - bounce(q) * (bottom - top))),
+      lightNow(gx, bottom - bounce(tt) * (bottom - top)),
+      text(gx, bottom + 34, "땅의 시계", "small", "middle"),
       // 기차 시계의 빛이 지나간 길 (땅에서 본 모습): 비스듬한 점선
       s("line", { x1: x0, y1: bottom, x2: x0 + side * k, y2: top, class: "stroke-light ghost", "stroke-width": 1.5 }),
-      s("line", { x1: x0, y1: bottom, x2: tx, y2: bottom - (bottom - top) * p, class: "stroke-light", "stroke-width": 2 }),
-      // 옆으로 간 거리
-      s("line", { x1: x0, y1: bottom + 8, x2: x0 + side * k, y2: bottom + 8, class: "stroke-train ghost", "stroke-width": 1 }),
-      clock(tx, top, bottom, "train"),
-      s("circle", { cx: tx, cy: bottom - (bottom - top) * p, r: 5, class: "fill-light" }),
-      text(tx, top - 12, "기차의 시계", "small", "middle"),
-      text(x0 + (side * k) / 2, bottom + 26, `옆으로 ${fix(side, 2)}칸`, "small", "middle"),
+      // 연속 사진: 지난 자리는 선, 지금만 꽉 찬 면
+      ...shots.map((q) => trainPast(X(q) - body, X(q) + body, roof, road, (tt - q) / T)),
+      trainNow(tx - body, tx + body, roof, road, [{ x: tx - 18, y: top - 5, w: 36, h: bottom - top + 10 }]),
+      clockFrame(tx, top, bottom, 18, "train", false),
+      ...shots.flatMap((q) => [lightPast(X(q), bottom - (bottom - top) * (q / T)), tick(X(q), road + 4)]),
+      tick(tx, road + 4, true),
+      lightNow(tx, bottom - (bottom - top) * p),
+      text(tx, roof - 8, "기차의 시계", "small", "middle"),
+      text(x0 + (side * k) / 2, bottom + 40, `옆으로 ${fix(side, 2)}칸`, "small", "middle"),
     );
     // 멈춘 그림(줄이기 설정)은 한 번 왕복 끝 장면: 땅 γ초, 기차 1초
     const sec = clockSeconds(still && !playing ? T : run, v);
@@ -120,7 +131,7 @@ export function heroClock(): HTMLElement {
   // 좁은 화면은 폭 340으로 따로 그린다 (R-6 C-09 0.30)
   const size = () => {
     narrow = mq?.matches ?? false;
-    svg.setAttribute("viewBox", narrow ? "0 0 340 290" : "0 0 560 300");
+    svg.setAttribute("viewBox", narrow ? "0 0 340 300" : "0 0 560 304");
     draw();
   };
   mq?.addEventListener("change", size);
@@ -150,16 +161,6 @@ export function clockSeconds(groundUnits: number, v: number): { ground: number; 
 function bounce(tau: number): number {
   const q = (tau / UNITS) % 2;
   return q < 1 ? q : 2 - q;
-}
-
-function clock(x: number, top: number, bottom: number, who: "ground" | "train"): SVGGElement {
-  const cls = who === "ground" ? "stroke-ground" : "stroke-train";
-  return s(
-    "g",
-    {},
-    s("line", { x1: x - 16, y1: top, x2: x + 16, y2: top, class: cls, "stroke-width": 3 }),
-    s("line", { x1: x - 16, y1: bottom, x2: x + 16, y2: bottom, class: cls, "stroke-width": 3 }),
-  );
 }
 
 const fix = (n: number, d: number): string => n.toFixed(d);
