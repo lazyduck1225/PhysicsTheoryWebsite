@@ -75,6 +75,55 @@
 
 **길이 수축 생략(FIG-05·08·09, 3장 빛시계).** FIG-05와 3장 빛시계는 결과에 영향이 없다: 거울 사이는 운동 방향에 수직이라 변하지 않는다(SR-S-10). FIG-09는 바늘 각을 식에서 바로 구하므로 영향이 없다. FIG-08은 땅에서 잰 길이로 그렸으므로 그 자체로 맞다. 그래서 그리는 방식은 그대로 두고, 생략했다는 것을 화면에 밝혔다.
 
+## 3-2. 웹 출처 2차 대조 (2026-12-24, 상현 지시, IUSK-155)
+
+**방법.** R-4 진술과 화면의 문장·수식·그림 글을 전부 읽고, 숫자는 손으로 다시 계산하고, 웹 출처를 열어 견줬다. 출처 페이지는 요약 도구로 읽었으므로 여기 적은 인용은 짧은 구절만이고, 식이 그림으로 된 페이지(HyperPhysics)는 문장만 확인했다. OpenStax는 AI 투입 금지 조항이라 쓰지 않았다. `[물리 검증]` 표시는 A5-2(다른 AI 교차 검토) 전이라 그대로 둔다.
+
+### 고친 것
+
+| ID | 전 | 왜 틀렸나 | 후 | 근거 |
+|---|---|---|---|---|
+| SR-S-32 | 어긋남은 거리와 속도에 비례 | 땅에서 동시인 두 사건, 땅에서 잰 거리로는 γvΔx/c²다. 속도에는 비례하지 않는다(0.45c → 0.9c에서 4배 넘게) | 거리에 비례, 속도에는 더 가파르게 | 재계산, T&W 11.8 |
+| SR-S-13, F4 | v ≪ c면 갈릴레이 변환 | vx/c²는 x가 크면 남는다. 2장의 200만 광년·0.001c → 약 2000년과 부딪쳤다 | "사건이 아주 멀지 않으면" 조건 | 재계산, [arXiv:2202.10242](https://arxiv.org/pdf/2202.10242) |
+| SR-S-38, S, 기호 s | 두 사건을 모두 지나는 시계가 잰 시간 | 돌아온 쌍둥이의 시계도 두 사건을 모두 지나지만 40년이다 | "일정한 속도로" | [T&W 1.3](https://phys.libretexts.org/Bookshelves/Relativity/Spacetime_Physics_(Taylor_and_Wheeler)) "at constant velocity from one event to the other" |
+| SR-S-23, F+ | 1 + uv/c²는 늘 1보다 크다 | 반대 방향이면 1보다 작다 | "같은 방향이면" | 재계산, T&W 11.7 |
+| SR-H-18 | 중력이 강한 곳일수록 느리다 | 세기가 아니라 퍼텐셜이 정한다. 지구 중심은 중력이 0에 가깝지만 시계는 더 느리다 | 큰 질량에 가까울수록 | [Wikipedia](https://en.wikipedia.org/wiki/Gravitational_time_dilation) |
+| SR-H-09, SR-S-21 | 질량과 에너지가 바뀔 수 있다 | 물질이 통째로 에너지가 된다는 오해를 부른다 | 에너지가 나온 만큼 전체 질량이 준다 | [SEP](https://plato.stanford.edu/archives/win2005/entries/equivME/), T&W 8장 |
+| SR-H-07·13 | 특수는 일정한 운동만, 일반은 중력과 가속까지 | 가속하는 물체도 관성계에서 재면 특수상대론으로 다룬다. 6장이 실제로 그렇게 한다 | 가르는 선은 중력 | [Physics FAQ](https://math.ucr.edu/home/baez/physics/Relativity/SR/acceleration.html) |
+| SR-S-08 | 2.2 μs 살면 사라진다 | 평균 수명이다 | "평균", 다른 입자로 바뀜, 실제 높이는 대개 15 km | [PDG 뮤온](https://pdglive.lbl.gov/Particle.action?node=S004), [PDG 우주선](https://ccwww.kek.jp/pdg/2002/cosmicrayrpp.pdf) |
+| SR-S-51 | 한 번은 따라, 한 번은 거슬러. 예측 0.438 | 빛을 나눠 동시에 보내고 간섭으로 견줬다. 1 − 1/1.333² = 0.437 | 고침 | [Fizeau 영역](https://en.wikisource.org/wiki/Hypotheses_on_luminous_ether), [mathpages](https://mathpages.com/home/kmath702/kmath702.htm) |
+| SR-S-31 | 같은 시간에 가는지 증명 못 한다 | 틀리지 않지만 왕복은 잴 수 있다는 것이 빠졌다 | 한쪽 길만 못 잰다고 밝힘 | [SEP](https://plato.stanford.edu/ENTRIES/spacetime-convensimul/) |
+| SR-S-56 (새로) | 두 출발점을 지키는 규칙은 하나뿐 | 공간과 시간이 고르다는 가정도 쓴다 | 5장 "단순화한 점"에 밝힘 | 1905a §3, T&W 11.4, [arXiv:0708.0988](https://ar5iv.arxiv.org/html/0708.0988) |
+| SR-S-36 (4장 3절) | "그사이 기차가 움직였으니" | T&W 3.5도 같은 말을 쓰므로 오류는 아니다. 승객이 재면 움직인 쪽은 땅이라 헷갈린다 | 땅의 표시가 밀려온다고 씀 | T&W 3.5, 재계산 |
+| 첫 화면 ⑤ | 차이가 약 1.12배 | 길이는 1.12배가 아니라 1.12로 나눈 값이다 | 시간과 길이를 나눠 씀 | 재계산 |
+| 상대성이론 개요 | 출발점은 광속 불변 하나 | 전제는 둘이다 | 둘 다 적음 | T&W 3.1·3.3 |
+
+### 맞다고 확인한 것 (원문을 이번에 연 것)
+
+T&W는 [LibreTexts 판](https://phys.libretexts.org/Bookshelves/Relativity/Spacetime_Physics_(Taylor_and_Wheeler))의 절 번호(11장이 책의 L절), 대중서는 [marxists.org 사본](https://www.marxists.org/reference/archive/einstein/works/1910s/relative/index.htm).
+
+| ID | 출처 | 확인한 말 |
+|---|---|---|
+| SR-P-01 | T&W 3.1 | "All the laws of physics are the same in every free-float (inertial) reference frame" |
+| SR-P-02 | T&W 3.3 | 빛의 속도는 서로 일정하게 움직이는 모든 관성계에서 같다 |
+| SR-S-03 | T&W 3.4, 대중서 §IX | 땅에서 동시, 기차에서 앞쪽이 먼저 |
+| SR-S-04 | T&W 2.7, 2.6 | 멀리서 눈으로 본 것은 기록으로 치지 않는다. 시계는 빛 신호로 맞춘다 |
+| SR-S-05, 14, 55 | T&W 3.7 | 같은 3:4:5 빛 거울 예. 6 m 대 10 m, 36 = 36 |
+| SR-S-06 | [피츠버그대 Norton](https://sites.pitt.edu/~jdnorton/teaching/HPS_0410/chapters_June_6_2024/Reciprocity/index.html) | 서로 상대의 시계가 느리다 |
+| SR-S-10 | T&W 3.6 | 같은 기차 바퀴와 철길 논증 |
+| SR-S-12, 45 | T&W 11.8, 11.7 | 두 줄 식, 속도 합성은 이 식에서 나온다 |
+| SR-S-15, 39 | T&W 4.6, 4.9 | 방향을 바꾸지 않은 쪽이 가장 많이 늙는다. 건너뜀은 기준을 바꾼 결과 |
+| SR-S-16, 40 | T&W 4.5, 4.9 | 202년과 40년, 3.96년과 198.04년, 차이 194.08년 |
+| SR-S-24, 29 | 대중서 §VI, §VII | W = v + w, w = c − v와 상대성 원리의 충돌 |
+| SR-S-30 | Fizeau 영역, [Wikipedia](https://en.wikipedia.org/wiki/Fizeau_experiment) | 물의 속도를 다 얻지 못한다. 라우에 1907 |
+| SR-S-33, 46~48 | T&W 6.2, 6.3 | 시간꼴·공간꼴·빛꼴, 원뿔은 누가 그려도 같다 |
+
+### 원문을 못 연 것
+
+SR-S-01·07·09·11·17·18·25·27·28·32·36·37·41·43·44·49·50·52~54, SR-H-16은 재계산이나 확립된 사실로만 봤다. 고칠 곳은 못 찾았지만 "출처 대조 ✓"는 달지 않았다.
+
+**의견이 갈리는 곳.** 한쪽 길 빛 속도가 순전히 약속인지는 과학철학에서 아직 논쟁 중이다(SEP). 피조의 측정값 0.23칸은 예측 0.20칸과 조금 어긋나서 화면에는 "거의 맞았습니다"로 쓴다. 정밀한 확인은 1886년 측정이다.
+
 ## 4. [짐작] 값 4개 (source-material 2.5절)
 
 | 값 | 짐작이던 것 | 판정 | 근거 |
