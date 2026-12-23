@@ -22,23 +22,24 @@ export interface SitePage {
   upcomingNote: string;
   verifyHeading: string;
   verifyText: string;
-  /** 홈 띠 문구 (R-5 FR-X-05 0.24, R-6 DS-53·C-45·C-46) */
+  /** 홈 띠 문구 (R-5 FR-X-05 0.33, R-6 DS-53·C-45·C-46) */
   home: {
-    featuresHeading: string;
-    featuresLead: string;
-    /** 구성 특징 네 칸 (FR-X-05 ③): 한 장 정리 / 개별 이론 / 수식 / 직관 */
-    features: Record<"summary" | "chapters" | "formulas" | "intuitions", { tag: string; title: string; body: string; link: string }>;
+    /** 읽는 법 (FR-X-05 ③, C-45): 제목, 첫머리, 세 칸 */
     guideHeading: string;
     guideLead: string;
-    /** 보는 방법 단계 넷 (FR-X-05 ④): 한 문장 → 직관 비교 → 오른쪽 수식 → 예측·시뮬레이터 */
     steps: { title: string; body: string }[];
-    /** 보는 방법 ② 직관 비교 예에 쓰는 자리: [장, 절] (1부터) */
-    intuitionPicks: [number, number][];
+    /** 세 칸의 예를 뽑는 자리: [장, 절] (1부터). 머리 문구와 같은 장면 */
+    example: [number, number];
+    /** 다시 찾아볼 곳 (C-46) */
+    lookupHeading: string;
+    lookup: Record<"formulas" | "glossary" | "intuitions", string>;
   };
+  /** 틀린 곳 알리기 (R-5 FR-W-12). 창구를 바꿀 때 여기만 고친다 */
+  report: { label: string; note: string; href: string; template: string };
   /** 장 끝 띠 (R-6 C-37, FR-C-04) */
-  chapterEnd: { read: string; next: string; last: string };
+  chapterEnd: { read: string; next: string; last: string; report: string };
   /** 찾을 수 없음 페이지 (R-5 FR-W-08) */
-  notFound: { title: string; body: string; home: string; start: string; formulas: string; chapters: string };
+  notFound: { title: string; body: string; home: string; start: string; formulas: string; chapters: string; report: string };
   /** 홈 대배너 사진 (R-5 FR-X-10, R-2 CW-65). caption은 R-4 SR-H-15. 파일은 public/ 아래 */
   banner: { image: string; alt: string; caption: string; credit: string; license: string; source: string };
 }
@@ -57,25 +58,28 @@ export const site: SitePage = {
   verifyText:
     "아직 전공자의 감수를 받지 않았습니다. 대신 화면의 숫자는 모두 같은 계산 함수에서 나오고 사이트를 고칠 때마다 자동으로 확인합니다. 문장은 자료와 대조하고, 다른 AI의 교차 검토와 커뮤니티 리뷰도 받을 예정입니다.",
   home: {
-    featuresHeading: "PhysicaLab은 이렇게 짜여 있습니다",
-    featuresLead: "이론마다 개요, 장, 수식집, 직관 모음이 있습니다. 처음이면 개요부터, 궁금한 수식이 있으면 수식집부터 보면 됩니다.",
-    features: {
-      summary: { tag: "한 장 정리", title: "이론을 한 문장으로", body: "이론 전체를 한 문장으로 줄이고, 그 문장을 부분마다 풀었습니다. 장을 읽기 전에 먼저 봅니다.", link: "개요 보기" },
-      chapters: { tag: "개별 이론", title: "절마다 질문 하나", body: "먼저 답을 예상해 보고, 시뮬레이터를 움직여 확인합니다.", link: "1장부터 읽기" },
-      formulas: { tag: "수식", title: "수식은 읽는 것", body: "핵심 수식을 기호, 묶음, 식 전체 순서로 읽습니다. 화면의 숫자는 모두 같은 계산에서 나옵니다.", link: "수식집" },
-      intuitions: { tag: "직관", title: "\"정말?\" 하게 되는 곳", body: "상식과 어긋나는 곳마다 흔한 생각과 실제로는 어떤지를 나란히 놓았습니다.", link: "직관 모음" },
-    },
-    guideHeading: "이렇게 읽어 나가면 됩니다",
-    guideLead: "처음이면 개요에서 시작해 1장으로 넘어가세요. 본문에는 직관 비교, 수식, 예측 질문이 같이 나옵니다.",
+    guideHeading: "이렇게 읽습니다",
+    guideLead: "어느 장을 펴도 같은 순서입니다.",
     steps: [
-      { title: "한 문장부터 읽습니다", body: "이론마다 개요에 이론 전체를 줄인 문장이 있습니다. 형광펜 부분을 누르면 그 부분의 풀이와 실험이 나옵니다." },
-      { title: "흔한 생각과 비교합니다", body: "상식과 어긋나는 곳마다 \"흔한 생각\"과 \"실제로는\"을 두 칸에 놓았습니다. 내 생각이 어느 칸에 가까운지 먼저 보세요." },
-      { title: "오른쪽에 수식을 같이 둡니다", body: "넓은 화면에서는 오른쪽 해설 칸에 지금 읽는 부분의 수식과 원리가 따라옵니다. 묶음을 누르면 그 묶음이 식의 어느 부분인지 표시됩니다." },
-      { title: "먼저 예상하고, 움직여서 확인합니다", body: "절마다 답을 먼저 고르게 합니다. 고른 다음 시뮬레이터로 속도를 바꿔 보며 확인합니다. 읽은 수식은 수식집에서, 어긋난 상식은 직관 모음에서 다시 볼 수 있습니다." },
+      { title: "맞혀 봅니다", body: "질문을 읽고 답을 하나 고릅니다. 틀려도 됩니다." },
+      { title: "움직여 확인합니다", body: "시뮬레이터로 속도를 바꿔 보고, 내 생각과 견줘 봅니다." },
+      { title: "식에서 찾아봅니다", body: "방금 본 것이 수식의 어느 부분인지 짚어 줍니다. 계산은 안 해도 됩니다." },
     ],
-    intuitionPicks: [[3, 1]],
+    example: [3, 1],
+    lookupHeading: "다시 찾아볼 때",
+    lookup: {
+      formulas: "핵심 수식 {n}개를 기호부터 풀어 읽습니다.",
+      glossary: "처음 보는 말 {n}개를 쉬운 말로 적었습니다.",
+      intuitions: "상식과 어긋나는 곳 {n}개를 모았습니다.",
+    },
   },
-  chapterEnd: { read: "장 읽음", next: "다음 장", last: "수식집에서 다섯 수식 다시 보기" },
+  report: {
+    label: "틀린 곳 알리기",
+    note: "GitHub 계정이 필요합니다.",
+    href: "https://github.com/lazyduck1225/PhysicsTheoryWebsite/issues/new",
+    template: "어느 문장이나 그림이 이상한지 적어 주세요.",
+  },
+  chapterEnd: { read: "장 읽음", next: "다음 장", last: "수식집에서 다섯 수식 다시 보기", report: "읽다가 이상한 데가 있었습니까?" },
   notFound: {
     title: "찾는 페이지가 없습니다",
     body: "주소가 바뀌었거나 잘못 입력된 것 같습니다. 아래에서 가고 싶은 곳을 골라 주세요.",
@@ -83,6 +87,7 @@ export const site: SitePage = {
     start: "처음부터 읽기",
     formulas: "수식집",
     chapters: "장 목록",
+    report: "사이트 안의 링크를 눌러 왔다면 끊어진 링크입니다.",
   },
   banner: {
     image: "images/home-banner.jpg",

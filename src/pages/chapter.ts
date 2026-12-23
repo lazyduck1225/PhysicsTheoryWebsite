@@ -3,6 +3,7 @@ import type { Theory } from "../../content/types";
 import { leadScene } from "../sims/lead";
 import { OPEN_EVENT, renderBlocks } from "../ui/blocks";
 import { h, url } from "../ui/dom";
+import { reportLink } from "../ui/report";
 import { chapterHref, formulaCard, formulaHref } from "../ui/formula-card";
 import { markRead, readChapters, readingMinutes, setLast } from "../progress";
 import { site } from "../../content/site";
@@ -194,5 +195,6 @@ export function chapterPage(t: Theory, slug: string): void {
 
   const prev = n > 1 ? { href: chapterHref(t, n - 1), label: `${n - 1}장 ${t.chapters[n - 2].title}` } : { href: url(`${t.id}/`), label: t.title };
   // 다음 장은 위 장 끝 띠가 맡는다 (C-37). 아래 줄은 이전 장과 수식집만
+  main.append(h("p", { class: "report-line" }, site.chapterEnd.report, " ", reportLink()));
   main.append(pager(prev, undefined, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")));
 }

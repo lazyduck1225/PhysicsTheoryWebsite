@@ -45,7 +45,7 @@ function termRow(t: Theory, e: GlossaryEntry, byId: Map<string, Theory["formulas
 
 const TERM_HEAD = ["용어", "일상어 설명", "처음 나온 곳", "관련 수식"];
 
-function theorySection(t: Theory, state: { order: "appear" | "abc"; q: string }, siteLevel: boolean): HTMLElement {
+function theorySection(t: Theory, state: { order: "appear" | "abc"; q: string; reset: () => void }, siteLevel: boolean): HTMLElement {
   const entries = glossary(t);
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
   const terms = h("div", { class: "term-groups" });
@@ -54,7 +54,21 @@ function theorySection(t: Theory, state: { order: "appear" | "abc"; q: string },
     const hit = (e: GlossaryEntry) => !q || `${e.name} ${e.plain} ${e.more ?? ""}`.toLowerCase().includes(q);
     const list = entries.filter(hit);
     if (!list.length) {
-      terms.replaceChildren(h("p", { class: "muted" }, "찾는 말이 없습니다."));
+      // 찾은 말이 없을 때 (FR-T-03 0.33): 되짚어 주고, 쉬운 말로 쓰는 것이면 그 말을 알려 준다
+      const plain = t.plainWords.filter((w) => w.concept.toLowerCase().includes(q));
+      const reset = h("button", { type: "button", class: "btn" }, "전체 다시 보기");
+      reset.addEventListener("click", () => state.reset());
+      terms.replaceChildren(
+        h(
+          "div",
+          { class: "g-empty" },
+          h("p", { class: "g-empty-q" }, `“${state.q.trim()}” 검색 결과가 없습니다.`),
+          plain.length
+            ? plain.map((w) => h("p", {}, h("b", {}, w.concept), `: 이 사이트에서는 쉬운 말로 풀어 씁니다. “${w.siteWord}”`))
+            : h("p", {}, "더 짧은 낱말로 찾거나, 아래 “이름 대신 쉬운 말로 쓰는 것”을 보세요."),
+          reset,
+        ),
+      );
       return;
     }
     if (state.order === "abc") {
@@ -102,7 +116,7 @@ function theorySection(t: Theory, state: { order: "appear" | "abc"; q: string },
 export function glossaryPage(t?: Theory): void {
   const { main, rail } = t ? layout({ theory: t, nav: "glossary", wide: true, here: "용어집" }) : layout({ site: true, nav: "glossary", wide: true, here: "용어집" });
   if (t) setRail(rail, basicsRail(t, "glossary"));
-  const state = { order: "appear" as "appear" | "abc", q: "" };
+  const state = { order: "appear" as "appear" | "abc", q: "", reset: () => {} };
   const list = t ? [t] : theories;
   const sections = new Map(list.map((x) => [x.id, theorySection(x, state, !t)]));
   const refill = () => sections.forEach((s) => (s as HTMLElement & { refill?: () => void }).refill?.());
@@ -111,6 +125,11 @@ export function glossaryPage(t?: Theory): void {
     state.q = search.value;
     refill();
   });
+  state.reset = () => {
+    search.value = state.q = "";
+    refill();
+    search.focus();
+  };
   const sortBtns = (["appear", "abc"] as const).map((key) => {
     const b = h("button", { type: "button", class: "tf-chip", "aria-pressed": String(state.order === key) }, key === "appear" ? "나온 순서" : "가나다순");
     b.addEventListener("click", () => {
