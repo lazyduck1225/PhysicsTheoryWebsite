@@ -57,7 +57,7 @@ export function chapterPage(t: Theory, slug: string): void {
       h("p", { class: "opening" }, c.opening, " ", h("a", { href: pieceHref(t, c.pieces[0]) }, "한 문장에서 보기")),
       h(
         "nav",
-        { "aria-label": "이 장의 섹션" },
+        { "aria-label": "이 장의 절" },
         h("ol", { class: "section-pills" }, c.sections.map((s, i) => h("li", {}, h("a", { href: `#s${i + 1}` }, `${i + 1}. ${s.title}`)))),
       ),
     ),

@@ -149,7 +149,7 @@ const time: Formula = {
       at06: "10 = 1.25 × 8",
     },
   ],
-  misconception: "어느 쪽 시계가 '진짜로' 느린지 묻기 쉽습니다. 시간 지연은 서로에게 대칭입니다. 기차에서 재면 땅의 시계가 느립니다.",
+  misconception: "어느 한쪽 시계만 '진짜로' 느린 게 아닙니다. 시간 지연은 서로에게 대칭입니다. 기차에서 재면 땅의 시계가 느립니다.",
   links: [
     { to: "gamma", relation: "γ가 이 식의 배율입니다." },
     { to: "lorentz", relation: "로렌츠 변환에 기차 시계 자리(x′ = 0)를 넣으면 이 식이 나옵니다." },
@@ -213,7 +213,7 @@ const length: Formula = {
       at06: "10 ÷ 1.25 = 8광년",
     },
   ],
-  misconception: "물체가 눌려 찌그러진다고 생각하기 쉽습니다. 함께 움직이는 사람에게 길이는 그대로입니다. 재는 사람과 물체 사이의 관계입니다.",
+  misconception: "물체가 눌려 찌그러지는 게 아닙니다. 함께 움직이는 사람이 재면 길이는 그대로입니다.",
   links: [
     { to: "gamma", relation: "γ로 나눕니다." },
     { to: "time", relation: "시간 지연에서 나옵니다." },
@@ -297,7 +297,7 @@ const lorentz: Formula = {
       at06: "0.6c에서는 γ = 1.25로 차이가 큽니다. 시속 300 km KTX에서는 γ − 1 ≈ 0.00000000000004입니다",
     },
   ],
-  misconception: "t′ 식의 vx/c²를 빼먹기 쉽습니다. 이 몫이 동시성의 상대성입니다. 떨어진 곳(x가 큰 곳)일수록 큽니다.",
+  misconception: "t′ 식의 vx/c²를 빼먹으면 동시성의 상대성이 사라집니다. 이 몫은 떨어진 곳(x가 큰 곳)일수록 큽니다.",
   links: [
     { to: "time", relation: "기차 시계 자리(x′ = 0)를 넣으면 시간 지연이 나옵니다." },
     { to: "length", relation: "두 끝을 같은 시각에 재면 길이 수축이 나옵니다." },
@@ -394,7 +394,7 @@ const energy: Formula = {
       outOfScope: true,
     },
   ],
-  misconception: "빨라지면 무거워진다고 생각하기 쉽습니다. 질량 m은 그대로입니다. 커지는 건 에너지 E와 운동량 p입니다.",
+  misconception: "빨라져도 무거워지지 않습니다. 질량 m은 그대로입니다. 커지는 건 에너지 E와 운동량 p입니다.",
   links: [
     { to: "gamma", relation: "에너지 γmc²에 같은 γ가 붙습니다." },
     {
