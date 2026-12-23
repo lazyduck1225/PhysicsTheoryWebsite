@@ -78,7 +78,7 @@ function drawGraph(f: Frame): void {
   f.svg.append(
     line(gx(f.v), gy(1), gx(f.v), gy(g), "stroke-line", 1),
     s("circle", { cx: gx(f.v), cy: gy(g), r: 6, class: "fill-train" }),
-    label(gx(f.v) + (f.v > 0.5 ? -32 : 32), gy(g) - (f.v > 0.5 ? 2 : 14), g > 8 ? `γ = ${plain(g, 3)} (위로 벗어남)` : `γ = ${plain(g, 3)}`, "", f.v > 0.5 ? "end" : "start"),
+    label(gx(f.v) + (f.v > 0.5 ? -32 : 32), gy(g) + (g > 6.5 ? 18 : f.v > 0.5 ? -2 : -14), g > 8 ? `γ = ${plain(g, 3)} (위로 벗어남)` : `γ = ${plain(g, 3)}`, "", f.v > 0.5 ? "end" : "start"),
     label(6, 14, "γ", "small"),
   );
 }
