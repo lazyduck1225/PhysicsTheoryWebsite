@@ -41,7 +41,7 @@ export interface Analogy {
   breaks: string;
 }
 
-/** 6블록 (R-2 3절, R-5 FR-P-01). 조각과 챕터 섹션이 같이 쓴다 (FR-C-02). ⑥ 새로 나온 말은 term */
+/** 6블록 (R-2 3절, R-5 FR-P-01). 화면 순서는 ①③②④⑤⑥. 조각과 챕터 섹션이 같이 쓴다 (FR-C-02). ⑥ 새로 나온 말은 term */
 export interface Blocks {
   /** ① 질문 (CW-20). 의문문 한 문장. 제작자 의문으로 바꿀 수 있다 (FR-P-09) */
   question: string;
@@ -116,12 +116,12 @@ export interface Chapter {
   pieces: number[];
   /** 첫머리 한두 문장: 맨 위 문장의 어느 조각을 펼치는지 (CW-10) */
   opening: string;
-  /** 메인 시뮬레이터 (R-5 SIM-n) */
-  sim: string;
+  /** 장 맨 위 만지는 장면 (R-5 FR-C-07, R-2 CW-27). scene = R-4 4-1 그림 ID, say = 무엇을 보고 있나, ask = 풀리지 않은 물음 */
+  lead: { scene: string; say: string; ask: string };
   /** 이 장의 수식 카드 요약 (formulas의 id) */
   formulas: string[];
   sections: Section[];
-  /** 시뮬레이터 아래 "단순화한 점" (CW-41, FR-S-12) */
+  /** 마지막 절 아래 "단순화한 점" (CW-41, FR-S-12) */
   simplified: string[];
   /** 주석 (예: 3장 비행기 시계, D-12). at = 붙는 섹션 번호(1부터). 본문에는 표시만, 내용은 해설 칸에 (FR-W-04) */
   footnotes?: { at: number; text: string }[];

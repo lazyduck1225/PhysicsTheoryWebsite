@@ -1,4 +1,5 @@
-// 6블록 카드 (R-2 3절·CW-26, R-5 FR-P, R-6 C-02~C-05, C-13). 화면에는 블록 번호를 찍지 않는다. 조각과 챕터 섹션이 같이 쓴다 (FR-C-02).
+// 6블록 카드 (R-2 3절·CW-26, R-5 FR-P, R-6 C-02~C-05, C-13, C-39). 화면에는 블록 번호를 찍지 않는다.
+// 순서: 질문 → 예측 → (답한 뒤 열린다) 결과·시뮬레이터 → 흔한 생각/실제로는 → 설명 → 정리 (FR-P-01·04). 조각과 챕터 섹션이 같이 쓴다 (FR-C-02).
 import { figure } from "../figures";
 import type { Blocks, Term, Unknown } from "../../content/types";
 import { createSim } from "../sims";
@@ -15,8 +16,10 @@ export interface BlockOpts {
   term?: Term;
   /** 조각 끝 "문장으로 돌아가기" */
   back?: string;
-  /** 시뮬레이터 아래 "단순화한 점" (CW-41, FR-S-12) */
-  simplified?: string[];
+  /** 처음부터 열어 둔다: 이미 읽은 장 (FR-P-04) */
+  open?: boolean;
+  /** 답하거나 건너뛰어 나머지가 열릴 때 */
+  onOpen?: () => void;
   /** 맨 아래 링크 버튼 (이 조각 더 보기, 수식 카드) */
   links?: { href: string; label: string }[];
 }
@@ -54,16 +57,19 @@ function block(cls: string, head: string, ...kids: (Node | null)[]): HTMLElement
   return h("section", { class: `block ${cls}` }, head ? h("div", { class: "head" }, head) : null, ...kids);
 }
 
-function experiment(b: Blocks, o: BlockOpts): HTMLElement {
+/** 답한 뒤 열리는 자리를 가리키는 표시. "다 펼치기"가 이 이벤트로 연다 (FR-P-04) */
+export const OPEN_EVENT = "pts:open";
+
+/** 예측 칸. rest = 답한 뒤에 열리는 모든 것 */
+function quizBlock(b: Blocks, o: BlockOpts, rest: HTMLElement): HTMLElement {
   const ex = b.experiment;
   const name = `${o.id}-choice`;
   let picked = -1;
   const reveal = h("button", { type: "button", class: "btn primary", disabled: true }, "결과 보기");
   const skip = h("button", { type: "button", class: "btn" }, "예측 없이 보기");
-  const pickHint = h("span", { class: "pick-hint", id: `${o.id}-hint` }, "답을 하나 고르면 결과를 볼 수 있습니다.");
+  const pickHint = h("span", { class: "pick-hint", id: `${o.id}-hint` }, "답을 고르면 결과와 설명이 이어집니다.");
   reveal.setAttribute("aria-describedby", `${o.id}-hint`);
   const verdict = h("p", { class: "verdict", "aria-live": "polite" });
-  const after = h("div", { hidden: true });
 
   const labels = ex.choices.map((c, k) => {
     const input = h("input", { type: "radio", name, value: String(k) });
@@ -77,9 +83,14 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
   });
 
   const show = (withVerdict: boolean) => {
-    after.hidden = false;
-    reveal.disabled = true;
+    if (!rest.hidden) return;
+    rest.hidden = false;
+    o.onOpen?.();
+    // 누른 단추가 사라지므로 초점을 이어지는 내용으로 옮긴다 (키보드·화면 읽기)
+    const hadFocus = reveal === document.activeElement || skip === document.activeElement;
+    reveal.remove();
     skip.remove();
+    if (hadFocus) rest.focus({ preventScroll: true });
     pickHint.remove();
     ex.choices.forEach((c, k) => {
       labels[k].classList.toggle("correct", !!c.correct);
@@ -96,7 +107,27 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
   reveal.addEventListener("click", () => show(true));
   skip.addEventListener("click", () => show(false));
 
-  const parts: (Node | null)[] = [
+  // 예측 칸 = 어두운 면 (R-6 C-04 0.19): 질문·선택지·버튼·판정. 결과는 칸 밖
+  const quiz = h(
+    "div",
+    { class: "quiz" },
+    h("div", { class: "head" }, "먼저 예상해 보세요"),
+    para(ex.prompt, o.ctx),
+    h("fieldset", { class: "choices" }, h("legend", { class: "visually-hidden" }, "예상 고르기"), labels),
+    h("div", { class: "btn-row" }, reveal, skip, pickHint),
+    verdict,
+  );
+  quiz.addEventListener(OPEN_EVENT, () => show(false));
+  if (o.open) show(false);
+  return block("experiment", "", quiz);
+}
+
+/** 실험 결과: 글 → 표 → 시뮬레이터 → 해 보기. 칸을 만들지 않는다 (R-6 DS-55) */
+function outcome(b: Blocks, o: BlockOpts): HTMLElement {
+  const ex = b.experiment;
+  return block(
+    "outcome",
+    "",
     h("div", { class: "result" }, rich(ex.result, o.ctx)),
     ex.table
       ? h(
@@ -110,22 +141,9 @@ function experiment(b: Blocks, o: BlockOpts): HTMLElement {
           ),
         )
       : null,
-    createSim(ex.sim, { simplified: o.simplified }),
+    createSim(ex.sim),
     h("p", { class: "try" }, ex.tryThis),
-  ];
-  after.append(...parts.filter((n): n is Node => !!n));
-
-  // 예측 칸 = 어두운 면 (R-6 C-04 0.19): 질문·선택지·버튼·판정. 결과는 칸 밖 흰 판
-  const quiz = h(
-    "div",
-    { class: "quiz" },
-    h("div", { class: "head" }, "먼저 예상해 보세요"),
-    para(ex.prompt, o.ctx),
-    h("fieldset", { class: "choices" }, h("legend", { class: "visually-hidden" }, "예상 고르기"), labels),
-    h("div", { class: "btn-row" }, reveal, skip, pickHint),
-    verdict,
   );
-  return block("experiment", "", quiz, after);
 }
 
 /** 흔한 생각 / 실제로는 짝 (R-6 DS-56). 본문·직관 모음집이 같은 모양을 쓴다 */
@@ -143,6 +161,8 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
   fresh();
   const q = block("question", "", h("p", {}, rich(b.question, ctx)));
   fresh();
+  const out = outcome(b, o);
+  fresh();
   const clash = block(
     "clash-block",
     "",
@@ -154,8 +174,6 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
     h("p", { class: "gap" }, rich(b.clash.gap, ctx)),
     b.figure ? figure(b.figure) : null,
   );
-  fresh();
-  const ex = experiment(b, o);
   fresh();
   const explain = block(
     "explain",
@@ -177,6 +195,16 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
     "정리",
     icon("✓"),
     h("ul", {}, b.keep.map((k) => h("li", {}, k))),
+    // 새로 나온 말은 정리 칸 안 한 줄 (R-6 C-39 0.31, 상현 결정)
+    o.term
+      ? h(
+          "div",
+          { class: "new-term" },
+          h("div", { class: "head" }, "새로 나온 말"),
+          h("p", {}, o.term.plain, " 이걸 ", h("b", {}, o.term.name), `${josaRago(o.term.name)} 부릅니다.`),
+          o.term.more ? h("p", { class: "muted" }, o.term.more) : null,
+        )
+      : null,
     b.unknowns.length
       ? h(
           "div",
@@ -199,12 +227,11 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
         )
       : null,
   );
-  const term = o.term
-    ? block("new-term", "새로 나온 말", icon("가"), h("div", { class: "term-def" }, h("p", {}, o.term.plain, " 이걸 ", h("b", {}, o.term.name), `${josaRago(o.term.name)} 부릅니다.`), o.term.more ? h("p", { class: "muted" }, o.term.more) : null))
-    : null;
   const back = o.back ? h("p", { class: "back" }, o.back) : null;
   const links = o.links?.length ? h("div", { class: "links" }, o.links.map((l) => h("a", { class: "btn", href: l.href }, l.label))) : null;
-  const wrap = h("div", { class: "blocks" }, q, clash, ex, explain, keep, term, back, links);
+  const rest = h("div", { class: "after-answer", hidden: true, tabindex: -1 }, out, clash, explain, keep, back, links);
+  fresh();
+  const wrap = h("div", { class: "blocks" }, q, quizBlock(b, o, rest), rest);
   colorWords(wrap); // R-6 DS-39
   return wrap;
 }

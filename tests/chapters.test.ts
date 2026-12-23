@@ -239,6 +239,22 @@ describe("해설 칸 원리 카드 (R-5 FR-W-04, R-6 C-18)", () => {
   });
 });
 
+describe("장 맨 위 만지는 장면 (R-5 FR-C-07, R-2 CW-27)", () => {
+  it("장마다 서로 다른 장면이 하나 있고 R-4 대응표의 그림이다", () => {
+    const ids = rows(theoryMd, "FIG-").map((r) => r[0]);
+    const scenes = sr.chapters.map((c) => c.lead.scene);
+    expect(new Set(scenes).size).toBe(sr.chapters.length);
+    for (const x of scenes) expect(ids).toContain(x);
+  });
+  it("물음으로 끝나고, 답이 되는 숫자를 쓰지 않는다", () => {
+    for (const { lead } of sr.chapters) {
+      expect(/(니다|세요)\.$/.test(lead.say), lead.say).toBe(true);
+      expect(lead.ask.endsWith("?"), lead.ask).toBe(true);
+      expect(/\d/.test(lead.say + lead.ask), lead.ask).toBe(false);
+    }
+  });
+});
+
 describe("설명 그림·사진·진행 (R-5 FR-P-10, FR-X-10, FR-C-05)", () => {
   const figRows = rows(theoryMd, "FIG-");
   it("그림 코드의 ID와 진술이 R-4 4-1 대응표와 같다", async () => {

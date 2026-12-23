@@ -68,6 +68,8 @@ export interface FrameOpts {
   legend?: ("ground" | "train" | "light")[];
   legendNames?: Partial<Record<"ground" | "train" | "light", string>>;
   simplified?: string[];
+  /** 장 맨 위 장면 (R-5 FR-C-07, R-6 C-50): 무대만 남기고, 속도는 다른 시뮬레이터와 따로 움직인다. who = 막대 이름 */
+  lead?: { ask: string; who: string };
   opt?: Record<string, number | boolean | string>;
   draw: (f: Frame) => void;
   extra?: (f: Frame) => Node[];
@@ -154,14 +156,14 @@ export function makeFrame(o: FrameOpts): Frame {
     const min = sp.min ?? 0;
     const max = sp.max ?? 0.999;
     // 전역 속도 v (FR-S-14): 주소에 v가 있고 범위 안이면 그 값으로 시작한다
-    const uv = urlV();
+    const uv = o.lead ? null : urlV();
     if (uv !== null && uv >= min && uv <= max) f.v = uv;
-    document.documentElement.classList.add("has-v");
+    if (!o.lead) document.documentElement.classList.add("has-v");
     const label = h("span", {});
     const limit = h("div", { class: "limit", "aria-live": "polite" });
-    const range = h("input", { type: "range", min, max, step: 0.001, value: f.v, "aria-label": sp.label ?? "속도 (빛 속도의 몇 배)" });
+    const range = h("input", { type: "range", min, max, step: 0.001, value: f.v, "aria-label": sp.label ?? (o.lead ? `${o.lead.who} (빛 속도의 몇 배)` : "속도 (빛 속도의 몇 배)") });
     const sync = () => {
-      label.textContent = `${sp.label ?? "속도"} ${f.v === KTX ? `KTX 시속 300 km = ${vText(f.v)}` : vText(f.v)}`;
+      label.textContent = o.lead ? `${o.lead.who}: 빛의 ${Math.round(f.v * 100)}%` : `${sp.label ?? "속도"} ${f.v === KTX ? `KTX 시속 300 km = ${vText(f.v)}` : vText(f.v)}`;
       limit.textContent = f.v >= 0.999 ? "여기가 끝입니다. 질량이 있는 물체는 빛의 속도에 닿을 수 없습니다." : "";
     };
     applyV = (v, share) => {
@@ -169,15 +171,17 @@ export function makeFrame(o: FrameOpts): Frame {
       range.value = String(f.v);
       sync();
       f.redraw();
-      if (share) setV(f.v, f);
+      if (share && !o.lead) setV(f.v, f);
     };
     range.addEventListener("input", () => {
       cancelAnimationFrame(tween);
       applyV(Number(range.value), true);
     });
-    onV(f, (v) => {
-      if (v >= min && v <= max) applyV(v, false);
-    });
+    if (!o.lead) {
+      onV(f, (v) => {
+        if (v >= min && v <= max) applyV(v, false);
+      });
+    }
     // 프리셋은 그 속도까지 짧게 미끄러진다: 무엇이 늘고 줄었는지 눈이 따라간다 (DS-44). 키보드로 누르면 바로 바뀐다
     const glide = (to: number) => {
       cancelAnimationFrame(tween);
@@ -192,7 +196,7 @@ export function makeFrame(o: FrameOpts): Frame {
       tween = requestAnimationFrame(step);
     };
     controls.append(h("div", { class: "v-label" }, label), range, limit);
-    if (sp.presets !== false) {
+    if (sp.presets !== false && !o.lead) {
       controls.append(
         h(
           "div",
@@ -270,7 +274,7 @@ export function makeFrame(o: FrameOpts): Frame {
       f.t = 0;
       f.redraw();
     });
-    controls.append(h("div", { class: "btn-row" }, reducedMotion() ? null : playBtn, stepBtn, resetBtn));
+    controls.append(h("div", { class: "btn-row" }, reducedMotion() ? null : playBtn, o.lead && !reducedMotion() ? null : stepBtn, resetBtn));
   }
 
   const legend = o.legend?.length
@@ -280,6 +284,16 @@ export function makeFrame(o: FrameOpts): Frame {
         o.legend.map((k) => h("span", { class: k }, o.legendNames?.[k] ?? { ground: "땅", train: "기차", light: "빛 (점선)" }[k])),
       )
     : null;
+
+  if (o.lead) {
+    f.root.classList.add("lead");
+    f.root.append(
+      h("div", { class: "stage" }, h("p", { class: "lead-say" }, title), h("div", { class: "scene" }, svg), o.grab ? h("p", { class: "scene-hint" }, o.grab.hint) : null, controls, h("p", { class: "lead-ask" }, o.lead.ask)),
+    );
+    if (o.grab) enableGrab(f, o.grab);
+    f.redraw();
+    return f;
+  }
 
   const parts: (Node | null)[] = [
     h("div", { class: "sim-title" }, title),

@@ -12,7 +12,11 @@ export const chapter5: Chapter = {
   pieces: [3, 4, 5],
   opening:
     "앞의 장들은 시간, 길이, γ를 따로 봤습니다. 셋은 \"시간과 공간은\" 함께 그린 그림 한 장에 모두 들어 있고, 그 그림은 수식 두 줄로 적힙니다.",
-  sim: "SIM-4 시공간 다이어그램",
+  lead: {
+    scene: "FIG-11",
+    say: "회색은 땅에서 잰 시간과 거리의 눈금, 주황은 기차에서 잰 눈금입니다.",
+    ask: "눈금은 접히는데 빛의 선은 그대로입니다. 왜 빛만 안 움직일까요?",
+  },
   formulas: ["lorentz", "interval", "add"],
   sections: [
     {

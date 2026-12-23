@@ -1,7 +1,7 @@
-// S-1x 챕터 (R-5 FR-C, screens.md 6절): 첫머리 → 섹션(6블록) → 메인 시뮬레이터 → 수식 카드 요약 → 자기 말로 설명 → 이전/다음.
+// S-1x 챕터 (R-5 FR-C, screens.md 6절): 첫머리 → 만지는 장면 → 섹션(6블록) → 단순화한 점 → 수식 카드 요약 → 자기 말로 설명 → 이전/다음.
 import type { Theory } from "../../content/types";
-import { createSim } from "../sims";
-import { renderBlocks } from "../ui/blocks";
+import { leadScene } from "../sims/lead";
+import { OPEN_EVENT, renderBlocks } from "../ui/blocks";
 import { h, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref } from "../ui/formula-card";
 import { markRead, readChapters, readingMinutes, setLast } from "../progress";
@@ -20,9 +20,18 @@ export function chapterPage(t: Theory, slug: string): void {
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
   const notes = (c.footnotes ?? []).map((f, k) => ({ ...f, n: k + 1 }));
   let current = 0;
+  // 이미 읽은 장은 다 펼쳐 둔다. 아니면 절마다 답한 뒤에 열린다 (FR-P-04)
+  const wasRead = readChapters(t.id).has(n);
+  const opened = c.sections.map(() => wasRead);
   function showSection(i: number): void {
     const sec = c.sections[i];
     const known = ctxAtSection(t, n, i + 1);
+    const heading = `${i + 1}. ${sec.title}`;
+    setLast(t.id, n, i + 1);
+    if (!opened[i]) {
+      setRail(rail, [{ title: "답부터 보여 주지 않습니다", body: [h("p", {}, "예상을 하나 고르면 이 절의 원리와 수식이 여기에 나옵니다.")] }, ...railFor(t, { notes: notes.filter((x) => x.at === i + 1) })], heading);
+      return;
+    }
     setRail(
       rail,
       railFor(t, {
@@ -32,10 +41,15 @@ export function chapterPage(t: Theory, slug: string): void {
         claims: sec.claims,
         notes: notes.filter((x) => x.at === i + 1),
       }),
-      `${i + 1}. ${sec.title}`,
+      heading,
     );
-    setLast(t.id, n, i + 1);
   }
+
+  const openAll = h("button", { type: "button", class: "text-btn open-all" }, "예측 건너뛰고 다 펼치기");
+  openAll.addEventListener("click", () => {
+    main.querySelectorAll(".quiz").forEach((q) => q.dispatchEvent(new Event(OPEN_EVENT)));
+    openAll.replaceWith(h("span", { class: "open-all", role: "status" }, "다 펼쳤습니다."));
+  });
 
   // 장 머리 (FR-W-06, R-6 C-20 0.17): 라임 칸 안에 장 아이콘 · 장 번호 · 제목 · 그 장 첫 절의 질문
   main.append(
@@ -55,10 +69,12 @@ export function chapterPage(t: Theory, slug: string): void {
         ),
       ),
       h("p", { class: "opening" }, c.opening, " ", h("a", { href: pieceHref(t, c.pieces[0]) }, "한 문장에서 보기")),
+      leadScene(c.lead),
       h(
         "nav",
         { "aria-label": "이 장의 절" },
         h("ol", { class: "section-pills" }, c.sections.map((s, i) => h("li", {}, h("a", { href: `#s${i + 1}` }, `${i + 1}. ${s.title}`)))),
+        wasRead ? null : openAll,
       ),
     ),
   );
@@ -69,8 +85,19 @@ export function chapterPage(t: Theory, slug: string): void {
       return { href: formulaHref(t.id, id), label: `수식 카드 ${f.code} ${f.name}` };
     });
     main.append(
-      h("h2", { class: "section-title", id: `s${i + 1}` }, `${i + 1}. ${s.title}`),
-      renderBlocks(s.blocks, { id: `s${i + 1}`, theoryId: t.id, ctx: ctxAtSection(t, n, i + 1), term: s.term, links }),
+      h("h2", { class: "section-title", id: `s${i + 1}` }, h("span", { class: "sec-num" }, String(i + 1)), s.title),
+      renderBlocks(s.blocks, {
+        id: `s${i + 1}`,
+        theoryId: t.id,
+        ctx: ctxAtSection(t, n, i + 1),
+        term: s.term,
+        links,
+        open: wasRead,
+        onOpen: () => {
+          opened[i] = true;
+          if (i === current) showSection(i);
+        },
+      }),
     );
     // 주석 표시: 내용은 해설 칸에 (FR-W-04, C-18)
     for (const note of notes.filter((x) => x.at === i + 1)) {
@@ -105,7 +132,7 @@ export function chapterPage(t: Theory, slug: string): void {
   );
   heads.forEach((el) => spy.observe(el));
 
-  main.append(h("h2", {}, "직접 돌려 보기"), createSim(c.sim, { simplified: c.simplified }));
+  main.append(h("details", { class: "simplified-all" }, h("summary", {}, "이 장의 그림에서 단순화한 점"), h("ul", {}, c.simplified.map((x) => h("li", {}, x)))));
 
   if (c.formulas.length) {
     main.append(
