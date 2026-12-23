@@ -1,7 +1,8 @@
 // S-41 직관 모음집 (R-5 FR-T-04 0.21, R-6 C-26): 이론 페이지와 각 장의 직관 충돌 블록을 원고 데이터에서 그대로 모은다.
 // 따로 쓰는 문장은 없다. 원고를 고치면 여기도 저절로 바뀐다. 사이트 층(/intuitions/)은 이론별로 묶고 거르개를 단다 (FR-X-12).
 import { theories } from "../../content/theories";
-import type { Blocks, Theory } from "../../content/types";
+import type { Blocks, Still, Theory } from "../../content/types";
+import { stillOf } from "../figures/stills";
 import { pairCells } from "../ui/blocks";
 import { h, url } from "../ui/dom";
 import { chapterHref } from "../ui/formula-card";
@@ -20,17 +21,17 @@ interface Card {
   href: string;
 }
 
-function groupsOf(t: Theory): { id: string; icon?: string; title: string; cards: Card[] }[] {
+function groupsOf(t: Theory): { id: string; pic: Still; title: string; cards: Card[] }[] {
   return [
     {
       id: `${t.id}-first`,
-      icon: "sentence",
+      pic: "gamma" as const,
       title: "한 문장",
       cards: t.pieces.map((p, k) => ({ question: p.blocks.question, clash: p.blocks.clash, where: `한 문장 ${circled(k)} ${p.topic}`, href: pieceHref(t, k + 1) })),
     },
     ...t.chapters.map((c, i) => ({
       id: `${t.id}-${c.slug}`,
-      icon: c.icon,
+      pic: stillOf(c.lead.scene),
       title: `${i + 1}장 ${c.title}`,
       cards: c.sections.map((s, j) => ({ question: s.blocks.question, clash: s.blocks.clash, where: `${i + 1}장 ${j + 1}절 ${s.title}`, href: `${chapterHref(t, i + 1)}#s${j + 1}` })),
     })),
@@ -46,7 +47,7 @@ function theorySection(t: Theory, siteLevel: boolean): HTMLElement {
     // 장별 바로가기 (FR-T-04 0.20): 알약 칩 줄
     h("nav", { class: "jump-row", "aria-label": `${t.title} 장별 바로가기` }, h("ul", {}, groups.map((g) => h("li", {}, h("a", { href: `#g-${g.id}` }, g.title, h("span", { class: "g-count" }, String(g.cards.length))))))),
     ...groups.flatMap((g) => [
-      groupHead(g.icon, g.title, g.cards.length, `g-${g.id}`),
+      groupHead(g.pic, g.title, g.cards.length, `g-${g.id}`),
       ...g.cards.map((c) =>
         h(
           "article",

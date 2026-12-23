@@ -7,6 +7,7 @@ import { calcAdd, calcEnergy, calcGamma, calcInterval, calcLength, calcLorentz, 
 
 const gamma: Formula = {
   id: "gamma",
+  still: "gamma",
   code: "F1",
   mapRow: 0,
   sim: "SIM-1 γ 그래프",
@@ -108,6 +109,7 @@ const gamma: Formula = {
 
 const time: Formula = {
   id: "time",
+  still: "time",
   code: "F2",
   mapRow: 1,
   sim: "SIM-2 빛시계 두 개",
@@ -160,6 +162,7 @@ const time: Formula = {
 
 const length: Formula = {
   id: "length",
+  still: "length",
   code: "F3",
   mapRow: 1,
   sim: "SIM-3 기차와 터널",
@@ -224,6 +227,7 @@ const length: Formula = {
 
 const lorentz: Formula = {
   id: "lorentz",
+  still: "lorentz",
   code: "F4",
   mapRow: 1,
   sim: "SIM-4 (수식 두 줄 표시)",
@@ -309,6 +313,7 @@ const lorentz: Formula = {
 
 const energy: Formula = {
   id: "energy",
+  still: "energy",
   code: "F5",
   mapRow: 3,
   sim: "SIM-5 에너지 직각삼각형 + ½mv² 비교 막대",
@@ -407,6 +412,7 @@ const energy: Formula = {
 
 const add: Formula = {
   id: "add",
+  still: "add",
   code: "F+",
   mapRow: 2,
   sim: "SIM-7 속도 합성",
@@ -478,6 +484,7 @@ const add: Formula = {
 
 const interval: Formula = {
   id: "interval",
+  still: "interval",
   code: "S",
   mapRow: 2,
   sim: "SIM-4 (불변량 고정 표시)",

@@ -153,8 +153,13 @@ export interface DerivationStep {
   outOfScope?: boolean;
 }
 
+/** 글자 없는 작은 그림의 이름 (R-4 FIG-14, src/figures/stills.ts) */
+export type Still = "gamma" | "time" | "length" | "lorentz" | "energy" | "add" | "interval" | "chase" | "bolts" | "twins";
+
 export interface Formula {
   id: string;
+  /** 수식집의 작은 그림 (R-5 FR-X-12) */
+  still?: Still;
   /** R-4 5절 ID (F1~F5, F+, S) */
   code: string;
   name: string;
