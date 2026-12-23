@@ -9,7 +9,11 @@ export const chapter4: Chapter = {
   pieces: [4, 5],
   opening:
     "시간이 사람마다 다르게 재지면 길이도 그렇습니다. \"공간은\" 움직이는 방향으로 짧게 재지고, 얼마나 짧은지는 시간과 같은 γ가 정합니다.",
-  sim: "SIM-3 기차와 터널",
+  lead: {
+    scene: "FIG-10",
+    say: "달리는 기차의 길이를 땅에서 잽니다. 속도를 올려 보세요.",
+    ask: "기차에 탄 사람은 아무것도 못 느낍니다. 기차가 정말 눌린 걸까요?",
+  },
   formulas: ["length"],
   sections: [
     {

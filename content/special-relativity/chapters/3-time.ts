@@ -10,7 +10,11 @@ export const chapter3: Chapter = {
   pieces: [3, 5],
   opening:
     "달리는 기차 안의 시계는 땅에서 재면 느리게 갑니다. 이유는 빛시계 하나로 따라갈 수 있고, \"같을 수 없다.\"가 몇 배인지도 거기서 숫자로 나옵니다.",
-  sim: "SIM-2 빛시계 두 개 + SIM-1 γ 그래프",
+  lead: {
+    scene: "FIG-09",
+    say: "똑같이 만든 시계 두 개를 땅에서 잽니다. 하나는 달리는 기차에 실려 있습니다.",
+    ask: "고장 난 시계는 없습니다. 기차 시계는 왜 뒤처질까요?",
+  },
   formulas: ["time", "gamma"],
   sections: [
     {

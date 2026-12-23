@@ -15,6 +15,14 @@ export const FIGURES: Record<string, { claims: string[] }> = {
   "FIG-05": { claims: ["SR-S-05", "SR-P-02", "SR-S-17"] },
   // 상대성이론 개요 머리 그림 (src/figures/curved-grid.ts, R-5 FR-X-08, R-6 C-29 ②)
   "FIG-06": { claims: ["SR-H-13", "SR-H-16"] },
+  // 장 맨 위 만지는 장면 (src/sims/lead.ts, R-5 FR-C-07)
+  "FIG-07": { claims: ["SR-S-24", "SR-S-29"] },
+  "FIG-08": { claims: ["SR-S-03", "SR-S-31", "SR-P-02"] },
+  "FIG-09": { claims: ["SR-S-05", "SR-S-07"] },
+  "FIG-10": { claims: ["SR-S-09", "SR-S-10", "SR-S-36"] },
+  "FIG-11": { claims: ["SR-S-49", "SR-S-12", "SR-P-02"] },
+  "FIG-12": { claims: ["SR-S-15"] },
+  "FIG-13": { claims: ["SR-S-17", "SR-S-20", "SR-S-22"] },
 };
 
 /** "FIG-03@0.8"처럼 뒤에 속도를 붙일 수 있다. 모르는 ID면 null */
