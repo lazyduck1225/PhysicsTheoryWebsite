@@ -33,7 +33,7 @@ export function heroClock(): HTMLElement {
   document.documentElement.classList.add("has-v");
   let v = getV();
   let t = still ? Infinity : 0; // 땅의 시간 (칸)
-  let run = 0; // 판독기용으로 쌓인 땅의 시간 (칸). 장면이 처음으로 돌아가도 계속 쌓인다
+  let run = 0; // 판독기용으로 쌓인 땅의 시간 (칸). 장면이 처음으로 돌아가도 계속 쌓이고, 다 건너고 멈춰 선 동안에는 멈춘다
   let playing = !still;
   let raf = 0;
   let last = 0;
@@ -82,20 +82,25 @@ export function heroClock(): HTMLElement {
       text(tx, roof - 8, "기차의 시계", "small", "middle"),
       text(x0 + (side * k) / 2, bottom + 40, `옆으로 ${fix(side, 2)}칸`, "small", "middle"),
     );
-    // 멈춘 그림(줄이기 설정)은 한 번 왕복 끝 장면: 땅 γ초, 기차 1초
-    const sec = clockSeconds(still && !playing ? T : run, v);
+    // 멈춘 그림(줄이기 설정)은 빛이 한 번 건너간 끝 장면: 땅 γ초, 기차 1초
+    const sec = clockSeconds(t === Infinity ? T : run, v);
     vals.ground.textContent = fix(sec.ground, 1);
     vals.train.textContent = fix(sec.train, 1);
     vals.ratio.textContent = fix(g, 2);
     vText.textContent = `v = ${v.toFixed(2)}c`;
   }
 
+  /** 속도를 바꾸면 초는 지금 그림의 시각부터 다시 센다 */
+  function restart(): void {
+    run = Math.min(t, UNITS * gamma(v));
+  }
+
   function loop(now: number): void {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     const T = UNITS * gamma(v);
+    run += crossed(t, dt * RATE, T);
     t += dt * RATE;
-    run += dt * RATE;
     if (t > T + HOLD * RATE) t = 0;
     draw();
     raf = requestAnimationFrame(loop);
@@ -116,14 +121,14 @@ export function heroClock(): HTMLElement {
   pauseBtn.addEventListener("click", () => setPlaying(!playing));
   range.addEventListener("input", () => {
     v = Number(range.value);
-    run = 0;
     if (!playing) t = Infinity;
+    restart();
     draw();
     setV(v, self);
   });
   onV(self, (nv) => {
     v = nv;
-    run = 0;
+    restart();
     range.value = String(nv);
     draw();
   });
@@ -148,6 +153,7 @@ export function heroClock(): HTMLElement {
     svg,
     readout,
     h("div", { class: "hero-control" }, vText, range),
+    h("p", { class: "hero-note" }, "달리는 기차는 길이도 짧게 재지지만, 여기서는 그대로 그렸습니다."),
   );
 }
 
@@ -155,6 +161,11 @@ export function heroClock(): HTMLElement {
 export function clockSeconds(groundUnits: number, v: number): { ground: number; train: number } {
   const ground = groundUnits / UNITS;
   return { ground, train: ground / gamma(v) };
+}
+
+/** 시각 t에서 step만큼 흐를 때 빛이 실제로 건넌 시간(칸). 건너는 데 T가 걸리고 그 뒤로는 멈춰 서 있다 */
+export function crossed(t: number, step: number, T: number): number {
+  return Math.max(0, Math.min(step, T - t));
 }
 
 /** 빛이 위아래로 오가는 높이 (0~1), 시간 τ(칸)에서 */

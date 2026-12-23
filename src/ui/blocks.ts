@@ -66,7 +66,7 @@ function quizBlock(b: Blocks, o: BlockOpts, rest: HTMLElement): HTMLElement {
   const name = `${o.id}-choice`;
   let picked = -1;
   const reveal = h("button", { type: "button", class: "btn primary", disabled: true }, "결과 보기");
-  const skip = h("button", { type: "button", class: "btn" }, "예측 없이 보기");
+  const skip = h("button", { type: "button", class: "text-btn skip" }, "예측 없이 보기");
   const pickHint = h("span", { class: "pick-hint", id: `${o.id}-hint` }, "답을 고르면 결과와 설명이 이어집니다.");
   reveal.setAttribute("aria-describedby", `${o.id}-hint`);
   const verdict = h("p", { class: "verdict", "aria-live": "polite" });

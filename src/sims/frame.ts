@@ -331,6 +331,9 @@ function enableGrab(f: Frame, g: Grab): void {
   const REACH = 34;
   let off: [number, number] | null = null;
   f.svg.style.touchAction = "pan-y";
+  // 빠르게 두 번 누르면 장면 글자가 선택되고, 그 뒤의 끌기를 브라우저가 가로챈다
+  f.svg.style.userSelect = "none";
+  f.svg.style.setProperty("-webkit-user-select", "none");
   const near = (e: { clientX: number; clientY: number }) => {
     const [x, y] = scenePoint(f, e);
     const [ax, ay] = g.at(f);

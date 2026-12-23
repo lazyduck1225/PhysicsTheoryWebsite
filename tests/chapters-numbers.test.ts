@@ -305,7 +305,7 @@ describe("수식 카드 숫자 (A3-12)", () => {
 });
 
 describe("홈 체험 무대 판독기 (R-4 FIG-05 0.10)", () => {
-  it("0.6c: 땅 10초 동안 기차 8초, 한 왕복 끝(땅 10칸 = 8γ)에 땅 1.25초·기차 1초, 비는 늘 γ", async () => {
+  it("0.6c: 땅 10초 동안 기차 8초, 한 번 건너면(땅 10칸 = 8γ)에 땅 1.25초·기차 1초, 비는 늘 γ", async () => {
     const { clockSeconds } = await import("../src/figures/hero-clock");
     const a = clockSeconds(80, 0.6);
     expect(a.ground).toBeCloseTo(10, 10);
@@ -317,5 +317,14 @@ describe("홈 체험 무대 판독기 (R-4 FIG-05 0.10)", () => {
       const c = clockSeconds(40, v);
       expect(c.ground / c.train).toBeCloseTo(1 / Math.sqrt(1 - v * v), 10);
     }
+  });
+
+  it("빛이 다 건너고 그림이 멈춰 선 동안에는 초도 멈춘다: 세 번 건너면 기차 3초 (R-4 0.19)", async () => {
+    const { clockSeconds, crossed } = await import("../src/figures/hero-clock");
+    const T = 8 * 1.25;
+    let run = 0;
+    for (let n = 0; n < 3; n++) for (let t = 0; t < T + 6; t += 0.07) run += crossed(t, 0.07, T);
+    expect(clockSeconds(run, 0.6).train).toBeCloseTo(3, 9);
+    expect(clockSeconds(run, 0.6).ground).toBeCloseTo(3.75, 9);
   });
 });

@@ -5,7 +5,7 @@ import { OPEN_EVENT, renderBlocks } from "../ui/blocks";
 import { h, url } from "../ui/dom";
 import { reportLink } from "../ui/report";
 import { chapterHref, formulaCard, formulaHref } from "../ui/formula-card";
-import { markRead, readChapters, readingMinutes, setLast } from "../progress";
+import { isRead, markRead, readChapters, readingMinutes, setLast } from "../progress";
 import { site } from "../../content/site";
 import { chapterIcon } from "../ui/icons";
 import { layout, openRailNote, pager, progressBar, setRail } from "../ui/layout";
@@ -24,6 +24,13 @@ export function chapterPage(t: Theory, slug: string): void {
   // 이미 읽은 장은 다 펼쳐 둔다. 아니면 절마다 답한 뒤에 열린다 (FR-P-04)
   const wasRead = readChapters(t.id).has(n);
   const opened = c.sections.map(() => wasRead);
+  let atEnd = false;
+  let drawCount = (): void => {};
+  /** 끝까지 내려왔고 절을 모두 열었으면 읽은 장 (FR-C-06) */
+  function checkRead(): void {
+    if (isRead(atEnd, opened)) markRead(t.id, n);
+    drawCount();
+  }
   function showSection(i: number): void {
     const sec = c.sections[i];
     const known = ctxAtSection(t, n, i + 1);
@@ -96,6 +103,7 @@ export function chapterPage(t: Theory, slug: string): void {
         open: wasRead,
         onOpen: () => {
           opened[i] = true;
+          checkRead();
           if (i === current) showSection(i);
         },
       }),
@@ -157,7 +165,8 @@ export function chapterPage(t: Theory, slug: string): void {
   // 장 끝까지 내려오면 읽음으로 저장 (FR-C-06)
   new IntersectionObserver((es, ob) => {
     if (es.some((e) => e.isIntersecting)) {
-      markRead(t.id, n);
+      atEnd = true;
+      checkRead();
       ob.disconnect();
     }
   }).observe(eb);
@@ -166,9 +175,19 @@ export function chapterPage(t: Theory, slug: string): void {
   if (c.sources.length) main.append(h("details", { class: "footnotes" }, h("summary", {}, `이 장의 출처 ${c.sources.length}개`), h("ul", {}, c.sources.map((s) => h("li", {}, s)))));
 
   // 장 끝 띠 (FR-C-04, R-6 C-37): 읽은 장 수 + 다음 장 첫 절의 질문
-  const done = readChapters(t.id);
-  done.add(n);
   const total = t.chapters.length;
+  const count = h("b", {});
+  const dots = t.chapters.map(() => h("li", {}));
+  const left = h("p", { class: "ch-end-left" });
+  drawCount = () => {
+    const done = readChapters(t.id);
+    count.textContent = `${done.size} / ${total}`;
+    dots.forEach((d, k) => d.classList.toggle("on", done.has(k + 1)));
+    const closed = opened.filter((x) => !x).length;
+    left.hidden = closed === 0;
+    left.replaceChildren(h("a", { href: `#s${opened.indexOf(false) + 1}` }, site.chapterEnd.left(closed)));
+  };
+  drawCount();
   const nextCh = t.chapters[n];
   main.append(
     h(
@@ -177,9 +196,10 @@ export function chapterPage(t: Theory, slug: string): void {
       h(
         "div",
         { class: "ch-end-count" },
-        h("b", {}, `${done.size} / ${total}`),
+        count,
         h("span", {}, site.chapterEnd.read),
-        h("ol", { class: "ch-end-dots", "aria-hidden": "true" }, t.chapters.map((_, k) => h("li", { class: done.has(k + 1) ? "on" : null }))),
+        h("ol", { class: "ch-end-dots", "aria-hidden": "true" }, dots),
+        left,
       ),
       nextCh
         ? h(
