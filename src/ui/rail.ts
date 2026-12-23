@@ -23,6 +23,8 @@ export interface RailFor {
   notes?: { n: number; text: string }[];
   /** 원리 카드 제목 ("이 절에 적용되는 원리" 대신) */
   claimsTitle?: string;
+  /** 절 끝에 접힌 해설 (FR-W-04 0.37): 오른쪽 칸과 주석 id가 겹치지 않게 id를 달지 않는다 */
+  inline?: boolean;
   /** 수식 카드 제목 ("이 절의 수식" 대신) */
   formulasTitle?: string;
 }
@@ -96,7 +98,7 @@ export function railFor(t: Theory, r: RailFor): RailCard[] {
     .map(railFormula);
   const terms = [...(r.term ? [termItem(r.term, true)] : []), ...(r.terms ?? []).filter((x) => x.name !== r.term?.name).map((x) => termItem(x, false))];
   const notes = (r.notes ?? []).map((n) =>
-    h("p", { class: "rail-note", id: `fn-${n.n}`, tabindex: "-1" }, h("span", { class: "num" }, String(n.n)), n.text, " ", h("a", { href: `#fnref-${n.n}`, "aria-label": "본문으로 돌아가기" }, "↩")),
+    h("p", { class: "rail-note", id: r.inline ? null : `fn-${n.n}`, "data-note": n.n, tabindex: "-1" }, h("span", { class: "num" }, String(n.n)), n.text, " ", h("a", { href: `#fnref-${n.n}`, "aria-label": "본문으로 돌아가기" }, "↩")),
   );
   return [
     { title: r.claimsTitle ?? "이 절에 적용되는 원리", body: principleList(t, (r.claims ?? []).slice(0, 3)) },

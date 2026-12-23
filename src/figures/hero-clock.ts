@@ -23,7 +23,7 @@ export function heroClock(): HTMLElement {
     { class: "hero-readout" }, // 매 장면 바뀌는 숫자라 aria-live를 달지 않는다
     h("div", {}, h("dt", {}, "땅의 시계"), h("dd", {}, vals.ground, h("span", {}, "초"))),
     h("div", {}, h("dt", {}, "기차의 시계"), h("dd", {}, vals.train, h("span", {}, "초"))),
-    h("div", {}, h("dt", {}, "γ (두 시계의 비)"), h("dd", {}, vals.ratio)),
+    h("div", {}, h("dt", {}, "두 시계의 비"), h("dd", {}, vals.ratio, h("span", {}, "배"))),
   );
   const vText = h("span", { class: "hero-v" });
   const range = h("input", { type: "range", min: 0, max: V_MAX, step: 0.01, value: getV(), "aria-label": "기차 속도 (빛 속도의 몇 배)" });
@@ -80,14 +80,14 @@ export function heroClock(): HTMLElement {
       tick(tx, road + 4, true),
       lightNow(tx, bottom - (bottom - top) * p),
       text(tx, top - 16, "기차의 시계", "small", "middle"),
-      text(x0 + (side * k) / 2, bottom + 46, `옆으로 ${fix(side, 2)}칸`, "small", "middle"),
+      text(x0 + (side * k) / 2, bottom + 46, "기차가 옆으로 간 거리", "small", "middle"),
     );
     // 멈춘 그림(줄이기 설정)은 빛이 한 번 건너간 끝 장면: 땅 γ초, 기차 1초
     const sec = clockSeconds(t === Infinity ? T : run, v);
     vals.ground.textContent = fix(sec.ground, 1);
     vals.train.textContent = fix(sec.train, 1);
     vals.ratio.textContent = fix(g, 2);
-    vText.textContent = `v = ${v.toFixed(2)}c`;
+    vText.textContent = `기차 속도: 빛의 ${Math.round(v * 100)}%`;
   }
 
   /** 속도를 바꾸면 초는 지금 그림의 시각부터 다시 센다 */

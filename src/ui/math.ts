@@ -209,8 +209,25 @@ export function mathEl(tex: string, opts: { display?: boolean; spoken?: string; 
     el.setAttribute("role", "img");
     el.setAttribute("aria-label", opts.spoken);
   }
+  if (opts.display) fitter?.observe(el);
   return el;
 }
+
+/** 칸보다 긴 식은 글자를 줄여 끝의 값이 잘리지 않게 한다 (R-5 FR-S-02 0.37). 3/4보다 작아지면 옆으로 민다 */
+export const fitScale = (room: number, need: number): number => (need <= room ? 1 : Math.max(0.75, Math.floor((room / need) * 100) / 100));
+
+const fitter = typeof ResizeObserver === "undefined"
+  ? null
+  : new ResizeObserver((es) => {
+      for (const { target } of es) {
+        const el = target as HTMLElement;
+        const body = el.querySelector<HTMLElement>(".katex-display");
+        if (!body) continue;
+        body.style.fontSize = "";
+        const k = fitScale(el.clientWidth, el.scrollWidth);
+        if (k < 1) body.style.fontSize = `${k}em`;
+      }
+    });
 
 /** 글 줄 안에 넣는 작은 수식 */
 export function inlineMath(tex: string): HTMLElement {

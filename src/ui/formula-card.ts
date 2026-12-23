@@ -3,15 +3,9 @@
 import type { Formula, Theory } from "../../content/types";
 import { createSim } from "../sims";
 import { h, url } from "./dom";
+import { chapterHref, formulaHref } from "./hrefs";
 import { bracedTex, termLabel, exprEl, inlineMath, mathEl, toTex } from "./math";
 import { rich } from "./terms";
-
-/** 수식 페이지 주소 (sitemap.md). 속도 합성만 주소 이름이 다르다 */
-export const formulaSlug = (id: string): string => (id === "add" ? "velocity-add" : id);
-export const formulaHref = (theoryId: string, id: string): string => url(`${theoryId}/formulas/${formulaSlug(id)}/`);
-
-const CH_SLUG = (t: Theory, n: number) => t.chapters[n - 1]?.slug;
-export const chapterHref = (t: Theory, n: number): string => url(`${t.id}/ch/${CH_SLUG(t, n)}/`);
 
 let uid = 0;
 

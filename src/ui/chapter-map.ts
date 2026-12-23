@@ -2,7 +2,7 @@
 import type { Theory } from "../../content/types";
 import { readChapters, readingMinutes } from "../progress";
 import { h } from "./dom";
-import { chapterHref } from "./formula-card";
+import { chapterHref } from "./hrefs";
 import { chapterIcon } from "./icons";
 
 /** 장 지도는 이론 개요 끝에만 둔다 (FR-X-09 ②, R-6 C-33 0.23: 출발 카드 없앰) */

@@ -122,7 +122,7 @@ function quizBlock(b: Blocks, o: BlockOpts, rest: HTMLElement): HTMLElement {
   return block("experiment", "", quiz);
 }
 
-/** 실험 결과: 글 → 표 → 시뮬레이터 → 해 보기. 칸을 만들지 않는다 (R-6 DS-55) */
+/** 실험 결과: 글 → 표 → 해 보기 → 시뮬레이터. 칸을 만들지 않는다 (R-6 DS-55) */
 function outcome(b: Blocks, o: BlockOpts): HTMLElement {
   const ex = b.experiment;
   return block(
@@ -141,8 +141,9 @@ function outcome(b: Blocks, o: BlockOpts): HTMLElement {
           ),
         )
       : null,
-    createSim(ex.sim),
+    // 과제는 시뮬레이터 바로 위 (R-5 FR-S-13 0.37)
     h("p", { class: "try" }, ex.tryThis),
+    createSim(ex.sim),
   );
 }
 

@@ -299,7 +299,7 @@ export function makeFrame(o: FrameOpts): Frame {
   const parts: (Node | null)[] = [
     h("div", { class: "sim-title" }, title),
     formulaBox,
-    // 어두운 무대 (R-6 C-09): 장면 → 안내 → 범례 → 조작 줄 → 판독기. 막대가 그림 바로 밑에 있어야 둘을 같이 본다
+    // 어두운 무대 (R-6 C-09): 장면 → 안내 → 범례 → 조작 줄 → 이 시뮬레이터만의 조작 → 판독기. 막대가 그림 바로 밑에 있어야 둘을 같이 본다
     h(
       "div",
       { class: "stage" },
@@ -308,9 +308,10 @@ export function makeFrame(o: FrameOpts): Frame {
       o.note ? h("p", { class: "scene-note" }, o.note) : null,
       legend,
       controls,
+      // 이 시뮬레이터만의 조작도 무대 안 (R-6 C-09 0.38)
+      ...(o.extra?.(f) ?? []),
       readout,
     ),
-    ...(o.extra?.(f) ?? []),
     o.simplified?.length
       ? h("details", {}, h("summary", {}, "단순화한 점"), h("ul", { class: "simplified" }, o.simplified.map((t) => h("li", {}, t))))
       : null,
