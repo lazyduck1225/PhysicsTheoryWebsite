@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 ID | R-4 (special-relativity) |
-| 버전 | 0.15 (초안, 피조 실험 수치·좌표계·관성계·뉴턴의 시간) |
+| 버전 | 0.16 (초안, 빛시계 거울 간격과 γ 삼각형의 세로변) |
 | 상태 | 초안. 범위 확정(A1, IUSK-48)의 결정 D-01~D-20을 반영해 [미결]은 모두 풀었다. 남은 [검토 필요]가 풀리면 1.0 |
 | 적용 대상 | 특수상대론 원고 전부, `src/physics/special-relativity.ts`, `tests/special-relativity.test.ts` |
 | 반영 위치 | `content/special-relativity/`, `src/physics/special-relativity.ts`, 테스트 기대값(`docs/formula-map.md` 8절) |
@@ -100,6 +100,7 @@
 | SR-S-52 | 위치와 시각은 기준을 정해야 생기는 숫자다. 위치는 기준 물체(땅, 기차)에 놓은 0에서 자로 잰 거리와 방향이고, 시각은 그 자리에 놓인 시계가 가리키는 값이다. 기준·자·시계를 묶은 것을 좌표계라 한다. 기준이 다르면 같은 물체의 위치 숫자가 다르고, 둘 다 맞다 | — | 1 (첫 절) | 대중서 §II·§III, 1905a §1 | [물리 검증] (0.15 추가) |
 | SR-S-53 | 아무 힘도 받지 않는 물체가 멈춰 있거나 곧게 일정하게 움직이는 것으로 재지는 기준이 있다(관성의 법칙이 맞는 기준, 관성계. 대중서의 '갈릴레이 좌표계'). 빙글빙글 도는 기준(회전목마)에서 재면 힘을 받지 않고 굴러가는 공도 휘어 가는 것으로 재진다. 상대성 원리(SR-P-01)는 관성계들 사이의 이야기다 | — | 1 (첫 절) | 대중서 §IV·§V | [물리 검증] (0.15 추가) |
 | SR-S-54 | 뉴턴 역학은 위치는 기준마다 달라도 시간은 모든 기준에서 똑같이 흐른다고 보았다. 특수상대성이론은 이 생각을 버린다(SR-H-05·06, SR-S-03·05) | — | 1 (첫 절) | 대중서 §III, 확립된 사실 | [물리 검증] (0.15 추가) |
+| SR-S-55 | 빛시계의 거울 간격은 운동 방향에 수직이라 속도가 바뀌어도 변하지 않는다(SR-S-10). 땅의 시계 t초 동안 움직이는 시계의 빛은 비스듬히 ct를 가고, 그중 거울 쪽으로 곧게 간 몫은 ct/γ, 옆으로 간 몫은 vt다. 곧은 몫 ct/γ가 그 시계 자신이 잰 시간(t/γ)이다. 속도가 오르면 줄어드는 것은 이 곧은 몫이지 거울 간격이 아니다 | F1·F2 | 3 | 1905a §4, T&W 3.7 (SR-S-05·10에서 바로 나옴) | [물리 검증] (0.16 추가) |
 
 ### 소개 진술 (개요 페이지, 0.5)
 
@@ -205,3 +206,4 @@
 | 2026-12-16 | 0.13 | SR-H-18 중력 시간 지연 소개 진술 [물리 검증] (상현: 개요 사실 칸 설명 세 줄) | `content/groups.ts` | IUSK-133 |
 | 2026-12-16 | 0.14 | SR-S-46~50 광원뿔, 세 구역(s² 부호), 원뿔 밖 사건의 순서 바뀜, 움직이는 관찰자의 시간축·동시성 면 기울기, 4차원 시공간과 그림의 차원 빼기 [물리 검증] (상현: 대중서 1부 17장 민코프스키 4차원 공간 반영, 새 장 대신 5장 확장) | `src/physics/special-relativity.ts`(`interval3`, `separation`), `src/sims/sim4-cone.ts`, `content/special-relativity/chapters/5-spacetime.ts`, `content/special-relativity/principles.ts`, `tests/special-relativity.test.ts` | IUSK-136 |
 | 2026-12-16 | 0.15 | SR-S-51 피조 실험(물이 밀어 주는 몫 약 0.44, 1886 재측정, 1907 라우에), SR-S-52 기준·자·시계(좌표계), SR-S-53 관성계(대중서 갈릴레이 좌표계), SR-S-54 뉴턴의 시간 [물리 검증]. 2절 범위에 피조 실험·잰다는 것. FIG-01 쓰는 곳 1장 3절 → 4절 (상현: 대중서 1부 01~04장·13장 반영, 장은 늘리지 않음) | `content/special-relativity/chapters/1-light.ts`(첫 절, 각주), `content/special-relativity/principles.ts`, `src/sims/compare.ts`(비교 그림 "두 자로 잰 컵의 자리"), `tests/chapters-numbers.test.ts` | IUSK-137 |
+| 2026-12-24 | 0.16 | SR-S-55 거울 간격은 그대로이고 줄어드는 것은 같은 땅의 시간 동안 빛이 곧게 간 몫 [물리 검증] (UI/UX 재평가: γ 삼각형 높이가 줄어드는 그림이 "높이는 누가 재도 같다"와 부딪쳐 보임) | `src/physics/special-relativity.ts`(`lightClock`), `src/sims/sim1-gamma.ts`, `src/sims/sim2-clock.ts`, `tests/special-relativity.test.ts` | IUSK-143 |

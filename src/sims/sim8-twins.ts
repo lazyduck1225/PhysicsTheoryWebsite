@@ -5,7 +5,7 @@
 import { gamma, lorentz, proper } from "../physics/special-relativity";
 import { s } from "../ui/dom";
 import { fix, plain } from "../ui/num";
-import { cell, type Frame, label, line, makeFrame, slider } from "./frame";
+import { cell, type Frame, label, line, makeFrame, put, slider } from "./frame";
 
 export const TWIN_V = 99 / 101;
 export const TWIN_D = 99;
@@ -62,8 +62,21 @@ export function sim8(spec: string, simplified?: string[]): HTMLElement {
     title: nowLines ? "반환점의 '같은 순간' (SIM-8)" : paths ? "두 사람의 길 (SIM-8)" : "쌍둥이 나이 비교 (SIM-8)",
     W: 640,
     H: 420,
+    compact: { H: 440 },
     speed: { v0: TWIN_V, min: 0.5, max: 0.99 },
-    play: { rate: 0.1, tMax: 1 },
+    play: { rate: 0.1, tMax: 1, start: 1 },
+    grab: {
+      at: (f) => {
+        const p = place(f);
+        return [p.X(p.tr.x(p.now)), p.Y(p.now)];
+      },
+      to: (f, _x, y) => {
+        const p = place(f);
+        f.toT((p.Y(0) - y) / (p.Y(0) - p.Y(p.tr.total)));
+      },
+      axis: "y",
+      hint: "여행한 쌍둥이를 위아래로 끌면 시간이 흐릅니다.",
+    },
     legend: ["ground", "train", "light"],
     legendNames: { ground: "지구에 남은 쌍둥이", train: "여행한 쌍둥이", light: "빛" },
     simplified,
@@ -83,20 +96,26 @@ export function sim8(spec: string, simplified?: string[]): HTMLElement {
   }).root;
 }
 
+/** 화면 자리. 1년과 1광년이 같은 크기라 빛이 45°다. 좁은 화면에서는 나이 막대가 그림 아래로 내려간다 */
+function place(f: Frame): { tr: Trip; X: (x: number) => number; Y: (t: number) => number; now: number } {
+  const d = Number(f.opt.d);
+  const tr = trip(f.v, d, Number(f.opt.T));
+  const hh = f.compact ? 320 : f.H;
+  const unit = Math.min((hh - 70) / tr.total, 250 / d);
+  const x0 = f.compact ? 100 : 80;
+  return { tr, X: (x) => x0 + x * unit, Y: (t) => hh - 30 - t * unit, now: f.t * tr.total };
+}
+
 function draw(f: Frame, nowLines: boolean): void {
   const v = f.v;
   const d = Number(f.opt.d);
-  const tr = trip(v, d, Number(f.opt.T));
-  const unit = Math.min((f.H - 70) / tr.total, 250 / d);
-  const X = (x: number) => 80 + x * unit;
-  const Y = (t: number) => f.H - 30 - t * unit;
-  const now = f.t * tr.total;
+  const { tr, X, Y, now } = place(f);
 
   // 축과 빛 (반환점에 닿았다 돌아오는 빛)
   f.svg.append(
     line(X(0), Y(0), X(d) + 20, Y(0), "stroke-muted", 1),
-    label(X(0) - 6, Y(0) + 16, "출발", "small", "end"),
-    label(X(d), Y(0) + 16, `반환점 ${d}광년`, "small", "middle"),
+    label(X(0), Y(0) + 20, "출발", "small", "middle"),
+    put(f, X(d), Y(0) + 20, `반환점 ${d}광년`),
     line(X(0), Y(0), X(d), Y(d), "stroke-light", 1.5),
     line(X(d), Y(d), X(0), Y(2 * d), "stroke-light", 1.5),
     line(X(d), Y(0), X(d), Y(tr.total), "stroke-line", 1),
@@ -119,7 +138,7 @@ function draw(f: Frame, nowLines: boolean): void {
       next += step;
     }
   }
-  f.svg.append(label(X(0) - 6, Y(tr.total) - 6, `재회 (지구 시계 ${fix(tr.total, 1)}년)`, "small", "start"));
+  f.svg.append(put(f, X(0) - 6, Y(tr.total) - 20, `재회 (지구 시계 ${fix(tr.total, 1)}년)`, "small", "start"));
 
   // '같은 순간' 선
   let readNow = "";
@@ -133,12 +152,6 @@ function draw(f: Frame, nowLines: boolean): void {
         label(X(0) - 8, Y(tE) + 4, `${fix(tE, 2)}년`, "small", "end"),
       );
     }
-    f.svg.append(
-      label(360, 200, "반환점과 '같은 순간'인 지구 시계", "small"),
-      label(360, 220, `가는 우주선 기준 ${fix(ta.out, 2)}년`, "small"),
-      label(360, 240, `오는 우주선 기준 ${fix(ta.back, 2)}년`, "small"),
-      label(360, 260, `갈아타며 건너뛰는 몫 ${fix(ta.back - ta.out, 2)}년`, "small"),
-    );
     // 지금 여행자의 '같은 순간' 선 (여행자 속도 u, 기울기 u)
     const x0 = tr.x(now);
     const u = tr.u(now);
@@ -156,21 +169,22 @@ function draw(f: Frame, nowLines: boolean): void {
   );
 
   // 나이 막대
-  const bx = 360;
-  const bw = (years: number) => (years / tr.total) * 250;
+  const [bx, by] = f.compact ? [14, 346] : [360, 40];
+  const bw = (years: number) => (years / tr.total) * (f.W - bx - 30);
   const earthAge = now;
   const travAge = tr.age(now);
   f.svg.append(
-    label(bx, 60, `지구 쌍둥이 +${fix(earthAge, 1)}년`, "small"),
-    s("rect", { x: bx, y: 68, width: Math.max(1, bw(earthAge)), height: 24, rx: 4, class: "fill-ground" }),
-    label(bx, 120, `여행한 쌍둥이 +${fix(travAge, 1)}년`, "small"),
-    s("rect", { x: bx, y: 128, width: Math.max(1, bw(travAge)), height: 24, rx: 4, class: "fill-train" }),
+    label(bx, by + 14, `지구 쌍둥이 +${fix(earthAge, 1)}년`, "small"),
+    s("rect", { x: bx, y: by + 22, width: Math.max(1, bw(earthAge)), height: f.compact ? 18 : 24, rx: 0, class: "fill-ground" }),
+    label(bx, by + (f.compact ? 62 : 80), `여행한 쌍둥이 +${fix(travAge, 1)}년`, "small"),
+    s("rect", { x: bx, y: by + (f.compact ? 70 : 88), width: Math.max(1, bw(travAge)), height: f.compact ? 18 : 24, rx: 0, class: "fill-train" }),
   );
 
   const end = tr.age(tr.total);
   const cells = [cell("γ", plain(gamma(v), 3)), cell("다시 만나면 지구 쌍둥이", `+${fix(tr.total, 1)}년`), cell("여행한 쌍둥이", `+${fix(end, 1)}년`)];
   if (nowLines) {
     const ta = turnaroundEarthTimes(v, d);
+    cells.push(cell("반환점과 '같은 순간'인 지구 시계, 가는 우주선 기준", `${fix(ta.out, 2)}년`), cell("오는 우주선 기준", `${fix(ta.back, 2)}년`));
     cells.push(cell("건너뛰는 몫", `${fix(ta.back - ta.out, 2)}년`));
     if (readNow) cells.push(cell("지금 여행자의 '같은 순간' 지구 시계", `${readNow}년`));
   }

@@ -7,6 +7,7 @@ const EVENT = "pts:v";
 const clamp = (v: number): number => Math.round(Math.min(V_MAX, Math.max(0, v)) * 1000) / 1000;
 
 let current: number | null = null;
+let urlTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** 주소에 v가 있으면 그 값, 없으면 null */
 export function urlV(): number | null {
@@ -27,9 +28,13 @@ export function setV(v: number, source?: unknown): void {
   const next = clamp(v);
   if (next === current) return;
   current = next;
-  const u = new URL(location.href);
-  u.searchParams.set("v", String(next));
-  history.replaceState(history.state, "", u);
+  // 끄는 동안 주소를 매번 고치면 브라우저가 막는다(사파리: 30초에 100번). 멈춘 뒤 한 번만 적는다
+  clearTimeout(urlTimer);
+  urlTimer = setTimeout(() => {
+    const u = new URL(location.href);
+    u.searchParams.set("v", String(next));
+    history.replaceState(history.state, "", u);
+  }, 200);
   window.dispatchEvent(new CustomEvent(EVENT, { detail: { v: next, source } }));
 }
 

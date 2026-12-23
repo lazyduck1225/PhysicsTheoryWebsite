@@ -1,6 +1,6 @@
 // 시뮬레이터 틀 (R-5 FR-S, R-6 C-09~C-11). 순서: 제목 → 수식(값 대입) → 장면 → 숫자 → 조작 → 단순화한 점.
 // 속도 슬라이더 + 프리셋(FR-S-04), c 이상 막기(FR-S-06), 땅/승객 전환(FR-S-10), 재생/정지/처음으로(FR-S-07), 키보드(FR-S-08).
-import { h, reducedMotion, s } from "../ui/dom";
+import { h, NARROW, reducedMotion, s } from "../ui/dom";
 import { mathEl } from "../ui/math";
 import { fix, plain } from "../ui/num";
 import { onV, setV, urlV } from "../ui/speed";
@@ -29,17 +29,41 @@ export interface Frame {
   opt: Record<string, number | boolean | string>;
   W: number;
   H: number;
+  /** 좁은 화면용 장면인가 (R-6 C-09). W·H도 좁은 값으로 바뀐다 */
+  compact: boolean;
   redraw(): void;
+  /** 이 장면의 시작 시각으로 돌아간다 */
   reset(): void;
+  /** 속도·시각을 바깥(장면 끌기)에서 바꾼다. 범위를 벗어나면 끝값 */
+  toV(v: number): void;
+  toT(t: number): void;
+}
+
+/** 장면에서 직접 잡는 손잡이 (R-5 FR-S-16). 같은 값을 막대·단추로도 바꿀 수 있어야 한다 */
+export interface Grab {
+  /** 손잡이 중심 (장면 좌표) */
+  at: (f: Frame) => [number, number];
+  /** 손잡이를 (x, y)로 끌었을 때 */
+  to: (f: Frame, x: number, y: number) => void;
+  /** 끄는 방향 (기본 옆으로). 고리 양쪽 화살촉이 이 방향을 가리킨다 */
+  axis?: "x" | "y";
+  /** 장면 아래 한 줄 안내 */
+  hint: string;
 }
 
 export interface FrameOpts {
   title: string;
   W?: number;
   H?: number;
+  /** 좁은 화면(40rem 아래)의 장면 크기. 글씨가 12px 아래로 줄지 않게 폭은 340이 기본 (R-6 C-09) */
+  compact: { W?: number; H: number };
+  grab?: Grab;
+  /** 장면 바로 아래 설명 한 줄 */
+  note?: string;
   speed?: { v0: number; min?: number; max?: number; presets?: boolean; label?: string };
   observer?: { ground: string; train: string };
-  play?: { rate: number; tMax: number };
+  /** start: 처음 보이는 시각. 멈춘 상태에서도 속도를 바꾸면 그림이 달라지는 시각을 고른다 (FR-S-15) */
+  play?: { rate: number; tMax: number; start?: number };
   formula?: (f: Frame) => string | null;
   legend?: ("ground" | "train" | "light")[];
   legendNames?: Partial<Record<"ground" | "train" | "light", string>>;
@@ -53,17 +77,18 @@ export interface FrameOpts {
 export const vText = (v: number): string => (v > 0 && v < 1e-3 ? `${plain(v, 3)}c` : `${fix(v, 3)}c`);
 
 export function makeFrame(o: FrameOpts): Frame {
-  const W = o.W ?? 640;
-  const H = o.H ?? 300;
+  const start = o.play?.start ?? 0;
+  const narrow = window.matchMedia?.(NARROW);
   // 제목 끝의 "(SIM-n …)"은 문서용 번호라 화면에는 안 보이고 data-sim으로만 남긴다
   const code = o.title.match(/\s*\((SIM-\d)[^)]*\)$/);
   const title = code ? o.title.slice(0, code.index) : o.title;
-  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": title });
+  const svg = s("svg", { role: "img", "aria-label": title });
   const readout = h("div", { class: "readout", "aria-live": "polite" });
   const formulaBox = h("div", {});
   let lastTex = "";
   let raf = 0;
   let last = 0;
+  let tween = 0; // 프리셋으로 미끄러지는 중
 
   const f: Frame = {
     root: h("div", { class: "sim", "data-sim": code?.[1] }),
@@ -71,13 +96,21 @@ export function makeFrame(o: FrameOpts): Frame {
     readout,
     v: o.speed?.v0 ?? 0.6,
     observer: "ground",
-    t: 0,
+    t: start,
     opt: { ...(o.opt ?? {}) },
-    W,
-    H,
+    W: 640,
+    H: 300,
+    compact: false,
     redraw() {
       svg.replaceChildren();
       o.draw(f);
+      if (o.grab) {
+        const [cx, cy] = o.grab.at(f);
+        svg.append(
+          s("circle", { cx, cy, r: 16, class: "grab-ring" }),
+          s("path", { d: "M-21,-4 L-26,0 L-21,4 M21,-4 L26,0 L21,4", transform: `translate(${cx} ${cy})${o.grab.axis === "y" ? " rotate(90)" : ""}`, class: "grab-ring" }),
+        );
+      }
       const tex = o.formula?.(f) ?? "";
       if (tex !== lastTex) {
         formulaBox.replaceChildren(tex ? mathEl(tex, { display: true }) : "");
@@ -85,10 +118,34 @@ export function makeFrame(o: FrameOpts): Frame {
       }
     },
     reset() {
-      f.t = 0;
+      f.t = start;
+      f.redraw();
+    },
+    toV(v) {
+      cancelAnimationFrame(tween);
+      applyV(v, true);
+    },
+    toT(t) {
+      stop();
+      f.t = Math.max(0, Math.min(o.play?.tMax ?? 0, t));
       f.redraw();
     },
   };
+  let applyV = (_v: number, _share: boolean): void => {};
+  let stop = (): void => {};
+
+  // 좁은 화면은 장면을 따로 그린다 (R-6 C-09): 줄이거나 옆으로 밀지 않는다
+  const size = () => {
+    f.compact = narrow?.matches ?? false;
+    f.W = f.compact ? (o.compact.W ?? 340) : (o.W ?? 640);
+    f.H = f.compact ? o.compact.H : (o.H ?? 300);
+    svg.setAttribute("viewBox", `0 0 ${f.W} ${f.H}`);
+  };
+  size();
+  narrow?.addEventListener("change", () => {
+    size();
+    f.redraw();
+  });
 
   const controls = h("div", { class: "controls" });
 
@@ -107,19 +164,33 @@ export function makeFrame(o: FrameOpts): Frame {
       label.textContent = `${sp.label ?? "속도"} ${f.v === KTX ? `KTX 시속 300 km = ${vText(f.v)}` : vText(f.v)}`;
       limit.textContent = f.v >= 0.999 ? "여기가 끝입니다. 질량이 있는 물체는 빛의 속도에 닿을 수 없습니다." : "";
     };
-    range.addEventListener("input", () => {
-      f.v = Number(range.value);
+    applyV = (v, share) => {
+      f.v = Math.max(min, Math.min(max, v));
+      range.value = String(f.v);
       sync();
       f.redraw();
-      setV(f.v, f);
+      if (share) setV(f.v, f);
+    };
+    range.addEventListener("input", () => {
+      cancelAnimationFrame(tween);
+      applyV(Number(range.value), true);
     });
     onV(f, (v) => {
-      if (v < min || v > max) return;
-      f.v = v;
-      range.value = String(v);
-      sync();
-      f.redraw();
+      if (v >= min && v <= max) applyV(v, false);
     });
+    // 프리셋은 그 속도까지 짧게 미끄러진다: 무엇이 늘고 줄었는지 눈이 따라간다 (DS-44). 키보드로 누르면 바로 바뀐다
+    const glide = (to: number) => {
+      cancelAnimationFrame(tween);
+      const from = f.v;
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const p = Math.min(1, (now - t0) / 320);
+        if (p >= 1) return applyV(to, true);
+        applyV(from + (to - from) * (1 - (1 - p) ** 3), false);
+        tween = requestAnimationFrame(step);
+      };
+      tween = requestAnimationFrame(step);
+    };
     controls.append(h("div", { class: "v-label" }, label), range, limit);
     if (sp.presets !== false) {
       controls.append(
@@ -132,12 +203,9 @@ export function makeFrame(o: FrameOpts): Frame {
               {
                 type: "button",
                 class: "btn",
-                onclick: () => {
-                  f.v = v;
-                  range.value = String(v);
-                  sync();
-                  f.redraw();
-                  setV(v, f);
+                onclick: (e: Event) => {
+                  if (reducedMotion() || (e as MouseEvent).detail === 0) applyV(v, true);
+                  else glide(v);
                 },
               },
               name,
@@ -165,12 +233,13 @@ export function makeFrame(o: FrameOpts): Frame {
 
   if (o.play) {
     const pl = o.play;
-    const playBtn = h("button", { type: "button", class: "btn", "aria-label": "재생" }, "▶ 재생");
+    const playBtn = h("button", { type: "button", class: "btn primary", "aria-label": "재생" }, "▶ 재생");
     const stepBtn = h("button", { type: "button", class: "btn" }, "한 걸음 ▸");
     const resetBtn = h("button", { type: "button", class: "btn", "aria-label": "처음으로" }, "⟲ 처음으로");
-    const stop = () => {
+    stop = () => {
       cancelAnimationFrame(raf);
       raf = 0;
+      readout.setAttribute("aria-live", "polite");
       playBtn.textContent = "▶ 재생";
       playBtn.setAttribute("aria-label", "재생");
     };
@@ -186,18 +255,20 @@ export function makeFrame(o: FrameOpts): Frame {
       if (raf) return stop();
       if (f.t >= pl.tMax) f.t = 0;
       last = 0;
+      readout.setAttribute("aria-live", "off"); // 매 장면 바뀌는 숫자를 화면 읽기 프로그램이 다 읽지 않게
       playBtn.textContent = "❚❚ 멈춤";
       playBtn.setAttribute("aria-label", "멈춤");
       raf = requestAnimationFrame(loop);
     });
     stepBtn.addEventListener("click", () => {
       stop();
-      f.t = Math.min(pl.tMax, f.t + pl.tMax / 20);
+      f.t = f.t >= pl.tMax ? 0 : Math.min(pl.tMax, f.t + pl.tMax / 20);
       f.redraw();
     });
     resetBtn.addEventListener("click", () => {
       stop();
-      f.reset();
+      f.t = 0;
+      f.redraw();
     });
     controls.append(h("div", { class: "btn-row" }, reducedMotion() ? null : playBtn, stepBtn, resetBtn));
   }
@@ -213,16 +284,16 @@ export function makeFrame(o: FrameOpts): Frame {
   const parts: (Node | null)[] = [
     h("div", { class: "sim-title" }, title),
     formulaBox,
-    // 좁은 화면에서는 그림이 너무 작아지지 않게 최소 폭을 두고 옆으로 밀어 보게 한다 (NFR-R-01, B7-1)
-    // 어두운 무대 (R-6 C-09): 장면 → 범례 → 판독기 → 조작 줄
+    // 어두운 무대 (R-6 C-09): 장면 → 안내 → 범례 → 조작 줄 → 판독기. 막대가 그림 바로 밑에 있어야 둘을 같이 본다
     h(
       "div",
       { class: "stage" },
       h("div", { class: "scene" }, svg),
-      h("p", { class: "scene-hint" }, "그림을 옆으로 밀어 볼 수 있습니다."),
+      o.grab ? h("p", { class: "scene-hint" }, o.grab.hint) : null,
+      o.note ? h("p", { class: "scene-note" }, o.note) : null,
       legend,
-      readout,
       controls,
+      readout,
     ),
     ...(o.extra?.(f) ?? []),
     o.simplified?.length
@@ -230,8 +301,52 @@ export function makeFrame(o: FrameOpts): Frame {
       : null,
   ];
   f.root.append(...parts.filter((n): n is Node => !!n));
+  if (o.grab) enableGrab(f, o.grab);
   f.redraw();
   return f;
+}
+
+/** 장면 좌표로 바꾼 포인터 자리 */
+export function scenePoint(f: Frame, e: { clientX: number; clientY: number }): [number, number] {
+  const r = f.svg.getBoundingClientRect();
+  return [((e.clientX - r.left) / r.width) * f.W, ((e.clientY - r.top) / r.height) * f.H];
+}
+
+/** 손잡이 끌기: 잡은 자리의 어긋남을 지켜서 튀지 않고, 위아래 끌기는 페이지 스크롤에 남긴다 */
+function enableGrab(f: Frame, g: Grab): void {
+  const REACH = 34;
+  let off: [number, number] | null = null;
+  f.svg.style.touchAction = "pan-y";
+  const near = (e: { clientX: number; clientY: number }) => {
+    const [x, y] = scenePoint(f, e);
+    const [ax, ay] = g.at(f);
+    return Math.hypot(x - ax, y - ay) <= REACH ? ([ax - x, ay - y] as [number, number]) : null;
+  };
+  // 위아래로 끄는 손잡이는 손잡이를 잡은 손짓만 페이지 스크롤에서 뺀다
+  if (g.axis === "y") {
+    f.svg.addEventListener("touchstart", (e) => { if (near(e.touches[0])) e.preventDefault(); }, { passive: false });
+  }
+  f.svg.addEventListener("pointerdown", (e) => {
+    if (!e.isPrimary) return;
+    off = near(e);
+    if (!off) return;
+    f.svg.setPointerCapture(e.pointerId);
+    f.svg.classList.add("grabbing");
+  });
+  f.svg.addEventListener("pointermove", (e) => {
+    if (!off) {
+      f.svg.classList.toggle("can-grab", e.pointerType === "mouse" && !!near(e));
+      return;
+    }
+    const [x, y] = scenePoint(f, e);
+    g.to(f, x + off[0], y + off[1]);
+  });
+  const end = () => {
+    off = null;
+    f.svg.classList.remove("grabbing");
+  };
+  f.svg.addEventListener("pointerup", end);
+  f.svg.addEventListener("pointercancel", end);
 }
 
 /** 읽기 칸 하나: "이름 값" */
@@ -269,6 +384,18 @@ export function slider(
 /** SVG 글자 */
 export const label = (x: number, y: number, text: string, cls = "", anchor = "start"): SVGTextElement =>
   s("text", { x, y, class: cls, "text-anchor": anchor }, text);
+
+/** 글자 폭 어림 (px): 한글·기호는 넓고 숫자·로마자는 좁다 */
+const textWidth = (text: string, size: number): number => [...text].reduce((w, c) => w + (c.charCodeAt(0) > 0x2000 ? 0.92 : c === " " ? 0.28 : 0.6), 0) * size;
+
+/** 장면 밖으로 나가지 않게 자리를 당긴 글자 */
+export function put(f: Frame, x: number, y: number, text: string, cls = "small", anchor: "start" | "middle" | "end" = "middle"): SVGTextElement {
+  const w = textWidth(text, cls.includes("small") ? 12.5 : 14);
+  const left = anchor === "middle" ? w / 2 : anchor === "end" ? w : 0;
+  const lo = 6 + left;
+  const hi = f.W - 6 - (w - left);
+  return label(Math.max(lo, Math.min(hi, x)), y, text, cls, anchor);
+}
 
 /** SVG 선 */
 export const line = (x1: number, y1: number, x2: number, y2: number, cls: string, width = 2): SVGLineElement =>

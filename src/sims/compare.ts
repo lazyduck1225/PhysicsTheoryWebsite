@@ -3,7 +3,7 @@
 import { contract, gamma } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
 import { fix } from "../ui/num";
-import { cell, type Frame, label, line, makeFrame, slider, toggle } from "./frame";
+import { cell, type Frame, label, line, makeFrame, put, slider, toggle } from "./frame";
 
 /** 비교 그림 이름에 맞는 그림. 모르는 이름이면 null */
 export function compare(spec: string): HTMLElement | null {
@@ -32,16 +32,16 @@ function cupRulers(): HTMLElement {
   const CUP = 2; // 승객 자리에서 컵까지 (m)
   const RUN = 3; // 재생 한 번 = 3초
   const SPEED = 10; // 출발하면 초속 10 m
-  const PX = 6.5; // 1 m = 6.5 px
-  const X0 = 30; // 승강장 0의 화면 위치
-  const X = (m: number) => X0 + m * PX;
   return makeFrame({
     title: "두 자로 잰 컵의 자리: 승객의 자와 승강장의 자",
     W: 640,
     H: 250,
+    compact: { H: 250 },
     play: { rate: 0.5, tMax: 1 },
     opt: { go: false },
     draw: (f) => {
+      const [PX, X0] = f.compact ? [3.3, 20] : [6.5, 30]; // 1 m의 크기, 승강장 0의 자리
+      const X = (m: number) => X0 + m * PX;
       const go = !!f.opt.go;
       const sec = f.t * RUN;
       const seat = SEAT0 + (go ? SPEED * sec : 0);
@@ -52,21 +52,21 @@ function cupRulers(): HTMLElement {
       f.svg.append(line(X(seat - 10), ty + 70, X(seat + 12), ty + 70, "stroke-train", 2));
       for (let m = -10; m <= 12; m += 2) {
         f.svg.append(line(X(seat + m), ty + 64, X(seat + m), ty + 76, "stroke-train", 2));
-        if (m % 10 === 0 || m === CUP) f.svg.append(label(X(seat + m), ty + 92, `${m}`, "small", "middle"));
+        if (m % 10 === 0 || m === CUP) f.svg.append(label(X(seat + m) + (f.compact ? (m === CUP ? 4 : m === 0 ? -4 : 0) : 0), ty + 92, `${m}`, "small", "middle"));
       }
       f.svg.append(
-        label(X(seat - 10), ty - 10, "승객의 자 (0 = 승객 자리)", "small"),
+        put(f, X(seat - 12), ty - 12, "승객의 자 (0 = 승객 자리)", "small", "start"),
         s("circle", { cx: X(seat), cy: ty + 32, r: 9, class: "fill-muted" }),
         s("rect", { x: X(cupGround) - 6, y: ty + 26, width: 12, height: 16, rx: 2, class: "fill-accent" }),
       );
       // 승강장과 승강장의 자 (땅에 붙어 있다)
       const gy = 200;
-      f.svg.append(line(X0 - 20, gy, 630, gy, "stroke-ground", 3));
+      f.svg.append(line(4, gy, f.W - 4, gy, "stroke-ground", 3));
       for (let m = 0; m <= 90; m += 10) {
         f.svg.append(line(X(m), gy - 8, X(m), gy + 8, "stroke-ground", 2), label(X(m), gy + 26, `${m}`, "small", "middle"));
       }
       f.svg.append(
-        label(X0 + 16, gy - 16, "승강장의 자 (0 = 서 있는 사람 발밑)", "small"),
+        label(X0 + 16, gy - 18, "승강장의 자 (0 = 서 있는 사람 발밑)", "small"),
         s("rect", { x: X0 - 6, y: gy - 44, width: 12, height: 34, rx: 4, class: "fill-ground" }),
         line(X(cupGround), ty + 44, X(cupGround), gy, "stroke-line", 1),
       );
@@ -90,11 +90,13 @@ function stoneDrop(): HTMLElement {
     title: "돌이 떨어지는 길: 승객이 잰 길과 땅에서 잰 길",
     W: 640,
     H: 360,
-    play: { rate: 0.6, tMax: 1 },
+    compact: { H: 360 },
+    play: { rate: 0.6, tMax: 1, start: 1 },
     opt: { u: 200 },
     draw: (f) => {
       const u = Number(f.opt.u);
-      const D = (u / 300) * 330; // 떨어지는 동안 기차가 가는 거리 (px, 보기용)
+      const [x0, w] = f.compact ? [14, 110] : [70, 150]; // 기차 자리와 길이
+      const D = (u / 300) * (f.compact ? 200 : 330); // 떨어지는 동안 기차가 가는 거리 (px, 보기용)
       const panels: { top: number; who: string; ground: boolean }[] = [
         { top: 0, who: "승객이 잰 길", ground: false },
         { top: 180, who: "땅에 선 사람이 잰 길", ground: true },
@@ -102,17 +104,17 @@ function stoneDrop(): HTMLElement {
       for (const p of panels) {
         const y0 = p.top + 58;
         const floor = y0 + FALL + 18;
-        f.svg.append(label(12, p.top + 16, p.who, "small"), line(0, floor, 640, floor, "stroke-ink", 2));
+        f.svg.append(label(12, p.top + 16, p.who, "small"), line(0, floor, f.W, floor, "stroke-ink", 2));
         // 땅의 기둥: 승객 기준이면 뒤로 흘러간다
         const drift = p.ground ? 0 : -D * f.t;
         for (let k = -2; k < 12; k++) {
           const x = (((k * 80 + drift) % 960) + 960) % 960 - 80;
           f.svg.append(line(x, floor, x, floor - 26, "stroke-ground", 3));
         }
-        const trainX = p.ground ? 70 + D * f.t : 70;
-        train(f, trainX, y0 - 30, 150);
+        const trainX = p.ground ? x0 + D * f.t : x0;
+        train(f, trainX, y0 - 30, w);
         // 돌의 자취: 같은 시간 간격으로 찍은 점
-        const pos = (t: number) => ({ x: (p.ground ? 145 + D * t : 145), y: y0 + FALL * t * t });
+        const pos = (t: number) => ({ x: x0 + w / 2 + (p.ground ? D * t : 0), y: y0 + FALL * t * t });
         for (let k = 0; k <= 10; k++) {
           const t = k / 10;
           if (t > f.t + 1e-9) break;
@@ -140,21 +142,22 @@ function ballToss(): HTMLElement {
   return makeFrame({
     title: "창문 없는 기차 안에서 공 던지기",
     W: 640,
-    H: 240,
-    play: { rate: 0.7, tMax: 1 },
+    H: 230,
+    compact: { H: 230 },
+    play: { rate: 0.7, tMax: 1, start: 1 },
     opt: { u: 200, brake: false },
     draw: (f) => {
       const u = Number(f.opt.u);
       const braking = !!f.opt.brake && u > 0;
       // 기차 안 (승객 기준). 바깥은 안 보인다
       f.svg.append(
-        s("rect", { x: 20, y: 20, width: 600, height: 190, rx: 10, class: "stroke-train", fill: "none", "stroke-width": 4 }),
-        line(20, 190, 620, 190, "stroke-ink", 2),
-        label(30, 42, "기차 안 (창문 없음)", "small"),
-        label(610, 42, "앞 →", "small", "end"),
+        s("rect", { x: 8, y: 20, width: f.W - 16, height: 190, rx: 10, class: "stroke-train", fill: "none", "stroke-width": 4 }),
+        line(8, 190, f.W - 8, 190, "stroke-ink", 2),
+        label(20, 44, "기차 안 (창문 없음)", "small"),
+        label(f.W - 20, 44, "앞 →", "small", "end"),
       );
       // 던지는 사람의 손 자리
-      const handX = 320;
+      const handX = f.compact ? 140 : 320;
       const handY = 150;
       f.svg.append(s("rect", { x: handX - 10, y: handY, width: 20, height: 40, rx: 4, class: "fill-muted" }));
       // 공: 위로 던졌다 받는다. 브레이크를 밟으면 그동안 앞쪽으로 쏠린다
@@ -184,15 +187,15 @@ function ballToss(): HTMLElement {
 
 // 2장 섹션 1: 빛을 보낸 자리에서 두 도시까지의 거리가 다르면, 빛이 닿는 순간 12시로 맞춘 두 시계가 어긋난다.
 function twoCities(): HTMLElement {
-  const X0 = 60;
-  const X1 = 580;
   return makeFrame({
     title: "두 도시의 시계를 빛으로 맞추기",
     W: 640,
-    H: 220,
-    play: { rate: 0.5, tMax: 1 },
+    H: 200,
+    compact: { H: 200 },
+    play: { rate: 0.5, tMax: 1, start: 1 },
     opt: { p: 0.5 },
     draw: (f) => {
+      const [X0, X1] = f.compact ? [50, 290] : [60, 580];
       const p = Number(f.opt.p); // 빛을 보낸 자리 (서울 0 ~ 부산 1)
       const dS = p; // 서울까지 거리 (서울–부산 = 1)
       const dB = 1 - p;
@@ -210,12 +213,12 @@ function twoCities(): HTMLElement {
         f.svg.append(
           s("circle", { cx: X(x), cy: y, r: 9, class: set ? "fill-ground" : "fill-muted" }),
           label(X(x), y + 34, name, "", "middle"),
-          label(X(x), y - 46, set ? `12시 + ${fix(now - d, 2)}` : "아직 안 맞춤", "small", "middle"),
+          put(f, X(x), y - 30, set ? `12시 + ${fix(now - d, 2)}` : "아직 안 맞춤", "small", "middle"),
         );
       }
       // 빛을 보낸 자리와 양쪽으로 가는 빛
       f.svg.append(s("polygon", { points: `${X(p) - 8},${y + 22} ${X(p) + 8},${y + 22} ${X(p)},${y + 8}`, class: "fill-light" }));
-      f.svg.append(label(X(p), y + 56, "빛을 보낸 곳", "small", "middle"));
+      f.svg.append(put(f, X(p), y + 62, "빛을 보낸 곳"));
       const left = Math.max(0, p - now);
       const right = Math.min(1, p + now);
       f.svg.append(line(X(left), y, X(right), y, "stroke-light", 4));
@@ -248,12 +251,12 @@ function twoCities(): HTMLElement {
 
 // 4장 섹션 2: 길이는 움직이는 방향으로만 짧게 재진다. 옆으로도 줄어든다고 치면 땅과 승객이 서로 다른 일을 말하게 된다.
 function wheels(): HTMLElement {
-  const L0 = 300; // 멈춰 있을 때 기차 길이 (px)
   const G = 70; // 레일 간격 = 바퀴 간격 (px)
   return makeFrame({
     title: "레일 위 기차 바퀴: 위에서 본 모습",
     W: 640,
     H: 230,
+    compact: { H: 230 },
     speed: { v0: 0.6, max: 0.99 },
     observer: { ground: "땅", train: "승객" },
     legend: ["ground", "train"],
@@ -261,6 +264,8 @@ function wheels(): HTMLElement {
     opt: { wrong: false },
     draw: (f) => {
       const g = gamma(f.v);
+      const L0 = f.compact ? 250 : 300; // 멈춰 있을 때 기차 길이 (px)
+      const cx = f.W / 2;
       const groundView = f.observer === "ground";
       const wrong = !!f.opt.wrong;
       const mid = 115;
@@ -269,12 +274,12 @@ function wheels(): HTMLElement {
       const sleeper = groundView ? 40 : contract(40, f.v);
       const railGap = wrong && !groundView ? G / g : G;
       const wheelGap = wrong && groundView ? G / g : G;
-      for (let x = 10; x < 640; x += sleeper) f.svg.append(line(x, mid - railGap / 2 - 10, x, mid + railGap / 2 + 10, "stroke-line", 3));
+      for (let x = 10; x < f.W; x += sleeper) f.svg.append(line(x, mid - railGap / 2 - 10, x, mid + railGap / 2 + 10, "stroke-line", 3));
       f.svg.append(
-        line(0, mid - railGap / 2, 640, mid - railGap / 2, "stroke-ground", 4),
-        line(0, mid + railGap / 2, 640, mid + railGap / 2, "stroke-ground", 4),
+        line(0, mid - railGap / 2, f.W, mid - railGap / 2, "stroke-ground", 4),
+        line(0, mid + railGap / 2, f.W, mid + railGap / 2, "stroke-ground", 4),
       );
-      const x0 = 320 - trainLen / 2;
+      const x0 = cx - trainLen / 2;
       f.svg.append(s("rect", { x: x0, y: mid - wheelGap / 2 - 4, width: trainLen, height: wheelGap + 8, rx: 6, class: "fill-train", opacity: 0.35 }));
       for (const fx of [0.12, 0.88]) {
         for (const side of [-1, 1]) {
@@ -286,10 +291,10 @@ function wheels(): HTMLElement {
       const off = Math.abs(railGap - wheelGap) > 0.5;
       if (off) {
         f.svg.append(
-          label(320, 30, groundView ? "바퀴가 레일 안쪽으로 빠집니다" : "바퀴가 레일 바깥쪽으로 빠집니다", "", "middle"),
+          label(cx, 30, groundView ? "바퀴가 레일 안쪽으로 빠집니다" : "바퀴가 레일 바깥쪽으로 빠집니다", "", "middle"),
         );
       }
-      f.svg.append(label(320, 215, `길이 ${fix(trainLen / L0, 3)}배 · 폭 ${fix(wheelGap / G, 3)}배 (멈춰 있을 때와 비교)`, "small", "middle"));
+      f.svg.append(label(cx, 215, `길이 ${fix(trainLen / L0, 3)}배 · 폭 ${fix(wheelGap / G, 3)}배 (멈춰 있을 때와 비교)`, "small", "middle"));
       f.readout.replaceChildren(
         cell("기준", groundView ? "땅" : "승객"),
         cell("γ", fix(g, 3)),

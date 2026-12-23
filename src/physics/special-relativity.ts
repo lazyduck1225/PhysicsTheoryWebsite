@@ -123,3 +123,25 @@ export function energy(m: number, v: number): EnergyMomentum {
   const g = gamma(v);
   return { E: g * m, pc: g * m * v };
 }
+
+export interface LightClock {
+  /** 움직이는 시계가 자기 시간으로 간 초 = 빛이 거울 쪽으로 곧게 간 길 (칸) */
+  own: number;
+  /** 시계가 옆으로 간 거리 (칸) */
+  run: number;
+  /** 보는 사람이 잰 빛의 비스듬한 길 (칸). 빛의 속도가 c라서 t와 같다 */
+  path: number;
+  /** 지금 빛의 높이 (칸, 0 ~ mirror) */
+  height: number;
+}
+
+/**
+ * 나에 대해 v로 움직이는 빛시계를 내 시계로 t초 동안 잰 것 (R-4 SR-S-05·10·55).
+ * 한 칸 = 빛이 1초 동안 가는 거리(c = 1). 거울 사이 mirror칸은 운동 방향에 수직이라 v가 바뀌어도 그대로다.
+ */
+export function lightClock(v: number, t: number, mirror: number): LightClock {
+  const own = proper(t, v);
+  const run = v * t;
+  const p = own % (2 * mirror);
+  return { own, run, path: Math.hypot(own, run), height: p <= mirror ? p : 2 * mirror - p };
+}

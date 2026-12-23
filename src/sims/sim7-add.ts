@@ -3,7 +3,7 @@
 import { add, additionShortfall } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
 import { fix, plain } from "../ui/num";
-import { C_KMH, cell, type Frame, label, line, makeFrame } from "./frame";
+import { C_KMH, cell, type Frame, label, line, makeFrame, put } from "./frame";
 
 export function sim7(spec: string, simplified?: string[]): HTMLElement {
   return spec.includes("계산기") ? walker(simplified) : bars(simplified);
@@ -13,7 +13,8 @@ function bars(simplified?: string[]): HTMLElement {
   return makeFrame({
     title: "속도 합성: 그냥 더한 막대와 실제 막대 (SIM-7)",
     W: 640,
-    H: 220,
+    H: 214,
+    compact: { H: 214 },
     speed: { v0: 0.5, max: 0.99, label: "기차 속도" },
     simplified,
     opt: { u: 0.5 },
@@ -24,7 +25,8 @@ function bars(simplified?: string[]): HTMLElement {
     draw: (f) => {
       const u = Number(f.opt.u);
       const w = add(u, f.v);
-      const X = (x: number) => 40 + (x / 2) * 560; // 0 ~ 2c
+      const x0 = f.compact ? 14 : 40;
+      const X = (x: number) => x0 + (x / 2) * (f.W - 2 * x0); // 0 ~ 2c
       const rows: [string, number, string][] = [
         ["그냥 더하면", u + f.v, "fill-muted"],
         ["실제로 재면", w, "fill-ground"],
@@ -32,14 +34,14 @@ function bars(simplified?: string[]): HTMLElement {
       rows.forEach(([name, val, cls], k) => {
         const y = 40 + k * 70;
         f.svg.append(
-          label(40, y - 8, `${name} ${plain(val, 4)}c`, "small"),
+          label(x0, y - 8, `${name} ${plain(val, 4)}c`, "small"),
           s("rect", { x: X(0), y, width: Math.max(1, X(val) - X(0)), height: 30, rx: 4, class: cls }),
         );
       });
       f.svg.append(
         line(X(1), 20, X(1), 190, "stroke-light", 2),
         label(X(1) + 6, 200, "빛의 속도 c", "small"),
-        label(X(0), 200, "0", "small", "middle"),
+        label(X(0), 200, "0", "small"),
         label(X(2), 200, "2c", "small", "end"),
       );
       f.readout.replaceChildren(
@@ -84,21 +86,24 @@ function walker(simplified?: string[]): HTMLElement {
     title: "속도 더하기 계산기",
     W: 640,
     H: 150,
+    compact: { H: 150 },
     simplified,
     opt: { back: false },
     draw: (f) => {
       const dir = f.opt.back ? -1 : 1;
       const groundKmh = add(dir * (WALK / C_KMH), TRAIN / C_KMH) * C_KMH;
       const y = 90;
+      const cx = f.W / 2;
+      const [x1, x2] = f.compact ? [50, 270] : [160, 480];
       f.svg.append(
-        line(20, y + 30, 620, y + 30, "stroke-ink", 2),
-        s("rect", { x: 160, y: y - 20, width: 320, height: 46, rx: 8, class: "fill-train", opacity: 0.85 }),
-        s("polygon", { points: `480,${y - 20} 500,${y + 3} 480,${y + 26}`, class: "fill-train" }),
-        s("circle", { cx: 320, cy: y - 2, r: 10, class: "fill-surface" }),
-        line(320, y - 2, 320 + dir * 40, y - 2, "stroke-ink", 3),
-        s("polygon", { points: `${320 + dir * 48},${y - 2} ${320 + dir * 38},${y - 8} ${320 + dir * 38},${y + 4}`, class: "fill-ink" }),
-        label(320, 40, `기차 시속 ${TRAIN} km →`, "small", "middle"),
-        label(320 + dir * 60, y - 14, f.opt.back ? "뒤로 걷기" : "앞으로 걷기", "small", "middle"),
+        line(6, y + 30, f.W - 6, y + 30, "stroke-ink", 2),
+        s("rect", { x: x1, y: y - 20, width: x2 - x1, height: 46, rx: 8, class: "fill-train", opacity: 0.85 }),
+        s("polygon", { points: `${x2},${y - 20} ${x2 + 20},${y + 3} ${x2},${y + 26}`, class: "fill-train" }),
+        s("circle", { cx, cy: y - 2, r: 10, class: "fill-surface" }),
+        line(cx, y - 2, cx + dir * 40, y - 2, "stroke-ink", 3),
+        s("polygon", { points: `${cx + dir * 48},${y - 2} ${cx + dir * 38},${y - 8} ${cx + dir * 38},${y + 4}`, class: "fill-ink" }),
+        put(f, cx, 24, `기차 시속 ${TRAIN} km →`, ""),
+        put(f, cx + dir * 40, 54, f.opt.back ? "뒤로 걷기" : "앞으로 걷기"),
       );
       f.readout.replaceChildren(
         cell("옆자리 승객이 재면", `시속 ${WALK} km`),
