@@ -4,10 +4,10 @@
 import { gamma, interval3, lorentz3, separation, type Event3D } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
 import { fix } from "../ui/num";
-import { cell, type Frame, label, line, makeFrame } from "./frame";
+import { cell, type Frame, label, line, makeFrame, put } from "./frame";
 
 const R = 6; // 그림 범위: |t|, |x|, |y| ≤ 6 (년, 광년)
-const K = 25; // 1칸(1년, 1광년)의 화면 크기
+const K = (f: Frame) => (f.compact ? 20 : 25); // 1칸(1년, 1광년)의 화면 크기
 const SIDE = { yaw: 0, pitch: 0 }; // 옆에서 보기: y 축이 화면 안쪽, 5장 평면 그림과 같은 모양
 const TILT = { yaw: 0.45, pitch: 0.38 }; // 비스듬히 보기
 const STEP = Math.PI / 12; // 돌리기 버튼 한 번 15°
@@ -24,6 +24,7 @@ export function sim4Cone(_spec: string, simplified?: string[]): HTMLElement {
     title: "광원뿔: 공간 둘과 시간 (SIM-4 3D)",
     W: 640,
     H: 460,
+    compact: { H: 356 },
     speed: { v0: 0.6, max: 0.95, presets: true },
     observer: { ground: "땅", train: "기차" },
     legend: ["ground", "train", "light"],
@@ -38,8 +39,6 @@ export function sim4Cone(_spec: string, simplified?: string[]): HTMLElement {
     draw,
     extra: (f) => [viewButtons(f), exampleButtons(f)],
   });
-  // 좁은 화면에서도 옆으로 밀지 않고 줄여 보인다: 옆으로 끄는 손짓은 돌리기에 쓴다
-  frame.root.classList.add("stacked");
   enableRotate(frame);
   enableKeys(frame);
   return frame.root;
@@ -58,7 +57,7 @@ function project(f: Frame, t: number, x: number, y: number): [number, number] {
   const across = x * Math.cos(yaw) + y * Math.sin(yaw);
   const depth = -x * Math.sin(yaw) + y * Math.cos(yaw);
   const up = t * Math.cos(pitch) + depth * Math.sin(pitch);
-  return [f.W / 2 + K * across, f.H / 2 - K * up];
+  return [f.W / 2 + K(f) * across, f.H / 2 - K(f) * up];
 }
 
 const pts = (f: Frame, list: [number, number, number][]): string =>
@@ -115,7 +114,7 @@ function plane(f: Frame, u: number, cls: "ground" | "train"): void {
 function timeAxis(f: Frame, u: number, cls: "ground" | "train", name: string): void {
   const [x1, y1] = project(f, -R, -u * R, 0);
   const [x2, y2] = project(f, R, u * R, 0);
-  f.svg.append(line(x1, y1, x2, y2, `stroke-${cls}`, 2.5), label(x2 + 6, y2 + 16, name, "small"));
+  f.svg.append(line(x1, y1, x2, y2, `stroke-${cls}`, 2.5), put(f, x2 + 6, y2 + 16, name, "small", "start"));
 }
 
 function axes(f: Frame): void {
@@ -178,7 +177,7 @@ function readout(f: Frame): void {
     cell("지금 여기보다", `땅에서 ${ORDER(g.t)} · 기차에서 ${ORDER(tr.t)}`),
     cell("구역", ZONE(g)),
     cell("γ", fix(gamma(f.v), 3)),
-    h("span", { class: "muted" }, "그림을 끌어 돌려 보세요. 그림을 누른 뒤 화살표 키로 사건을 옆으로, PageUp·PageDown으로 위아래로 옮깁니다."),
+    h("span", { class: "muted" }, "그림을 끌어 돌려 보세요.", h("span", { class: "key-hint" }, " 그림을 누른 뒤 화살표 키로 사건을 옆으로, PageUp·PageDown으로 위아래로 옮깁니다.")),
   );
 }
 

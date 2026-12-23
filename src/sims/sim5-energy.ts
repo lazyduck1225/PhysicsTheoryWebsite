@@ -3,7 +3,7 @@
 import { energy, gammaMinusOne } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
 import { fix, plain } from "../ui/num";
-import { cell, type Frame, label, line, makeFrame, toggle } from "./frame";
+import { cell, type Frame, label, line, makeFrame, put, toggle } from "./frame";
 
 const C_MS = 299792458;
 const TNT_TON_J = 4.184e9; // TNT 1톤이 터질 때 나오는 에너지 (J)
@@ -17,6 +17,7 @@ export function sim5(spec: string, simplified?: string[]): HTMLElement {
     title: both ? "에너지 직각삼각형과 ½mv² 비교 (SIM-5)" : tri ? "에너지 직각삼각형 (SIM-5)" : "실제 운동 에너지와 ½mv² (SIM-5)",
     W: 640,
     H: 300,
+    compact: { H: both ? 500 : tri ? 290 : 230 },
     speed: { v0: tri && !bars ? 0.6 : 0.8 },
     simplified,
     opt: { massless: false },
@@ -27,11 +28,14 @@ export function sim5(spec: string, simplified?: string[]): HTMLElement {
       return `\\underbrace{(\\gamma - 1)\\,mc^2}_{\\text{실제}} = ${plain(gammaMinusOne(f.v), 3)}\\,mc^2 \\qquad \\underbrace{\\tfrac{1}{2}mv^2}_{\\text{학교 식}} = ${plain(0.5 * f.v * f.v, 3)}\\,mc^2`;
     },
     draw: (f) => {
-      if (both) {
-        drawTriangle(f, 0, 300);
-        drawBars(f, 330, 300);
-      } else if (tri) drawTriangle(f, 120, 400);
-      else drawBars(f, 60, 520);
+      if (both && f.compact) {
+        drawTriangle(f, 0, 340, 290);
+        drawBars(f, 14, 326, 270);
+      } else if (both) {
+        drawTriangle(f, 0, 300, f.H);
+        drawBars(f, 330, 300, 0);
+      } else if (tri) drawTriangle(f, f.compact ? 0 : 120, f.compact ? 340 : 400, f.H);
+      else drawBars(f, f.compact ? 14 : 60, f.compact ? 326 : 520, 0);
       const { E, pc } = energy(1, f.v);
       f.readout.replaceChildren(
         ...(tri && f.opt.massless
@@ -50,15 +54,16 @@ export function sim5(spec: string, simplified?: string[]): HTMLElement {
 }
 
 /** 밑변 mc² = 1, 높이 pc = γv, 빗변 E = γ. 칸이 넘치면 전체를 줄인다 */
-function drawTriangle(f: Frame, x0: number, w: number): void {
+function drawTriangle(f: Frame, x0: number, w: number, hh: number): void {
   const massless = !!f.opt.massless;
   const m = massless ? 0 : 1;
   const pc = massless ? 1 : energy(1, f.v).pc;
   const E = massless ? 1 : energy(1, f.v).E;
-  const room = f.H - 80;
-  const unit = Math.min((w - 120) / Math.max(m, 0.5), room / Math.max(pc, 0.5), 150);
-  const bx = x0 + 30;
-  const by = f.H - 40;
+  const room = hh - 80;
+  const unit = Math.min((w - 120) / Math.max(m, 0.5), room / Math.max(pc, 0.5), f.compact ? 120 : 150);
+  // 삼각형이 작아져도 왼쪽 "전체 E" 글자 자리가 남게 오른쪽으로 옮긴다
+  const bx = x0 + Math.max(30, 116 - (m * unit) / 2);
+  const by = hh - 40;
   const A = [bx, by];
   const B = [bx + m * unit, by];
   const C = [bx + m * unit, by - pc * unit];
@@ -70,28 +75,28 @@ function drawTriangle(f: Frame, x0: number, w: number): void {
     label(B[0] + 8, (B[1] + C[1]) / 2, `운동량 몫 pc = ${plain(pc, 3)}`, "small"),
     label((A[0] + C[0]) / 2 - 10, (A[1] + C[1]) / 2 - 8, `전체 E = ${plain(E, 3)}`, "small", "end"),
   );
-  if (!massless && pc * unit > room - 2) f.svg.append(label(x0 + 10, 16, "칸에 맞게 줄였습니다", "small"));
+  if (!massless && pc * unit > room - 2) f.svg.append(label(x0 + 10, 18, "칸에 맞게 줄였습니다", "small"));
 }
 
 /** 실제 운동 에너지 (γ − 1)mc² 와 ½mv² 막대 */
-function drawBars(f: Frame, x0: number, w: number): void {
+function drawBars(f: Frame, x0: number, w: number, y0: number): void {
   const real = gammaMinusOne(f.v);
   const school = 0.5 * f.v * f.v;
   const max = Math.max(real, school, 0.5);
-  const bw = (x: number) => (x / max) * (w - 40);
+  const bw = (x: number) => (x / max) * (w - 14);
   const rows: [string, number, string][] = [
     ["실제 운동 에너지", real, "fill-ground"],
     ["½mv² (학교 식)", school, "fill-muted"],
   ];
   rows.forEach(([name, val, cls], k) => {
-    const y = 70 + k * 90;
+    const y = y0 + (f.compact ? 44 : 70) + k * (f.compact ? 72 : 90);
     f.svg.append(
       label(x0, y - 10, `${name}: mc²의 ${plain(val, 3)}배`, "small"),
       s("rect", { x: x0, y, width: Math.max(1, bw(val)), height: 34, rx: 4, class: cls }),
     );
   });
   const ratio = school > 0 ? real / school : 1;
-  f.svg.append(label(x0, f.H - 30, f.v < 0.05 ? "느릴 때는 둘이 거의 같습니다" : `실제 값이 ½mv²의 ${fix(ratio, 2)}배`, "small"));
+  f.svg.append(label(x0, y0 + (f.compact ? 186 : 270), f.v < 0.05 ? "느릴 때는 둘이 거의 같습니다" : `실제 값이 ½mv²의 ${fix(ratio, 2)}배`, "small"));
 }
 
 /** 멈춘 물체: E = mc² (J, TNT 톤) */
@@ -100,6 +105,7 @@ function rest(simplified?: string[]): HTMLElement {
     title: "멈춘 물체에 들어 있는 에너지 (SIM-5)",
     W: 640,
     H: 180,
+    compact: { H: 252 },
     simplified,
     opt: { kg: 0.001 },
     formula: (f) => {
@@ -111,15 +117,18 @@ function rest(simplified?: string[]): HTMLElement {
       const E = m * C_MS * C_MS;
       const tons = E / TNT_TON_J;
       // 돌멩이 하나와 TNT 상자 (상자 하나 = 1천 톤)
-      f.svg.append(s("circle", { cx: 60, cy: 90, r: m === 1 ? 26 : 12, class: "fill-muted" }), label(60, 140, m === 1 ? "1 kg" : "1 g", "small", "middle"));
+      const [cx, x0, cols] = f.compact ? [38, 86, 10] : [60, 130, 20];
+      f.svg.append(s("circle", { cx, cy: 90, r: m === 1 ? 26 : 12, class: "fill-muted" }), label(cx, 140, m === 1 ? "1 kg" : "1 g", "small", "middle"));
       const boxes = Math.round(tons / 1000);
       const shown = Math.min(boxes, 60);
       for (let k = 0; k < shown; k++) {
-        const col = k % 20;
-        const row = Math.floor(k / 20);
-        f.svg.append(s("rect", { x: 130 + col * 24, y: 40 + row * 30, width: 18, height: 20, rx: 2, class: "fill-train", opacity: 0.85 }));
+        const col = k % cols;
+        const row = Math.floor(k / cols);
+        f.svg.append(s("rect", { x: x0 + col * 24, y: (f.compact ? 16 : 30) + row * 30, width: 18, height: 20, rx: 2, class: "fill-train", opacity: 0.85 }));
       }
-      f.svg.append(label(130, 150, boxes > shown ? `상자 하나 = TNT 1천 톤 (${shown}개만 그렸습니다, 실제 ${korean(boxes)}개)` : "상자 하나 = TNT 1천 톤", "small"));
+      const foot = f.compact ? 214 : 146;
+      f.svg.append(put(f, f.compact ? 14 : x0, foot, "상자 하나 = TNT 1천 톤", "small", "start"));
+      if (boxes > shown) f.svg.append(put(f, f.compact ? 14 : x0, foot + 20, `${shown}개만 그렸습니다. 실제로는 ${korean(boxes)}개입니다.`, "small", "start"));
       f.readout.replaceChildren(cell("질량", m === 1 ? "1 kg" : "1 g"), cell("에너지", `약 ${korean(E)} J`), cell("TNT로 치면", `약 ${korean(tons)} 톤`));
     },
     extra: (f) => {

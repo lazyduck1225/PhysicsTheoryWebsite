@@ -42,6 +42,9 @@ export function set(el: Element, attrs: Record<string, string | number>): void {
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
 }
 
+/** 좁은 화면 기준 (R-6 C-09·C-29): style.css의 40rem 미디어 쿼리와 같다 */
+export const NARROW = "(max-width: 40rem)";
+
 export const reducedMotion = (): boolean => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 /** 배포 주소(base)를 붙인 내부 링크 */

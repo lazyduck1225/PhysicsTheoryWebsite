@@ -3,10 +3,9 @@
 import { gamma, interval, lorentz, lorentzInverse } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
 import { fix } from "../ui/num";
-import { cell, type Frame, label, line, makeFrame, slider } from "./frame";
+import { cell, type Frame, label, line, makeFrame, put, scenePoint, slider } from "./frame";
 import { sim4Cone } from "./sim4-cone";
 
-const XR = 12; // x: −12 ~ 12 광년
 const TR = 13; // t: 0 ~ 13 년
 
 export function sim4(spec: string, simplified?: string[]): HTMLElement {
@@ -19,7 +18,8 @@ export function sim4(spec: string, simplified?: string[]): HTMLElement {
   const frame = makeFrame({
     title: mini ? "번개 두 개, 누구에게 동시일까 (SIM-4 축소판)" : "시공간 다이어그램 (SIM-4)",
     W: 640,
-    H: 420,
+    H: 372,
+    compact: { H: 256 },
     speed: { v0: 0.6, max: 0.95, presets: true },
     observer: { ground: "땅", train: "기차" },
     legend: ["ground", "train", "light"],
@@ -44,17 +44,21 @@ export function sim4(spec: string, simplified?: string[]): HTMLElement {
   return frame.root;
 }
 
-/** 화면 좌표 */
-const X = (f: Frame, x: number) => f.W / 2 + (x / XR) * (f.W / 2 - 20);
-const T = (f: Frame, t: number) => f.H - 30 - (t / TR) * (f.H - 50);
+/** 화면 좌표. 1년과 1광년이 같은 크기라 빛이 정확히 45°다 (R-6 DS-42, R-5 FR-S-17) */
+const U = (f: Frame) => (f.H - 34) / TR;
+const X = (f: Frame, x: number) => f.W / 2 + x * U(f);
+const T = (f: Frame, t: number) => f.H - 20 - t * U(f);
+/** 화면에 들어오는 위치의 끝 (광년) */
+const reach = (f: Frame) => Math.floor((f.W / 2 - 6) / U(f));
 
 function axes(f: Frame): void {
-  for (let x = -XR; x <= XR; x += 2) f.svg.append(line(X(f, x), T(f, 0), X(f, x), T(f, TR), "stroke-line", 0.5));
+  const XR = reach(f);
+  for (let x = -XR + (XR % 2); x <= XR; x += 2) f.svg.append(line(X(f, x), T(f, 0), X(f, x), T(f, TR), "stroke-line", 0.5));
   for (let t = 0; t <= TR; t += 2) f.svg.append(line(X(f, -XR), T(f, t), X(f, XR), T(f, t), "stroke-line", 0.5));
   f.svg.append(
     line(X(f, -XR), T(f, 0), X(f, XR), T(f, 0), "stroke-muted", 1.5),
     line(X(f, 0), T(f, 0), X(f, 0), T(f, TR), "stroke-muted", 1.5),
-    label(X(f, XR) - 4, T(f, 0) - 6, "위치 (광년)", "small", "end"),
+    label(X(f, XR) - 4, T(f, 0) + 15, "위치 (광년)", "small", "end"),
     label(X(f, 0) + 6, T(f, TR) + 12, "시간 (년)", "small"),
     // 빛: 45°
     line(X(f, 0), T(f, 0), X(f, TR), T(f, TR), "stroke-light", 2),
@@ -67,10 +71,11 @@ const view = (f: Frame, t: number, x: number) => (f.observer === "ground" ? { t,
 
 /** 다른 사람의 길과 '같은 순간' 선 */
 function otherFrame(f: Frame, through?: { t: number; x: number }): void {
+  const XR = reach(f);
   const u = f.observer === "ground" ? f.v : -f.v; // 다른 사람이 보는 사람에 대해 움직이는 속도
   const cls = f.observer === "ground" ? "stroke-train" : "stroke-ground";
   f.svg.append(line(X(f, 0), T(f, 0), X(f, u * TR), T(f, TR), cls, 3));
-  f.svg.append(label(X(f, u * TR), T(f, TR) + 14, f.observer === "ground" ? "기차의 길" : "땅에 선 사람의 길", "small", "middle"));
+  f.svg.append(put(f, X(f, u * TR * 0.42) + (u > 0 === Math.abs(u) > 0.45 ? -8 : 8), T(f, TR * 0.42), f.observer === "ground" ? "기차의 길" : "땅의 길", "small", u > 0 === Math.abs(u) > 0.45 ? "end" : "start"));
   if (through) {
     // 다른 사람의 '같은 순간' 선: 기울기 u (t = t0 + u(x − x0))
     const t1 = through.t + u * (-XR - through.x);
@@ -80,10 +85,11 @@ function otherFrame(f: Frame, through?: { t: number; x: number }): void {
 }
 
 function dot(f: Frame, t: number, x: number, name: string): void {
-  f.svg.append(s("circle", { cx: X(f, x), cy: T(f, t), r: 7, class: "fill-accent" }), label(X(f, x) + 10, T(f, t) - 8, name));
+  f.svg.append(s("circle", { cx: X(f, x), cy: T(f, t), r: 7, class: "fill-accent" }), put(f, X(f, x), T(f, t) - 20, name, ""));
 }
 
 function drawLightning(f: Frame): void {
+  const XR = reach(f);
   axes(f);
   const d = Number(f.opt.d);
   const ground = [
@@ -115,6 +121,7 @@ function distanceSlider(f: Frame): HTMLElement {
 }
 
 function drawEvent(f: Frame, fixedInterval: boolean): void {
+  const XR = reach(f);
   axes(f);
   const t = Number(f.opt.et);
   const x = Number(f.opt.ex);
@@ -129,7 +136,7 @@ function drawEvent(f: Frame, fixedInterval: boolean): void {
     cell("기차가 잰 (시각, 위치)", `(${fix(tr.t, 2)}년, ${fix(tr.x, 2)}광년)`),
   );
   if (fixedInterval) f.readout.append(cell("시간² − 거리² (누가 재도)", fix(interval(t, x), 2)));
-  f.readout.append(h("span", { class: "muted" }, "그림을 눌러 사건을 옮겨 보세요. 화살표 키도 됩니다."));
+  f.readout.append(h("span", { class: "muted" }, "그림을 눌러 사건을 옮겨 보세요.", h("span", { class: "key-hint" }, " 화살표 키도 됩니다.")));
 }
 
 /** 그림을 누르거나 화살표 키로 사건을 옮긴다 (FR-S-08) */
@@ -142,11 +149,9 @@ function enablePicking(f: Frame): void {
     f.redraw();
   };
   f.svg.addEventListener("click", (e) => {
-    const r = f.svg.getBoundingClientRect();
-    const sx = ((e.clientX - r.left) / r.width) * f.W;
-    const sy = ((e.clientY - r.top) / r.height) * f.H;
-    const xv = ((sx - f.W / 2) / (f.W / 2 - 20)) * XR;
-    const tv = ((f.H - 30 - sy) / (f.H - 50)) * TR;
+    const [sx, sy] = scenePoint(f, e);
+    const xv = (sx - f.W / 2) / U(f);
+    const tv = (f.H - 20 - sy) / U(f);
     setFromView(Math.round(tv * 2) / 2, Math.round(xv * 2) / 2);
   });
   f.svg.addEventListener("keydown", (e) => {

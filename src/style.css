@@ -260,9 +260,10 @@ h3 { font-size: clamp(1.1875rem, 2vw, 1.4375rem); line-height: 1.3; margin: 2rem
 
 /* ── 버튼 ── */
 /* 버튼 (C-16 0.17): 직각 + 먹 테두리, 그림자 없음. 올리면 라임, 누르면 한 단계 짙게 */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 1.25rem; border-radius: 0; border: 1px solid var(--ink); background: var(--surface); cursor: pointer; text-decoration: none; color: var(--ink); font-size: .9375rem; font-weight: 600; line-height: 1.4; transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease); }
-.btn:hover { background: var(--accent-soft); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 1.25rem; border-radius: 0; border: 1px solid var(--ink); background: var(--surface); cursor: pointer; text-decoration: none; color: var(--ink); font-size: .9375rem; font-weight: 600; line-height: 1.4; transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
+@media (hover: hover) { .btn:hover { background: var(--accent-soft); } }
 .btn:active { background: var(--lime); }
+@media (prefers-reduced-motion: no-preference) { .btn:active:not(:disabled) { transform: scale(.97); } }
 /* 주 버튼 (R-6 C-16 0.22): 라임 면 + 먹 글자·테두리, 올림은 뒤집어 먹 면 + 라임 글자 */
 .btn.primary { background: var(--lime); border-color: var(--ink); color: var(--lime-ink); }
 .btn.primary:hover, .btn.primary:active { background: var(--ink); border-color: var(--ink); color: var(--lime); }
@@ -395,24 +396,29 @@ details[open] > summary::before { transform: rotate(90deg); }
 .stage input[type="range"] { --track: var(--s-line); --thumb-edge: var(--s-action); }
 /* 격자는 장면 그림에만 (R-6 C-09 0.18): 수식 칸 KaTeX가 √를 svg로 그리므로 .sim svg 전체에 칠하면 √가 검은 칸이 된다 */
 .sim .scene svg { display: block; width: 100%; height: auto; background-color: var(--stage); background-image: linear-gradient(var(--s-grid) 1px, transparent 1px), linear-gradient(90deg, var(--s-grid) 1px, transparent 1px); background-size: 24px 24px; }
-.sim .scene { overflow-x: auto; }
-.sim .scene-hint { display: none; margin: .25rem 0 0; font-size: .8rem; color: var(--muted); }
+/* 글자 둘레에 무대 색 테: 선 위에 놓여도 읽힌다 */
+.sim .scene svg text { font-size: 14px; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; stroke-linejoin: round; }
+.sim .scene svg text.small { font-size: 12.5px; }
+.sim .ghost { opacity: .4; }
+.sim .scene-hint, .sim .scene-note { margin: .5rem 0 0; font-size: .8125rem; line-height: 1.6; color: var(--muted); }
+.sim .scene-hint + .scene-note { margin-top: .15rem; }
+@media (hover: none) { .key-hint { display: none; } }
+/* 장면에서 잡는 손잡이 (R-5 FR-S-16) */
+.grab-ring { fill: transparent; stroke: var(--s-action); stroke-width: 1.5; opacity: .7; }
+.scene svg.can-grab { cursor: grab; }
+.scene svg.grabbing { cursor: grabbing; }
+.scene svg.can-grab .grab-ring, .scene svg.grabbing .grab-ring { opacity: 1; stroke-width: 2.5; }
 @media (max-width: 40rem) {
   .sim { padding: 1rem 1rem .75rem; }
   .stage { margin: .75rem -1rem 0; padding: .75rem 1rem 1rem; }
-  .sim .scene svg { min-width: 540px; }
-  .sim .scene-hint { display: block; }
-  .sim.stacked .scene svg { min-width: 0; }
-  .sim.stacked .scene-hint { display: none; }
-  .sim svg text { font-size: 14px; }
-  .sim svg text.small { font-size: 12px; }
+  .sim .scene { margin: 0 -1rem; }
 }
 /* 판독기: 고정폭 숫자, 값은 크게 (C-09, DS-23) */
 .sim .readout { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-size: .875rem; margin: .75rem 0 .5rem; color: var(--muted); }
 .sim .readout b { color: var(--ink); font-weight: 500; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
 .sim .controls { display: grid; gap: .35rem; margin-top: .5rem; }
 .sim .v-label { display: flex; justify-content: space-between; font-size: .875rem; font-variant-numeric: tabular-nums; }
-.sim .limit { color: var(--s-moving); font-size: .85rem; min-height: 1.2em; }
+.sim .limit { color: var(--s-moving); font-size: .85rem; }
 .sim .simplified { font-size: .85rem; color: var(--muted); margin: .5rem 0 0; padding-left: 1.1rem; }
 .sim .placeholder { padding: 1rem; text-align: center; color: var(--muted); background: var(--sunken); border-radius: var(--radius-sm); }
 .sim .legend { display: flex; flex-wrap: wrap; gap: .75rem; font-size: .8125rem; color: var(--muted); margin-top: .5rem; }
@@ -423,6 +429,8 @@ details[open] > summary::before { transform: rotate(90deg); }
 .sim .legend .light::before { border-top-style: dashed; }
 .stage .btn { background: transparent; color: var(--s-action); border-color: var(--s-action); }
 .stage .btn:hover { background: color-mix(in srgb, var(--s-action) 14%, transparent); }
+.stage .btn.primary { background: var(--s-action); border-color: var(--s-action); color: var(--stage); }
+.stage .btn.primary:hover { background: color-mix(in srgb, var(--s-action) 85%, var(--s-text)); }
 .stage .btn[aria-pressed="true"] { background: var(--s-text); border-color: var(--s-text); color: var(--stage); }
 /* 세그먼트 (C-11) */
 .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; justify-self: start; padding: 3px; border: 1px solid var(--control); border-radius: 0; }
@@ -614,6 +622,7 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .hero-stage { margin: 0; padding: 1rem 1.25rem 1.25rem; }
 .hero-stage-head { display: flex; justify-content: space-between; align-items: center; font-size: .8125rem; color: var(--muted); }
 .hero-stage > svg { display: block; width: 100%; height: auto; margin: .25rem 0 .75rem; background-image: linear-gradient(var(--s-grid) 1px, transparent 1px), linear-gradient(90deg, var(--s-grid) 1px, transparent 1px); background-size: 24px 24px; }
+.hero-stage > svg text { font-size: 14px; }
 .hero-stage .ghost { opacity: .45; stroke-dasharray: 4 4; }
 .hero-readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1rem; }
 .hero-readout dt { font-size: .75rem; color: var(--muted); line-height: 1.4; }

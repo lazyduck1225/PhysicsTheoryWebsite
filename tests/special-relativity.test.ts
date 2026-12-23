@@ -10,6 +10,7 @@ import {
   gammaMinusOne,
   interval,
   interval3,
+  lightClock,
   lorentz,
   lorentz3,
   lorentzInverse,
@@ -205,6 +206,28 @@ describe("광원뿔 (SIM-4 3D)", () => {
     for (const v of [0.3, 0.6, 0.8]) {
       expect(lorentz3({ t: 7, x: 7 * v, y: 2 }, v).x).toBeCloseTo(0, TOL);
       expect(lorentz3({ t: 4 * v, x: 4, y: -3 }, v).t).toBeCloseTo(0, TOL);
+    }
+  });
+});
+
+describe("빛시계 (R-4 SR-S-55)", () => {
+  it("0.6c, 땅의 10초: 비스듬히 10칸, 옆으로 6칸, 곧게 8칸", () => {
+    const c = lightClock(0.6, 10, 4);
+    expect(c.path).toBeCloseTo(10, TOL);
+    expect(c.run).toBeCloseTo(6, TOL);
+    expect(c.own).toBeCloseTo(8, TOL);
+    expect(c.height).toBeCloseTo(0, TOL); // 거울 사이 4칸을 한 번 오갔다
+  });
+  it("어느 속도에서나 비스듬한 길 = ct, 비스듬한 길 ÷ 곧은 길 = γ, 빛은 거울 사이를 벗어나지 않는다", () => {
+    const r = seeded(55);
+    for (let k = 0; k < 200; k++) {
+      const v = r() * 0.99;
+      const t = 0.1 + r() * 10;
+      const c = lightClock(v, t, 4);
+      expect(c.path).toBeCloseTo(t, TOL);
+      expect(c.path / c.own).toBeCloseTo(gamma(v), TOL);
+      expect(c.height).toBeGreaterThanOrEqual(0);
+      expect(c.height).toBeLessThanOrEqual(4);
     }
   });
 });

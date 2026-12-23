@@ -3,7 +3,7 @@
 import { gamma } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
 import { fix } from "../ui/num";
-import { cell, type Frame, label, line, makeFrame, toggle } from "./frame";
+import { cell, type Frame, label, line, makeFrame, put, toggle } from "./frame";
 
 const TRAIN = 100;
 const TUNNEL = 80;
@@ -13,10 +13,19 @@ export function sim3(spec: string, simplified?: string[]): HTMLElement {
   return makeFrame({
     title: trainOnly ? "달리는 기차의 길이 재기 (SIM-3)" : "기차와 터널 (SIM-3)",
     W: 640,
-    H: 200,
+    H: 190,
+    compact: { H: 190 },
     speed: { v0: 0.6 },
     observer: trainOnly ? undefined : { ground: "땅", train: "승객" },
-    play: { rate: 1, tMax: 6 },
+    play: { rate: 1, tMax: 6, start: ((112 + 80 - 105) / 185) * 6 },
+    grab: {
+      at: (f) => {
+        const p = trainOnly ? onlyPlace(f) : tunnelPlace(f);
+        return [PX(f) * p.handle, 122];
+      },
+      to: (f, x) => f.toT((trainOnly ? onlyPlace(f) : tunnelPlace(f)).time(x / PX(f))),
+      hint: trainOnly ? "기차를 옆으로 끌어 보세요." : "움직이는 쪽을 옆으로 끌면 장면이 앞뒤로 움직입니다.",
+    },
     legend: trainOnly ? ["train"] : ["ground", "train"],
     legendNames: { ground: "터널 (땅에 멈춰 있습니다)", train: "기차" },
     simplified,
@@ -32,58 +41,75 @@ export function sim3(spec: string, simplified?: string[]): HTMLElement {
   }).root;
 }
 
-const PX = 2; // 1 m = 2 px
+const PX = (f: Frame) => (f.compact ? 1.1 : 2); // 1 m의 화면 크기. 장면 폭은 약 310~320 m
+const T = 6;
+const factor = (f: Frame) => (f.opt.off ? 1 : gamma(f.v));
 
+/** 장면의 자리는 모두 m. handle = 끄는 손잡이의 자리, time = 손잡이 자리 → 장면 시각 */
+function onlyPlace(f: Frame): { rear: number; len: number; handle: number; time: (m: number) => number } {
+  const len = TRAIN / factor(f);
+  const RUN = 180;
+  const rear = 14 + (f.t / T) * RUN;
+  return { rear, len, handle: rear + len / 2, time: (m) => ((m - len / 2 - 14) / RUN) * T };
+}
+
+function tunnelPlace(f: Frame): { front: number; trainLen: number; entrance: number; tunnelLen: number; handle: number; time: (m: number) => number } {
+  const g = factor(f);
+  if (f.observer === "ground") {
+    // 터널이 멈춰 있고 기차가 지나간다: 앞끝 105 m → 290 m
+    const [a, b] = [105, 290];
+    const front = a + (f.t / T) * (b - a);
+    const trainLen = TRAIN / g;
+    return { front, trainLen, entrance: 112, tunnelLen: TUNNEL, handle: front - trainLen / 2, time: (m) => ((m + trainLen / 2 - a) / (b - a)) * T };
+  }
+  // 기차가 멈춰 있고 터널이 다가온다: 입구 205 m → 12 m
+  const [a, b] = [205, 12];
+  const entrance = a + (f.t / T) * (b - a);
+  const tunnelLen = TUNNEL / g;
+  return { front: 200, trainLen: TRAIN, entrance, tunnelLen, handle: entrance + tunnelLen / 2, time: (m) => ((m - tunnelLen / 2 - a) / (b - a)) * T };
+}
+
+/** 앞코까지가 기차 길이다: 앞코 끝 = front */
 function drawTrain(f: Frame, front: number, len: number, y: number): void {
+  const k = PX(f);
+  const [x1, x2] = [(front - len) * k, front * k];
+  const nose = Math.min(12, (x2 - x1) / 3);
   f.svg.append(
-    s("rect", { x: front - len * PX, y, width: len * PX, height: 34, rx: 6, class: "fill-train", opacity: 0.85 }),
-    s("polygon", { points: `${front},${y} ${front + 12},${y + 17} ${front},${y + 34}`, class: "fill-train" }),
-    label(front - (len * PX) / 2, y + 22, `기차 ${fix(len, 1)} m`, "", "middle"),
+    s("path", { d: `M${x1 + 4},${y} H${x2 - nose} L${x2},${y + 17} L${x2 - nose},${y + 34} H${x1 + 4} Q${x1},${y + 34} ${x1},${y + 30} V${y + 4} Q${x1},${y} ${x1 + 4},${y}Z`, class: "fill-train", opacity: 0.9 }),
   );
 }
 
 function drawTrainOnly(f: Frame): void {
-  const g = f.opt.off ? 1 : gamma(f.v);
-  const len = TRAIN / g;
-  const front = 140 + len * PX + f.t * 40;
-  f.svg.append(line(20, 150, 620, 150, "stroke-ink", 2));
-  drawTrain(f, front, len, 100);
+  const { rear, len } = onlyPlace(f);
+  const k = PX(f);
+  const front = rear + len;
+  f.svg.append(line(6, 150, f.W - 6, 150, "stroke-ink", 2));
+  drawTrain(f, front, len, 105);
   // 같은 순간 표시한 두 끝
-  for (const x of [front - len * PX, front]) f.svg.append(line(x, 60, x, 160, "stroke-ground", 1.5));
-  f.svg.append(label((2 * front - len * PX) / 2, 52, `같은 순간 표시한 두 끝 사이 ${fix(len, 1)} m`, "small", "middle"));
-  f.readout.replaceChildren(cell("γ", fix(g, 3)), cell("멈춰 있을 때", "100 m"), cell("땅에서 재면", `${fix(len, 1)} m`));
+  for (const x of [rear * k, front * k]) f.svg.append(line(x, 64, x, 160, "stroke-ground", 1.5));
+  f.svg.append(line(rear * k, 72, front * k, 72, "stroke-ground", 1.5), put(f, ((rear + front) / 2) * k, 52, `같은 순간 표시한 두 끝 사이 ${fix(len, 1)} m`));
+  f.readout.replaceChildren(cell("γ", fix(factor(f), 3)), cell("멈춰 있을 때", "100 m"), cell("땅에서 재면", `${fix(len, 1)} m`));
 }
 
 function drawTunnel(f: Frame): void {
-  const g = f.opt.off ? 1 : gamma(f.v);
+  const { front, trainLen, entrance, tunnelLen } = tunnelPlace(f);
+  const k = PX(f);
   const groundView = f.observer === "ground";
-  const trainLen = groundView ? TRAIN / g : TRAIN;
-  const tunnelLen = groundView ? TUNNEL : TUNNEL / g;
-  const shift = f.t * 50; // 장면 이동 (px)
   const roadY = 150;
-  f.svg.append(line(10, roadY, 630, roadY, "stroke-ink", 2));
-
-  let entrance: number;
-  let front: number;
-  if (groundView) {
-    entrance = 260;
-    front = 60 + shift;
-  } else {
-    front = 380;
-    entrance = 640 - shift;
-  }
-  const exit = entrance + tunnelLen * PX;
+  const exit = entrance + tunnelLen;
   f.svg.append(
-    s("rect", { x: entrance, y: 70, width: tunnelLen * PX, height: 80, fill: "none", class: "stroke-ground", "stroke-width": 4 }),
-    label(entrance + (tunnelLen * PX) / 2, 62, `터널 ${fix(tunnelLen, 1)} m`, "", "middle"),
-    label(entrance, 166, "입구", "small", "middle"),
-    label(exit, 166, "출구", "small", "middle"),
+    line(6, roadY, f.W - 6, roadY, "stroke-ink", 2),
+    s("rect", { x: entrance * k, y: 70, width: tunnelLen * k, height: 80, fill: "none", class: "stroke-ground", "stroke-width": 4 }),
+    put(f, (entrance + tunnelLen / 2) * k, 58, `터널 ${fix(tunnelLen, 1)} m`, ""),
+    label(entrance * k, 168, "입구", "small", "middle"),
+    label(exit * k, 168, "출구", "small", "middle"),
   );
   drawTrain(f, front, trainLen, 105);
+  f.svg.append(put(f, (front - trainLen / 2) * k, 22, `기차 ${fix(trainLen, 1)} m`, ""), line((front - trainLen) * k, 32, front * k, 32, "stroke-train", 2));
 
   // 두 일의 순서: 앞끝이 출구에 닿는다 / 뒤끝이 입구를 지난다
   const order = trainLen > tunnelLen + 1e-9 ? "앞끝이 먼저 출구에 닿습니다. 다 들어가지 않습니다." : Math.abs(trainLen - tunnelLen) < 1e-9 ? "두 일이 동시입니다. 딱 한 순간 꽉 찹니다." : "뒤끝이 먼저 들어옵니다. 여유 있게 들어갑니다.";
-  const inside = front <= exit + 0.5 && front - trainLen * PX >= entrance - 0.5;
+  const inside = front <= exit + 0.3 && front - trainLen >= entrance - 0.3;
   f.readout.replaceChildren(
     cell("기준", groundView ? "땅" : "승객"),
     cell("기차", `${fix(trainLen, 1)} m`),

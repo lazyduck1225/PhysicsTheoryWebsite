@@ -4,17 +4,17 @@
 // 판독기(R-4 FIG-05 0.10, R-5 FR-X-11 0.20): 빛이 거울 사이를 한 번 건너는 것(8칸)을 시계의 1초로 친다.
 // 땅의 시계 초 = 땅의 시간 ÷ 8, 기차의 시계 초 = 땅의 시계 초 ÷ γ. 재생하는 동안 쌓이고 속도를 바꾸면 0부터.
 import { gamma } from "../physics/special-relativity";
-import { h, reducedMotion, s } from "../ui/dom";
+import { h, NARROW, reducedMotion, s } from "../ui/dom";
 import { getV, onV, setV, V_MAX } from "../ui/speed";
 
-const W = 560;
-const H = 300;
 const UNITS = 8; // 기차 안에서 빛이 가는 길 (칸)
 const RATE = 5; // 땅의 시간으로 1초에 5칸
 const HOLD = 1.2; // 한 번 끝나고 멈춰 있는 시간(초)
 
 export function heroClock(): HTMLElement {
-  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "움직이는 빛시계" });
+  const mq = window.matchMedia?.(NARROW);
+  let narrow = false;
+  const svg = s("svg", { role: "img", "aria-label": "움직이는 빛시계" });
   const vals = { ground: h("b", {}), train: h("b", {}), ratio: h("b", {}) };
   const readout = h(
     "dl",
@@ -48,11 +48,11 @@ export function heroClock(): HTMLElement {
     const g = gamma(v);
     const T = UNITS * g; // 땅에서 잰 시간 = 빛의 비스듬한 길
     const side = T * v; // 기차가 옆으로 간 거리
-    const k = Math.min(24, 360 / Math.max(1, side)); // 한 칸의 픽셀. 비스듬한 길이 무대에 들어오게 같은 배율로 줄인다
+    const k = Math.min(24, (narrow ? 216 : 360) / Math.max(1, side)); // 한 칸의 픽셀. 비스듬한 길이 무대에 들어오게 같은 배율로 줄인다
     const bottom = 250;
     const top = bottom - UNITS * k;
-    const gx = 56; // 땅의 시계
-    const x0 = 150; // 기차 시계 출발
+    const gx = narrow ? 40 : 56; // 땅의 시계
+    const x0 = narrow ? 104 : 150; // 기차 시계 출발
     const tt = Math.min(t, T);
     const p = tt / T;
     const tx = x0 + side * k * p;
@@ -117,8 +117,15 @@ export function heroClock(): HTMLElement {
     draw();
   });
 
+  // 좁은 화면은 폭 340으로 따로 그린다 (R-6 C-09 0.30)
+  const size = () => {
+    narrow = mq?.matches ?? false;
+    svg.setAttribute("viewBox", narrow ? "0 0 340 290" : "0 0 560 300");
+    draw();
+  };
+  mq?.addEventListener("change", size);
   pauseBtn.replaceChildren(icon(false));
-  draw();
+  size();
   if (playing) setPlaying(true);
 
   return h(
