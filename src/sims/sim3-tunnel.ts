@@ -4,7 +4,7 @@ import { gamma } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
 import { fix } from "../ui/num";
 import { cell, type Frame, label, line, makeFrame, put, toggle } from "./frame";
-import { type Hole, trainNow, trainPast } from "./strobe";
+import { type Hole, trainNow } from "./strobe";
 
 const TRAIN = 100;
 const TUNNEL = 80;
@@ -70,25 +70,21 @@ function tunnelPlace(f: Frame): { front: number; trainLen: number; entrance: num
   return { front: 200, trainLen: TRAIN, entrance, tunnelLen, handle: entrance + tunnelLen / 2, time: (m) => ((m - tunnelLen / 2 - a) / (b - a)) * T };
 }
 
-/** 앞코까지가 기차 길이다: 앞코 끝 = front. 창문과 앞코도 같은 비율로 짧아진다. past = 지난 자리의 앞코 끝들 (R-6 DS-46) */
-function drawTrain(f: Frame, front: number, len: number, past: number[] = []): void {
+/** 앞코까지가 기차 길이다: 앞코 끝 = front. 창문과 앞코도 같은 비율로 짧아진다. 길이를 재는 장면이라 지난 자리는 남기지 않는다: 겹치면 늘어나 보인다 (R-6 DS-46 0.37) */
+function drawTrain(f: Frame, front: number, len: number): void {
   const k = PX(f);
   const [y1, y2] = [96, 148];
-  for (const p of past) f.svg.append(trainPast((p - len) * k, p * k, y1, y2, (front - p) / 185, TRAIN * k));
   const x = (r: number) => (front - len + len * r) * k;
   const holes: Hole[] = [0.07, 0.24, 0.41, 0.58].map((r) => ({ x: x(r), y: y1 + 12, w: len * 0.11 * k, h: 16 }));
   f.svg.append(trainNow((front - len) * k, front * k, y1, y2, holes, TRAIN * k));
 }
-
-/** 재생 시작부터 지금까지 같은 간격(장면 시간 1)으로 찍은 시각들 */
-const shots = (f: Frame): number[] => Array.from({ length: Math.max(0, Math.ceil(f.t - 0.15)) }, (_, k) => k);
 
 function drawTrainOnly(f: Frame): void {
   const { rear, len } = onlyPlace(f);
   const k = PX(f);
   const front = rear + len;
   f.svg.append(line(6, 150, f.W - 6, 150, "stroke-ink", 2));
-  drawTrain(f, front, len, shots(f).map((t) => 14 + (t / T) * 180 + len));
+  drawTrain(f, front, len);
   // 같은 순간 표시한 두 끝
   for (const x of [rear * k, front * k]) f.svg.append(line(x, 64, x, 160, "stroke-ground", 1.5));
   f.svg.append(line(rear * k, 72, front * k, 72, "stroke-ground", 1.5), put(f, ((rear + front) / 2) * k, 52, `같은 순간 표시한 두 끝 사이 ${fix(len, 1)} m`));
@@ -103,14 +99,12 @@ function drawTunnel(f: Frame): void {
   const exit = entrance + tunnelLen;
   f.svg.append(
     line(6, roadY, f.W - 6, roadY, "stroke-ink", 2),
-    // 승객이 재면 움직이는 쪽은 터널이다
-    ...(groundView ? [] : shots(f).map((t) => s("rect", { x: (205 - (t / T) * 193) * k, y: 70, width: tunnelLen * k, height: 80, fill: "none", class: "stroke-ground", "stroke-width": 1.5, opacity: 0.2 + 0.3 * (t / Math.max(1, f.t)) }))),
     s("rect", { x: entrance * k, y: 70, width: tunnelLen * k, height: 80, fill: "none", class: "stroke-ground", "stroke-width": 4 }),
     put(f, (entrance + tunnelLen / 2) * k, 58, `터널 ${fix(tunnelLen, 1)} m`, ""),
     label(entrance * k, 168, "입구", "small", "middle"),
     label(exit * k, 168, "출구", "small", "middle"),
   );
-  drawTrain(f, front, trainLen, groundView ? shots(f).map((t) => 105 + (t / T) * 185) : []);
+  drawTrain(f, front, trainLen);
   f.svg.append(put(f, (front - trainLen / 2) * k, 22, `기차 ${fix(trainLen, 1)} m`, ""), line((front - trainLen) * k, 32, front * k, 32, "stroke-train", 2));
 
   // 두 일의 순서: 앞끝이 출구에 닿는다 / 뒤끝이 입구를 지난다

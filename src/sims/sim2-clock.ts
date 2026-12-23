@@ -4,7 +4,7 @@ import { dilate, gamma, lightClock } from "../physics/special-relativity";
 import { s } from "../ui/dom";
 import { fix, plain } from "../ui/num";
 import { cell, type Frame, type Observer, line, makeFrame, put } from "./frame";
-import { clockFrame, clockPast, lightNow, lightPast, tick, trainNow, trainPast } from "./strobe";
+import { CAR, clockCar, clockCarPast, clockFrame, clockPast, lightNow, lightPast, tick } from "./strobe";
 
 const C_MS = 299792458;
 
@@ -81,12 +81,13 @@ function draw(f: Frame): void {
     pts.push(`${x(f.v * until)},${Y(lightClock(f.v, until, MIRROR).height)}`);
     return pts.join(" ");
   };
+  f.svg.append(line(0, bottom + CAR, f.W, bottom + CAR, "stroke-line", 1));
   f.svg.append(s("polyline", { points: zigzag(T_END), fill: "none", class: "stroke-light ghost", "stroke-width": 1.5 }));
   if (f.t < T_END) {
-    f.svg.append(past(f, x(f.v * T_END), top, k, other, 0.6));
+    f.svg.append(...past(f, x(f.v * T_END), top, k, other, 0.6));
   }
   // 연속 사진: 보는 사람의 시계로 1초마다 찍힌 자리 (R-6 DS-46)
-  for (let t = 0; t <= f.t - 0.1; t++) f.svg.append(past(f, x(f.v * t), top, k, other, (f.t - t) / T_END), tick(x(f.v * t), bottom + 20));
+  for (let t = 0; t <= f.t - 0.1; t++) f.svg.append(...past(f, x(f.v * t), top, k, other, (f.t - t) / T_END), tick(x(f.v * t), bottom + CAR + 4));
   const cx = x(now.run);
   body(f, cx, top, k, other);
   f.svg.append(s("polyline", { points: zigzag(f.t), fill: "none", class: "stroke-light", "stroke-width": 1.5 }));
@@ -95,8 +96,8 @@ function draw(f: Frame): void {
   f.svg.append(
     lightNow(cx, Y(now.height)),
     put(f, cx, top - 24, `${name[other]} ${fix(now.own, 1)}초`, "", "middle"),
-    tick(cx, bottom + 20, true),
-    put(f, (x(0) + cx) / 2, bottom + 44, `옆으로 ${fix(now.run, 1)}칸`, "small", "middle"),
+    tick(cx, bottom + CAR + 4, true),
+    put(f, (x(0) + cx) / 2, bottom + CAR + 28, `옆으로 ${fix(now.run, 1)}칸`, "small", "middle"),
   );
 
   const ground = me === "ground" ? rest.own : now.own;
@@ -110,22 +111,23 @@ function draw(f: Frame): void {
   );
 }
 
-/** 시계 폭과 기차 반 길이. 길이 수축은 이 장면에 그리지 않는다 (3장 단순화한 점) */
-const size = (f: Frame) => (f.compact ? { w: 13, half: 25 } : { w: 18, half: 42 });
+/** 시계 폭과 시계를 실은 차의 반 길이. 길이 수축은 이 장면에 그리지 않는다 (3장 단순화한 점) */
+const size = (f: Frame) => (f.compact ? { w: 13, half: 24 } : { w: 18, half: 36 });
 
-/** 지금의 시계: 기차의 시계는 기차 창 안에, 땅의 시계는 기둥 사이에 */
+/** 지금의 시계: 기차의 시계는 낮은 차 위에 선다 */
 function body(f: Frame, x: number, top: number, k: number, who: "ground" | "train"): void {
   const { w, half } = size(f);
   const bottom = top + MIRROR * k;
-  if (who === "train") f.svg.append(trainNow(x - half, x + half, top - 16, bottom + 14, [{ x: x - w, y: top - 5, w: 2 * w, h: MIRROR * k + 10 }]));
-  f.svg.append(clockFrame(x, top, bottom, w, who, who === "ground"));
+  if (who === "train") f.svg.append(clockCar(x, half, bottom + CAR));
+  f.svg.append(clockFrame(x, top, bottom, w, who));
 }
 
 /** 지난 자리의 시계 */
-function past(f: Frame, x: number, top: number, k: number, who: "ground" | "train", age: number): SVGElement {
+function past(f: Frame, x: number, top: number, k: number, who: "ground" | "train", age: number): SVGElement[] {
   const { w, half } = size(f);
   const bottom = top + MIRROR * k;
-  return who === "train" ? trainPast(x - half, x + half, top - 16, bottom + 14, age) : clockPast(x, top, bottom, w, age);
+  const clock = clockPast(x, top, bottom, w, age, who);
+  return who === "train" ? [clockCarPast(x, half, bottom + CAR, age), clock] : [clock];
 }
 
 /** 3장 뮤온: 하늘 10 km에서 생겨 v로 내려온다. 땅에서 재면 수명이 γ배 */

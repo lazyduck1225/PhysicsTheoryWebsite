@@ -5,7 +5,7 @@
 // 땅의 시계 초 = 땅의 시간 ÷ 8, 기차의 시계 초 = 땅의 시계 초 ÷ γ. 재생하는 동안 쌓이고 속도를 바꾸면 0부터.
 import { gamma } from "../physics/special-relativity";
 import { h, NARROW, reducedMotion, s } from "../ui/dom";
-import { clockFrame, lightNow, lightPast, tick, trainNow, trainPast } from "../sims/strobe";
+import { CAR, clockCar, clockCarPast, clockFrame, clockPast, lightNow, lightPast, tick } from "../sims/strobe";
 import { getV, onV, setV, V_MAX } from "../ui/speed";
 
 const UNITS = 8; // 기차 안에서 빛이 가는 길 (칸)
@@ -51,15 +51,15 @@ export function heroClock(): HTMLElement {
     const T = UNITS * g; // 땅에서 잰 시간 = 빛의 비스듬한 길
     const side = T * v; // 기차가 옆으로 간 거리
     const k = Math.min(24, (narrow ? 196 : 356) / Math.max(1, side)); // 한 칸의 픽셀. 비스듬한 길이 무대에 들어오게 같은 배율로 줄인다
-    const bottom = 250;
+    const bottom = 246;
     const top = bottom - UNITS * k;
     const gx = narrow ? 40 : 56; // 땅의 시계
     const x0 = narrow ? 104 : 150; // 기차 시계 출발
     const tt = Math.min(t, T);
     const p = tt / T;
     const tx = x0 + side * k * p;
-    const body = narrow ? 32 : 46; // 기차 반 길이. 길이 수축은 이 장면에 그리지 않는다 (R-4 FIG-05)
-    const [roof, road] = [top - 16, bottom + 14];
+    const body = narrow ? 28 : 36; // 시계를 실은 차의 반 길이. 길이 수축은 이 장면에 그리지 않는다 (R-4 FIG-05)
+    const road = bottom + CAR;
     const X = (q: number) => x0 + q * v * k;
     const shots: number[] = [];
     for (let q = 0; q < tt - 0.2; q += SHOT) shots.push(q);
@@ -69,18 +69,18 @@ export function heroClock(): HTMLElement {
       clockFrame(gx, top, bottom, 18, "ground"),
       ...shots.map((q) => lightPast(gx, bottom - bounce(q) * (bottom - top))),
       lightNow(gx, bottom - bounce(tt) * (bottom - top)),
-      text(gx, bottom + 34, "땅의 시계", "small", "middle"),
+      text(gx, bottom + 46, "땅의 시계", "small", "middle"),
       // 기차 시계의 빛이 지나간 길 (땅에서 본 모습): 비스듬한 점선
       s("line", { x1: x0, y1: bottom, x2: x0 + side * k, y2: top, class: "stroke-light ghost", "stroke-width": 1.5 }),
       // 연속 사진: 지난 자리는 선, 지금만 꽉 찬 면
-      ...shots.map((q) => trainPast(X(q) - body, X(q) + body, roof, road, (tt - q) / T)),
-      trainNow(tx - body, tx + body, roof, road, [{ x: tx - 18, y: top - 5, w: 36, h: bottom - top + 10 }]),
-      clockFrame(tx, top, bottom, 18, "train", false),
+      ...shots.flatMap((q) => [clockCarPast(X(q), body, road, (tt - q) / T), clockPast(X(q), top, bottom, 18, (tt - q) / T, "train")]),
+      clockCar(tx, body, road),
+      clockFrame(tx, top, bottom, 18, "train"),
       ...shots.flatMap((q) => [lightPast(X(q), bottom - (bottom - top) * (q / T)), tick(X(q), road + 4)]),
       tick(tx, road + 4, true),
       lightNow(tx, bottom - (bottom - top) * p),
-      text(tx, roof - 8, "기차의 시계", "small", "middle"),
-      text(x0 + (side * k) / 2, bottom + 40, `옆으로 ${fix(side, 2)}칸`, "small", "middle"),
+      text(tx, top - 16, "기차의 시계", "small", "middle"),
+      text(x0 + (side * k) / 2, bottom + 46, `옆으로 ${fix(side, 2)}칸`, "small", "middle"),
     );
     // 멈춘 그림(줄이기 설정)은 빛이 한 번 건너간 끝 장면: 땅 γ초, 기차 1초
     const sec = clockSeconds(t === Infinity ? T : run, v);

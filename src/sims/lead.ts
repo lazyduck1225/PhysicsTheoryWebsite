@@ -4,7 +4,7 @@ import type { Chapter } from "../../content/types";
 import { add, contract, gammaMinusOne, lorentzInverse, proper } from "../physics/special-relativity";
 import { s } from "../ui/dom";
 import { type Frame, type FrameOpts, label, line, makeFrame, put } from "./frame";
-import { trainNow, trainPast, trainPath } from "./strobe";
+import { clockCar, clockCarPast, trainNow, trainPast, trainPath } from "./strobe";
 
 type Scene = Pick<FrameOpts, "compact" | "draw" | "grab" | "play"> & { H: number; who: string; v0: number; max: number };
 
@@ -105,7 +105,7 @@ const clocks: Scene = {
   max: 0.99,
   play: { rate: 2, tMax: SEC, start: SEC },
   grab: {
-    at: (f) => [X3(f, f.v, SEC), 222],
+    at: (f) => [X3(f, f.v, SEC), 216],
     to: (f, x) => f.toV((x - X3(f, 0, SEC)) / (X3(f, 1, SEC) - X3(f, 0, SEC))),
     hint: "기차를 옆으로 끌면 속도가 바뀝니다.",
   },
@@ -117,45 +117,48 @@ const clocks: Scene = {
     dial(f, X3(f, 0, 0), 74, 46, f.t, "ground");
     f.svg.append(put(f, X3(f, 0, 0) + 60, 70, "땅의 시계", "", "start"));
     // 연속 사진 (R-6 DS-46): 땅의 시계로 2초마다 찍힌 자리. 길이 수축은 그리지 않는다 (R-4 FIG-09)
-    const car = (cx: number) => [cx - 56, cx + 62, 170, road] as const;
-    if (f.t < SEC) f.svg.append(trainPast(...car(far), 0.7));
-    if (f.v > 0) for (let q = 0; q < f.t - 0.1; q += 2) f.svg.append(trainPast(...car(X3(f, f.v, q)), (f.t - q) / SEC));
-    f.svg.append(trainNow(...car(x)));
-    dial(f, x, 222, 42, proper(f.t, f.v), "train");
+    const past = (cx: number, age: number) => f.svg.append(clockCarPast(cx, 46, road, age), s("circle", { cx, cy: 216, r: 42, fill: "none", class: "stroke-train", "stroke-width": 1.5, opacity: 0.5 - 0.35 * age }));
+    if (f.t < SEC) past(far, 0.7);
+    if (f.v > 0) for (let q = 0; q < f.t - 0.1; q += 2) past(X3(f, f.v, q), (f.t - q) / SEC);
+    f.svg.append(clockCar(x, 46, road));
+    dial(f, x, 216, 42, proper(f.t, f.v), "train");
     f.svg.append(put(f, x, 158, "기차의 시계"));
   },
 };
 
-// 4장: 짧게 재지는 기차 (FIG-10)
-const P4 = (f: Frame) => (f.compact ? { x0: 20, L: 290 } : { x0: 60, L: 510 });
+// 4장: 짧게 재지는 기차 (FIG-10). 위 줄은 멈춰 있을 때, 아래 줄은 달릴 때. 겹치면 늘어나 보인다 (R-6 DS-46 0.37)
+const P4 = (f: Frame) => (f.compact ? { mid: 170, L: 290 } : { mid: 320, L: 510 });
 const shorter: Scene = {
-  H: 200,
-  compact: { H: 200 },
+  H: 240,
+  compact: { H: 240 },
   who: "기차 속도",
   v0: 0.7,
   max: 0.99,
   grab: {
-    at: (f) => [P4(f).x0 + contract(P4(f).L, f.v), 112],
+    at: (f) => [P4(f).mid + contract(P4(f).L, f.v) / 2, 194],
     // 재진 길이 → 속도: L/L₀ = √(1 − v²)
-    to: (f, x) => f.toV(Math.sqrt(1 - clamp((x - P4(f).x0) / P4(f).L, 0, 1) ** 2)),
+    to: (f, x) => f.toV(Math.sqrt(1 - clamp((2 * (x - P4(f).mid)) / P4(f).L, 0, 1) ** 2)),
     hint: "앞코를 옆으로 끌면 그 길이로 재지는 속도가 됩니다.",
   },
   draw: (f) => {
-    const { x0, L } = P4(f);
-    const y = 78;
+    const { mid, L } = P4(f);
     const len = contract(L, f.v);
-    f.svg.append(line(0, y + 72, f.W, y + 72, "stroke-ink", 2));
+    // 창문과 앞코도 같은 비율로 짧아진다
+    const windows = (l: number, y: number) => [0.06, 0.21, 0.36, 0.51, 0.66].map((r) => ({ x: mid - l / 2 + l * r, y: y + 11, w: l * 0.1, h: 15 }));
+    const [up, down] = [40, 164];
+    const hgt = 54;
+    for (const y of [up, down]) f.svg.append(line(0, y + hgt + 1, f.W, y + hgt + 1, y === down ? "stroke-ink" : "stroke-line", y === down ? 2 : 1));
+    // 멈춘 기차의 두 끝을 아래로 내려 그어 얼마나 짧아졌는지 보인다
+    for (const x of [mid - L / 2, mid + L / 2]) f.svg.append(s("line", { x1: x, y1: up + hgt + 6, x2: x, y2: down + hgt, class: "stroke-muted", "stroke-width": 1, "stroke-dasharray": "2 5" }));
     f.svg.append(
-      s("path", { d: trainPath(x0, x0 + L, y, y + 71), class: "ghost-body" }),
-      // 창문과 앞코도 같은 비율로 짧아진다
-      trainNow(x0, x0 + len, y, y + 71, [0.06, 0.21, 0.36, 0.51, 0.66].map((r) => ({ x: x0 + len * r, y: y + 16, w: len * 0.1, h: 20 })), L),
-    );
-    f.svg.append(
-      put(f, x0, 34, "점선은 멈춰 있을 때의 기차", "small", "start"),
-      line(x0, y - 14, x0 + len, y - 14, "stroke-ground", 2),
-      line(x0, y - 20, x0, y - 8, "stroke-ground", 2),
-      line(x0 + len, y - 20, x0 + len, y - 8, "stroke-ground", 2),
-      put(f, x0, y + 96, "땅에서 잰 기차", "", "start"),
+      s("path", { d: trainPath(mid - L / 2, mid + L / 2, up, up + hgt), class: "rest-body" }),
+      ...windows(L, up).map((w) => s("rect", { x: w.x, y: w.y, width: w.w, height: w.h, class: "rest-body" })),
+      trainNow(mid - len / 2, mid + len / 2, down, down + hgt, windows(len, down), L),
+      put(f, mid - L / 2, up - 14, "멈춰 있을 때", "", "start"),
+      put(f, mid - L / 2 + 8, down - 34, "달릴 때 땅에서 재면", "", "start"),
+      line(mid - len / 2, down - 14, mid + len / 2, down - 14, "stroke-ground", 2),
+      line(mid - len / 2, down - 20, mid - len / 2, down - 8, "stroke-ground", 2),
+      line(mid + len / 2, down - 20, mid + len / 2, down - 8, "stroke-ground", 2),
     );
   },
 };

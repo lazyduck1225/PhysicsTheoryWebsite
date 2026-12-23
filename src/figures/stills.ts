@@ -51,14 +51,15 @@ function timeStill(v: number): SVGElement[] {
   return [...dial(36, 10, "ground"), ...past, ...dial(x(10), proper(10, v), "train")];
 }
 
-/** F3: 점선은 멈춘 길이 */
+/** F3: 위는 멈춰 있을 때, 아래는 달릴 때 땅에서 잰 길이. 겹치면 늘어나 보인다 (R-6 DS-46 0.37) */
 function lengthStill(v: number): SVGElement[] {
-  const [x0, L, y1, y2] = [24, 192, 26, 66];
+  const [mid, L, hgt] = [120, 184, 26];
   const len = contract(L, v);
+  const [up, down] = [12, 52];
   return [
-    ln(0, y2, W, y2, "stroke-ground"),
-    s("path", { d: trainPath(x0, x0 + L, y1, y2), class: "ghost-body" }),
-    trainNow(x0, x0 + len, y1, y2, [0.08, 0.27, 0.46].map((k) => ({ x: x0 + len * k, y: y1 + 9, w: len * 0.12, h: 11 })), L),
+    ln(0, down + hgt + 1, W, down + hgt + 1, "stroke-ground"),
+    s("path", { d: trainPath(mid - L / 2, mid + L / 2, up, up + hgt), class: "rest-body" }),
+    trainNow(mid - len / 2, mid + len / 2, down, down + hgt, [0.08, 0.27, 0.46, 0.65].map((k) => ({ x: mid - len / 2 + len * k, y: down + 7, w: len * 0.12, h: 8 })), L),
   ];
 }
 

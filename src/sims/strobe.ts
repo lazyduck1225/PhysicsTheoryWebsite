@@ -44,9 +44,26 @@ export function clockFrame(x: number, top: number, bottom: number, w: number, wh
   return g;
 }
 
-/** 지난 자리의 땅 시계 (승객이 재면 땅의 시계가 움직인다) */
-export function clockPast(x: number, top: number, bottom: number, w: number, age: number): SVGRectElement {
-  return s("rect", { x: x - w, y: top - 5, width: 2 * w, height: bottom - top + 10, fill: "none", class: "stroke-ground", "stroke-width": 1.5, opacity: past(age) });
+/** 시계를 실은 낮은 차의 높이. 거울 아래쪽부터 길까지 */
+export const CAR = 20;
+
+/** 낮은 차의 차체 윤곽. 바퀴는 road에 닿는다 */
+const deck = (x: number, half: number, road: number): string => `M${x - half},${road - 6} V${road - 14} H${x + half - 9} L${x + half},${road - 6}Z`;
+
+/** 시계를 실은 차: 시계 장면의 기차 (R-6 DS-46). 길이 수축은 그리지 않는다 */
+export function clockCar(x: number, half: number, road: number): SVGGElement {
+  const g = s("g", {}, s("path", { d: deck(x, half, road), class: "fill-train" }));
+  for (const d of [-0.55, 0.55]) g.append(s("circle", { cx: x + d * half, cy: road - 5, r: 4, class: "fill-stage stroke-train", "stroke-width": 2 }));
+  return g;
+}
+
+/** 지난 자리의 차: 차체 윤곽만 */
+export const clockCarPast = (x: number, half: number, road: number, age: number): SVGPathElement =>
+  s("path", { d: deck(x, half, road), fill: "none", class: "stroke-train", "stroke-width": 1.5, opacity: past(age) });
+
+/** 지난 자리의 시계 */
+export function clockPast(x: number, top: number, bottom: number, w: number, age: number, who: Who = "ground"): SVGRectElement {
+  return s("rect", { x: x - w, y: top - 5, width: 2 * w, height: bottom - top + 10, fill: "none", class: `stroke-${who}`, "stroke-width": 1.5, opacity: past(age) });
 }
 
 /** 지금의 빛: 꽉 찬 점과 옅은 원 */

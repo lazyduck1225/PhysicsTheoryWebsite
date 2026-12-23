@@ -476,6 +476,7 @@ span.open-all { color: var(--muted); padding: .6rem .1rem; min-height: 0; }
 .lead .lead-ask { margin: 1.25rem 0 0; font-size: 1.1875rem; font-weight: 700; line-height: 1.45; letter-spacing: -.02em; color: var(--s-action); text-wrap: balance; }
 .lead .scene svg text.big { font-size: 26px; font-weight: 700; fill: var(--light); }
 .fill-stage { fill: var(--stage); }
+.rest-body { fill: none; stroke: var(--muted); stroke-width: 1.5; }
 .ghost-body { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 4; }
 @media (max-width: 40rem) {
   .lead .stage { margin: 0; padding: 1rem 1rem 1.25rem; }
