@@ -35,3 +35,12 @@ describe("틀린 곳 알리기 (R-5 FR-W-12)", () => {
     expect(reportSource).not.toContain("github.com");
   });
 });
+
+describe("읽은 장 (FR-C-06)", () => {
+  it("끝까지 내려오기만 해서는 읽은 장이 아니다", async () => {
+    const { isRead } = await import("../src/progress");
+    expect(isRead(true, [true, false])).toBe(false);
+    expect(isRead(false, [true, true])).toBe(false);
+    expect(isRead(true, [true, true])).toBe(true);
+  });
+});

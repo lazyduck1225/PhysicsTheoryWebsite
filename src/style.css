@@ -224,6 +224,9 @@ h3 { font-size: clamp(1.1875rem, 2vw, 1.4375rem); line-height: 1.3; margin: 2rem
 .fn-line { margin: .25rem 0 1rem; font-size: .875rem; }
 .fn-ref { color: var(--accent); text-decoration: none; }
 .fn-ref sup { font-weight: 600; margin-right: .1rem; }
+/* 따로 놓인 글 링크: 모양은 그대로, 누르는 칸만 넓힌다 (C-16) */
+.footer a, .fn-ref, .crumbs a, .fentry > a, .fentry dd > a, .tt-where a, .icard > a, main h3 > a { position: relative; }
+.footer a::after, .fn-ref::after, .crumbs a::after, .fentry > a::after, .fentry dd > a::after, .tt-where a::after, .icard > a::after, main h3 > a::after { content: ""; position: absolute; inset: -5px 0; }
 .fn-ref:hover { text-decoration: underline; }
 /* 푸터 (C-17, 0.22): 블랙 띠 */
 .footer { background: var(--footer); color: var(--surface); padding: 2rem 1.5rem 1.5rem; font-size: .8125rem; }
@@ -379,6 +382,8 @@ details[open] > summary::before { transform: rotate(90deg); }
 
 /* ── 시뮬레이터 틀 (C-09~C-11) ── */
 .sim { border: 1px solid var(--ink); border-radius: var(--radius-md); background: var(--surface); padding: 1.5rem 1.5rem 1rem; margin: 1.5rem 0; overflow: hidden; }
+/* 무대로 끝나는 카드에는 아래 흰 띠를 남기지 않는다 (C-09) */
+.sim:has(> .stage:last-child) { padding-bottom: 0; }
 .sim .sim-title { font-size: .875rem; font-weight: 600; color: var(--muted); }
 /* 어두운 무대 (C-09, 0.14): 무대 안에서는 밝은 면 토큰을 무대용 밝은 짝으로 갈아 끼운다 */
 .stage {
@@ -478,7 +483,8 @@ span.open-all { color: var(--muted); padding: .6rem .1rem; min-height: 0; }
 }
 .explain-back textarea { width: 100%; min-height: 6rem; font: inherit; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
 .footnotes { font-size: .9rem; color: var(--muted); }
-.next-prev { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin: 2rem 0; }
+.next-prev > span:empty:last-child { display: none; }
+.next-prev { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 2rem 0; }
 
 /* ── 수식 지도 (S-30) ── */
 .fmap { position: relative; display: grid; gap: .75rem; }
@@ -716,6 +722,8 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .ch-end-dots { list-style: none; display: flex; gap: 4px; margin: .75rem 0 0; padding: 0; }
 .ch-end-dots li { width: 14px; height: 14px; border: 1px solid var(--lime-ink); }
 .ch-end-dots li.on { background: var(--lime-ink); }
+.ch-end-left { margin: .75rem 0 0; font-size: .875rem; }
+.ch-end-left a { display: inline-block; padding: .25rem 0; color: var(--lime-ink); text-decoration: underline; text-underline-offset: 3px; }
 .ch-end-label { font-size: .8125rem; font-weight: 700; }
 .ch-end-next p { margin: .25rem 0 1rem; font-size: 1.125rem; font-weight: 600; line-height: 1.45; }
 
@@ -772,7 +780,9 @@ table.glossary th, table.glossary td { border-bottom: 1px solid var(--line); pad
 .quiz .btn.primary { background: var(--s-action); border-color: var(--s-action); color: var(--stage); }
 .quiz .btn.primary:hover { background: color-mix(in srgb, var(--s-action) 85%, var(--s-text)); }
 .quiz .btn:disabled, .quiz .btn.primary:disabled { background: transparent; border-color: var(--s-line); color: var(--s-text-2); }
-.quiz .btn:focus-visible { outline-color: var(--s-action); }
+.quiz .btn:focus-visible, .quiz .skip:focus-visible { outline-color: var(--s-action); }
+.quiz .skip { min-height: 44px; padding: 0 .5rem; color: var(--s-text-2); font-size: .9375rem; }
+.quiz .skip:hover { color: var(--s-text); }
 /* 답한 뒤 열리는 자리 (R-5 FR-P-04) */
 .after-answer:focus { outline: none; }
 .quiz .btn-row:empty, .quiz .verdict:empty { display: none; }
@@ -833,10 +843,12 @@ html { --top-h: 3.5rem; }
 .tb-name[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--lime); }
 .theory-bar .ch-menu { left: auto; right: 0; }
 @media (max-width: 40rem) {
-  .theory-bar-inner { padding: 0 1rem; gap: .5rem; overflow-x: auto; }
-  .tb-links { margin-left: 0; }
+  .theory-bar-inner { position: relative; padding: 0 .5rem; }
+  .tb-name { display: none; }
+  .tb-links { flex: 1; justify-content: space-between; margin-left: 0; gap: 0; }
+  .tb-links > a, .theory-bar .dd-btn { padding: 0 .5rem; }
   .theory-bar .dd-wrap { position: static; }
-  .theory-bar .ch-menu { left: 1rem; right: 1rem; width: auto; }
+  .theory-bar .ch-menu { top: 100%; left: 1rem; right: 1rem; width: auto; }
 }
 
 /* 강조 4종 (DS-40, R-2 CW-37) */
@@ -996,7 +1008,8 @@ strong.num-b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .piece-num { color: var(--muted); }
 .piece-quote { margin: 0 0 .75rem; font-weight: 600; }
 .piece-gist { margin: 0 0 1rem; }
-.piece-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; }
+.piece-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem 1.5rem; }
+@media (max-width: 40rem) { .piece-foot { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
 .piece-more { margin: 0; font-size: .9375rem; }
 .piece-panel { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 

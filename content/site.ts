@@ -37,7 +37,7 @@ export interface SitePage {
   /** 틀린 곳 알리기 (R-5 FR-W-12). 창구를 바꿀 때 여기만 고친다 */
   report: { label: string; note: string; href: string; template: string };
   /** 장 끝 띠 (R-6 C-37, FR-C-04) */
-  chapterEnd: { read: string; next: string; last: string; report: string };
+  chapterEnd: { read: string; left: (n: number) => string; next: string; last: string; report: string };
   /** 찾을 수 없음 페이지 (R-5 FR-W-08) */
   notFound: { title: string; body: string; home: string; start: string; formulas: string; chapters: string; report: string };
   /** 홈 대배너 사진 (R-5 FR-X-10, R-2 CW-65). caption은 R-4 SR-H-15. 파일은 public/ 아래 */
@@ -79,7 +79,7 @@ export const site: SitePage = {
     href: "https://github.com/lazyduck1225/PhysicsTheoryWebsite/issues/new",
     template: "어느 문장이나 그림이 이상한지 적어 주세요.",
   },
-  chapterEnd: { read: "장 읽음", next: "다음 장", last: "수식집에서 다섯 수식 다시 보기", report: "읽다가 이상한 데가 있었습니까?" },
+  chapterEnd: { read: "장 읽음", left: (n) => `이 장에 열지 않은 질문이 ${n}개 있습니다`, next: "다음 장", last: "수식집에서 다섯 수식 다시 보기", report: "읽다가 이상한 데가 있었습니까?" },
   notFound: {
     title: "찾는 페이지가 없습니다",
     body: "주소가 바뀌었거나 잘못 입력된 것 같습니다. 아래에서 가고 싶은 곳을 골라 주세요.",

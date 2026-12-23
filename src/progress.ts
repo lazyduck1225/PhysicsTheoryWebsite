@@ -59,6 +59,11 @@ export function markRead(theory: string, chapter: number): void {
   save({ ...s, read: { ...s.read, [theory]: [...list].sort((a, b) => a - b) } });
 }
 
+/** 읽은 장으로 칠 수 있나: 끝까지 내려왔고 절을 모두 열었다 (FR-C-06) */
+export function isRead(atEnd: boolean, opened: readonly boolean[]): boolean {
+  return atEnd && opened.every(Boolean);
+}
+
 export function setLast(theory: string, chapter: number, section: number): void {
   save({ ...load(), last: { theory, chapter, section } });
 }
