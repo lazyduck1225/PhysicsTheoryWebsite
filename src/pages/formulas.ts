@@ -3,6 +3,7 @@
 import type { Theory } from "../../content/types";
 import { h, s, url } from "../ui/dom";
 import { chapterHref, formulaCard, formulaHref, formulaSlug } from "../ui/formula-card";
+import { still } from "../figures/stills";
 import { layout, pager, setRail } from "../ui/layout";
 import { basicsRail, railFor } from "../ui/rail";
 import { circled, exprStack, inlineMath, toTex } from "../ui/math";
@@ -53,7 +54,7 @@ export function formulaMapPage(t: Theory): void {
       h(
         "div",
         { class: "item", "data-id": f.id },
-        h("a", { class: "node", href: `#f-${f.id}` }, h("b", {}, `${f.code} ${f.name}`), exprStack(f.expr, f.spoken), h("div", {}, rich(f.meaning)), val),
+        h("a", { class: "node", href: `#f-${f.id}` }, f.still ? still(f.still, { v }) : null, h("b", {}, `${f.code} ${f.name}`), exprStack(f.expr, f.spoken), h("div", {}, rich(f.meaning)), val),
         f.links?.length
           ? h(
               "ul",
@@ -158,6 +159,7 @@ export function formulaMapPage(t: Theory): void {
       `핵심 수식 ${core.length}개와, 그 수식을 이해하는 데 함께 보는 식 ${extra.length}개를 모았습니다. 위 지도는 수식이 서로 어떻게 이어지는지, 아래 항목은 수식마다 무슨 질문에 답하는지 보여 줍니다. 지도 속 값은 바로 위 속도 막대의 v를 따릅니다.`,
     ),
     bar,
+    clockNote(),
     map,
     h("h2", { id: "entries" }, `핵심 수식 ${core.length}개`),
     ...core.map(entry),
@@ -166,6 +168,9 @@ export function formulaMapPage(t: Theory): void {
   );
   update();
 }
+
+/** 시계 그림의 단순화 (R-5 FR-S-12 0.36) */
+const clockNote = (): HTMLElement => h("p", { class: "still-note" }, "막대를 밀면 그림이 모두 같이 바뀝니다. 움직이는 시계는 폭도 짧게 재지지만 그림에서는 그대로 그렸습니다.");
 
 /** 속도 막대 (R-6 C-31, FR-S-14 0.21): 지금 v + 슬라이더 + 이 속도로 링크 복사 */
 function speedBar(self: object, onChange: (v: number) => void): HTMLElement {
@@ -216,6 +221,7 @@ export function siteFormulasPage(): void {
               h(
                 "a",
                 { class: "f-item", href: formulaHref(t.id, f.id) },
+                f.still ? still(f.still, { v: getV() }) : null,
                 h("span", { class: "f-item-head" }, h("span", { class: "code" }, f.code), ` ${f.name}`),
                 exprStack(f.expr, f.spoken),
                 h("span", { class: "f-item-mean" }, rich(f.meaning)),
@@ -230,6 +236,8 @@ export function siteFormulasPage(): void {
     h("h1", {}, "수식집"),
     h("p", { class: "opening" }, "사이트의 모든 이론에서 수식을 모았습니다. 이론을 고르면 그 이론의 수식만 보입니다. 수식이 서로 어떻게 이어지는지는 이론마다 수식 지도에서 봅니다."),
     theoryFilter(sections),
+    speedBar({}, () => {}),
+    clockNote(),
     ...sections.values(),
   );
 }

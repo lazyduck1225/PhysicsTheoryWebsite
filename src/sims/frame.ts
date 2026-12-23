@@ -61,7 +61,8 @@ export interface FrameOpts {
   /** 장면 바로 아래 설명 한 줄 */
   note?: string;
   speed?: { v0: number; min?: number; max?: number; presets?: boolean; label?: string };
-  observer?: { ground: string; train: string };
+  /** start: 처음 고른 기준. 없으면 땅 */
+  observer?: { ground: string; train: string; start?: Observer };
   /** start: 처음 보이는 시각. 멈춘 상태에서도 속도를 바꾸면 그림이 달라지는 시각을 고른다 (FR-S-15) */
   play?: { rate: number; tMax: number; start?: number };
   formula?: (f: Frame) => string | null;
@@ -97,7 +98,7 @@ export function makeFrame(o: FrameOpts): Frame {
     svg,
     readout,
     v: o.speed?.v0 ?? 0.6,
-    observer: "ground",
+    observer: o.observer?.start ?? "ground",
     t: start,
     opt: { ...(o.opt ?? {}) },
     W: 640,

@@ -23,6 +23,8 @@ export const FIGURES: Record<string, { claims: string[] }> = {
   "FIG-10": { claims: ["SR-S-09", "SR-S-10", "SR-S-36"] },
   "FIG-11": { claims: ["SR-S-49", "SR-S-12", "SR-P-02"] },
   "FIG-12": { claims: ["SR-S-15"] },
+  // 모음 페이지의 작은 그림 (src/figures/stills.ts, R-5 FR-X-12)
+  "FIG-14": { claims: ["SR-S-55", "SR-S-05", "SR-S-09", "SR-S-10", "SR-S-49", "SR-S-17", "SR-S-23", "SR-S-14", "SR-P-02", "SR-S-03", "SR-S-15"] },
   "FIG-13": { claims: ["SR-S-17", "SR-S-20", "SR-S-22"] },
 };
 

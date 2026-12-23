@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 문서 ID | R-4 (special-relativity) |
-| 버전 | 0.19 (초안, 장면 그림 물리 대조) |
+| 버전 | 0.20 (초안, 모음 페이지 작은 그림) |
 | 상태 | 초안. 범위 확정(A1, IUSK-48)의 결정 D-01~D-20을 반영해 [미결]은 모두 풀었다. 남은 [검토 필요]가 풀리면 1.0 |
 | 적용 대상 | 특수상대론 원고 전부, `src/physics/special-relativity.ts`, `tests/special-relativity.test.ts` |
 | 반영 위치 | `content/special-relativity/`, `src/physics/special-relativity.ts`, 테스트 기대값(`docs/formula-map.md` 8절) |
@@ -146,6 +146,7 @@
 | FIG-11 | 장 맨 위 5장, 접히는 눈금: 땅의 눈금은 곧고, 기차의 시간축과 "같은 순간" 선은 빛의 45° 선 쪽으로 기운다. 빛의 선은 그대로다. 두 눈금 모두 시각과 거리가 0 이상인 칸만 그린다(0.19) | SR-S-49, SR-S-12, SR-P-02 | `lorentzInverse`, c = 1 | 5장 | [물리 검증] · 출처 대조 ✓ 2026-12-24 (0.17 추가) |
 | FIG-12 | 장 맨 위 6장, 쌍둥이 나이: 지구 시계로 같은 시간 동안 멀리 갔다 온 쪽이 덜 늙는다 | SR-S-15 | `proper(T, v)`. 방향을 바꾸는 시간은 0. 가는 도중의 나이는 지구에서 잰 같은 순간의 나이다(SR-S-03, 0.19: 6장 "단순화한 점"에 밝힌다) | 6장 | [물리 검증] · 출처 대조 ✓ 2026-12-24 (0.17 추가) |
 | FIG-13 | 장 맨 위 7장, 빛의 속도라는 벽: 속도를 올릴수록 움직임의 에너지가 치솟고 속도는 c에 닿지 못한다. 그림에서도 물체의 앞끝은 벽에 닿지 않는다. 0.99c에서 그림이 끝날 뿐 에너지에는 끝이 없다는 것을 7장 "단순화한 점"에 밝힌다(0.19) | SR-S-17, SR-S-20, SR-S-22 | `gammaMinusOne(v)`(mc² = 1), v는 0.99c까지 | 7장 | [물리 검증] · 출처 대조 ✓ 2026-12-24 (0.17 추가) |
+| FIG-14 | 모음 페이지의 작은 그림 열 장(글자 없음). 수식: 같은 시간 동안 두 빛시계의 빛이 간 길(F1), 시계 둘(F2), 짧게 재진 기차(F3), 접히는 눈금(F4), 벽과 에너지(F5), 그냥 더한 값과 재는 값(F+, 같은 v 둘), 간격이 같은 곡선(S). 장: 기차와 빛이 같은 시간에 간 자리(1장), 앞쪽 빛이 승객에게 막 닿은 순간(2장), 다녀온 쌍둥이의 나이(6장), 나머지 장은 수식 그림을 같이 쓴다. F2 그림은 움직이는 시계의 폭을 그대로 그리고 수식집에 그렇게 밝힌다 | SR-S-55, SR-S-05, SR-S-09, SR-S-10, SR-S-49, SR-S-17, SR-S-23, SR-S-14, SR-P-02, SR-S-03, SR-S-15 | `src/physics/`의 같은 함수. 수식집은 속도 막대의 v, 다른 곳은 0.6c(7장만 0.95c: 0.6c에서는 막대가 거의 안 보인다) | 수식집, 용어집, 직관 모음 | [물리 검증] (0.20 추가) |
 
 ### 쓰지 않는 진술 (틀렸거나 오해를 부른다)
 
@@ -217,3 +218,4 @@
 | 2026-12-24 | 0.17 | 4-1절 FIG-07~13 장 맨 위 만지는 장면 일곱 [물리 검증]. 새 진술은 없고 있는 진술을 그린다 (R-5 FR-C-07) | `src/sims/lead.ts`, `content/special-relativity/chapters/*`(`lead`), `tests/chapters.test.ts` | IUSK-144 |
 | 2026-12-24 | 0.18 | FIG-05·08·09에 같은 시간 간격으로 찍힌 자리를 남김, 시계 장면에 길이 수축을 그리지 않는다는 점 [물리 검증]. 새 진술 없음 (R-6 DS-46) | `src/sims/strobe.ts`, `src/figures/hero-clock.ts`, `src/sims/lead.ts`, `src/sims/sim2-clock.ts`, `content/special-relativity/chapters/3-time.ts` | IUSK-146 |
 | 2026-12-24 | 0.19 | FIG-05·07~13 출처 대조와 재계산(상현 지시). 고친 것: FIG-10 앞코도 같은 비율로 짧아짐, FIG-13 물체가 벽을 넘지 않음, FIG-08 v = 0이면 동시, FIG-05 멈춘 동안 초도 멈춤·"왕복"은 한 번 건너기, FIG-11 눈금 범위, 생략한 길이 수축을 화면에 밝힘. 새 진술 없음 | `src/sims/lead.ts`, `src/sims/strobe.ts`, `src/sims/sim3-tunnel.ts`, `src/sims/sim2-clock.ts`, `src/figures/*`, 2·3·6·7장 `simplified`, `docs/verification/a5-1-source-table.md` 3-1절, `tests/strobe.test.ts`, `tests/chapters-numbers.test.ts` | IUSK-148 |
+| 2026-12-24 | 0.20 | FIG-14 모음 페이지 작은 그림 [물리 검증]. 새 진술 없음 | `src/figures/stills.ts`, `src/figures/index.ts`, `tests/stills.test.ts` | IUSK-149 |

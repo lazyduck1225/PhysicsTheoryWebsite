@@ -2,11 +2,11 @@
 // 맨 위 찾기 칸과 정렬(나온 순서 / 가나다순). 나온 순서일 때는 장마다 묶는다. 아래에 기호 줄과 "쉬운 말로 쓰는 것" 줄.
 // 사이트 층(/glossary/, 이론별 묶음 + 거르개)과 이론 층(/<이론-id>/glossary/)이 같은 모양을 쓴다 (FR-X-12).
 import { theories } from "../../content/theories";
-import type { Theory } from "../../content/types";
+import type { Still, Theory } from "../../content/types";
 import { glossary, type GlossaryEntry } from "../glossary";
 import { h, url } from "../ui/dom";
 import { formulaHref } from "../ui/formula-card";
-import { chapterIcon } from "../ui/icons";
+import { still, stillOf } from "../figures/stills";
 import { basicsRail } from "../ui/rail";
 import { layout, setRail } from "../ui/layout";
 import { inlineMath, toTex } from "../ui/math";
@@ -22,9 +22,9 @@ const where = (t: Theory, e: GlossaryEntry): string => {
 /** 처음 나온 장 (0 = 이론 페이지의 한 문장) */
 const chapterOf = (t: Theory, e: GlossaryEntry): number => (e.anchor.startsWith("piece-") ? 0 : t.chapters.findIndex((c) => c.slug === e.anchor.split("#")[0]) + 1);
 
-/** 장 묶음 머리 (C-26과 같은 모양): 아이콘 + 이름 + 개수 */
-export function groupHead(icon: string | undefined, title: string, count: number, id?: string): HTMLElement {
-  return h("h3", { class: "g-head", id: id ?? null }, chapterIcon(icon ?? "sentence", 32), h("span", {}, title), h("span", { class: "g-count" }, String(count)));
+/** 장 묶음 머리 (C-26과 같은 모양): 작은 그림(C-51) + 이름 + 개수 */
+export function groupHead(pic: Still, title: string, count: number, id?: string): HTMLElement {
+  return h("h3", { class: "g-head", id: id ?? null }, still(pic), h("span", {}, title), h("span", { class: "g-count" }, String(count)));
 }
 
 /** 표 모양 줄 목록 (C-42): 머리 줄 + 줄마다 칸. cols는 CSS 열 너비 이름 */
@@ -81,7 +81,7 @@ function theorySection(t: Theory, state: { order: "appear" | "abc"; q: string; r
       ...[...groups.keys()]
         .sort((a, b) => a - b)
         .flatMap((n) => [
-          n === 0 ? groupHead("sentence", "한 문장", groups.get(n)!.length) : groupHead(t.chapters[n - 1].icon, `${n}장 ${t.chapters[n - 1].title}`, groups.get(n)!.length),
+          n === 0 ? groupHead("gamma", "한 문장", groups.get(n)!.length) : groupHead(stillOf(t.chapters[n - 1].lead.scene), `${n}장 ${t.chapters[n - 1].title}`, groups.get(n)!.length),
           rowTable("terms", TERM_HEAD, groups.get(n)!.map((e) => termRow(t, e, byId))),
         ]),
     );

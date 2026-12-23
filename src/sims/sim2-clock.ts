@@ -3,13 +3,13 @@
 import { dilate, gamma, lightClock } from "../physics/special-relativity";
 import { s } from "../ui/dom";
 import { fix, plain } from "../ui/num";
-import { cell, type Frame, line, makeFrame, put } from "./frame";
+import { cell, type Frame, type Observer, line, makeFrame, put } from "./frame";
 import { clockFrame, clockPast, lightNow, lightPast, tick, trainNow, trainPast } from "./strobe";
 
 const C_MS = 299792458;
 
 export function sim2(spec: string, simplified?: string[]): HTMLElement {
-  return spec.includes("뮤온") ? muon(simplified) : clocks(simplified);
+  return spec.includes("뮤온") ? muon(simplified) : clocks(simplified, spec.includes("승객 기준") ? "train" : "ground");
 }
 
 const MIRROR = 4; // 거울 사이 (칸). 0.6c면 땅의 10초 동안 기차 빛이 한 번 오가 8칸이 된다 (3장 표)
@@ -23,14 +23,14 @@ function place(f: Frame): { k: number; restX: number; restTop: number; top: numb
   return { k, restX, restTop, top, dir, x0, x: (run) => x0 + dir * run * k };
 }
 
-function clocks(simplified?: string[]): HTMLElement {
+function clocks(simplified: string[] | undefined, start: Observer): HTMLElement {
   return makeFrame({
     title: "빛시계 두 개 (SIM-2)",
     W: 640,
     H: 292,
     compact: { H: 372 },
     speed: { v0: 0.6, max: 0.99 },
-    observer: { ground: "땅", train: "승객" },
+    observer: { ground: "땅", train: "승객", start },
     play: { rate: 2, tMax: T_END, start: T_END },
     legend: ["ground", "train", "light"],
     legendNames: { ground: "땅의 빛시계", train: "기차의 빛시계", light: "빛이 간 길 (고리 하나에 1초)" },
