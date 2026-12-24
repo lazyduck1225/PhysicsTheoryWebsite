@@ -13,7 +13,6 @@ import { pairCells } from "../ui/blocks";
 import { bracedTex, exprEl, mathEl, termLabel } from "../ui/math";
 import { rich } from "../ui/terms";
 import { readChapters } from "../progress";
-import { resumeSpot } from "../ui/resume";
 
 /** 핵심 수식 (R-4 5절 F1~F5) */
 const core = (t: Theory) => t.formulas.filter((f) => /^F\d$/.test(f.code));
@@ -67,14 +66,6 @@ function lookup(): HTMLElement {
   );
 }
 
-/** 이론 카드의 버튼 (FR-X-05 ② 0.37): 읽던 기록이 있으면 이어 읽기가 주 버튼 */
-function startButtons(t: Theory): HTMLElement {
-  const spot = resumeSpot(t);
-  const start = (cls: string, label: string) => h("a", { class: cls, href: url(`${t.id}/`), "aria-label": `${t.title} ${label}` }, label);
-  if (!spot) return h("div", { class: "btn-row" }, start("btn primary", "시작하기"));
-  return h("div", { class: "btn-row" }, h("a", { class: "btn primary", href: spot.href }, `이어 읽기: ${spot.label}`), start("btn", "처음부터"));
-}
-
 /** 물리이론 (FR-X-05 0.24 ②, 옛 이론 지도): 묶음마다 이론 카드. 읽을 수 있는 이론과 준비 중인 이론을 같은 줄에 */
 function theoryMap(): HTMLElement {
   const names = [...new Set([...theories.map((t) => t.group), ...upcoming.map((u) => u.group)])];
@@ -101,7 +92,7 @@ function theoryMap(): HTMLElement {
                 h("h4", {}, h("a", { href: url(`${t.id}/`) }, t.title)),
                 h("p", { class: "sentence-quote" }, `“${t.sentence}”`),
                 h("p", { class: "muted" }, `${t.chapters.length}장 · 핵심 수식 ${core(t).length}개${done ? ` · ${done}장 읽음` : ""}`),
-                startButtons(t),
+                h("div", { class: "btn-row" }, h("a", { class: "btn primary", href: url(`${t.id}/`), "aria-label": `${t.title} 시작하기` }, "시작하기")),
               );
             }),
           upcoming
