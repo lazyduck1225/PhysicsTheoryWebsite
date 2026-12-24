@@ -5,7 +5,7 @@ import { theories } from "../../content/theories";
 import type { Still, Theory } from "../../content/types";
 import { glossary, type GlossaryEntry } from "../glossary";
 import { h, url } from "../ui/dom";
-import { formulaHref } from "../ui/formula-card";
+import { formulaHref } from "../ui/hrefs";
 import { still, stillOf } from "../figures/stills";
 import { basicsRail } from "../ui/rail";
 import { layout, setRail } from "../ui/layout";

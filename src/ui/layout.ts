@@ -330,6 +330,38 @@ export function setRail(rail: HTMLElement, cards: { title: string; body: Node[] 
   rail.parentElement?.classList.toggle("has-rail", !rail.hidden);
 }
 
+/** 좁은 화면(64rem 아래)의 해설 (FR-W-04 0.37): 절이나 실험 끝에 접힌 줄 하나. 넓은 화면에서는 오른쪽 칸이 있으니 숨는다.
+ * 내용은 처음 펼칠 때 만든다 */
+export function inlineRail(title: string, cards: () => { title: string; body: Node[] }[]): HTMLDetailsElement {
+  document.body.classList.add("has-inline-rail");
+  const body = h("div", { class: "rail-body" });
+  const box = h("details", { class: "rail-inline" }, h("summary", {}, title), body);
+  const fill = () => {
+    if (body.childElementCount) return;
+    body.append(...cards().filter((s) => s.body.length).map((s) => h("section", { class: "rail-card" }, h("h3", {}, s.title), ...s.body)));
+  };
+  box.addEventListener("toggle", () => {
+    if (box.open) fill();
+  });
+  return box;
+}
+
+/** 접힌 해설을 펼치고 주석 n으로 간다 */
+export function openInlineNote(box: HTMLDetailsElement, n: number): void {
+  const go = () => {
+    const el = box.querySelector<HTMLElement>(`[data-note="${n}"]`);
+    el?.scrollIntoView({ block: "center" });
+    el?.focus({ preventScroll: true });
+  };
+  if (box.open) return go();
+  // 내용은 toggle 때 채워진다. 그 다음에 찾아간다
+  box.addEventListener("toggle", go, { once: true });
+  box.open = true;
+}
+
+/** 해설 칸이 오른쪽에 나와 있는 폭인가 */
+export const railBeside = (): boolean => WIDE?.matches ?? true;
+
 /** 해설 칸 주석을 연다: 좁은 화면에서는 접힌 상자를 펼치고 그 주석으로 간다 */
 export function openRailNote(rail: HTMLElement, n: number): void {
   const box = rail.querySelector<HTMLDetailsElement>("details.rail-box");

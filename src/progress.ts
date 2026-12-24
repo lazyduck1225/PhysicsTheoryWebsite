@@ -9,6 +9,8 @@ interface Store {
   guideSeen?: boolean;
   /** 이론 id → 읽은 장 번호 */
   read?: Record<string, number[]>;
+  /** 이론 id → 장 번호 → 답하거나 건너뛰어 연 절 번호 (1부터) */
+  open?: Record<string, Record<string, number[]>>;
   /** 마지막으로 읽던 자리 */
   last?: { theory: string; chapter: number; section: number };
 }
@@ -57,6 +59,20 @@ export function markRead(theory: string, chapter: number): void {
   if (list.has(chapter)) return;
   list.add(chapter);
   save({ ...s, read: { ...s.read, [theory]: [...list].sort((a, b) => a - b) } });
+}
+
+/** 이 장에서 전에 연 절 (1부터). 읽다 만 장에 다시 오면 열어 둔다 (FR-C-06 0.37) */
+export function openSections(theory: string, chapter: number): Set<number> {
+  return new Set(load().open?.[theory]?.[chapter] ?? []);
+}
+
+export function markOpen(theory: string, chapter: number, section: number): void {
+  const s = load();
+  const mine = s.open?.[theory] ?? {};
+  const list = new Set(mine[chapter] ?? []);
+  if (list.has(section)) return;
+  list.add(section);
+  save({ ...s, open: { ...s.open, [theory]: { ...mine, [chapter]: [...list].sort((a, b) => a - b) } } });
 }
 
 /** 읽은 장으로 칠 수 있나: 끝까지 내려왔고 절을 모두 열었다 (FR-C-06) */

@@ -4,11 +4,13 @@ import { leadScene } from "../sims/lead";
 import { OPEN_EVENT, renderBlocks } from "../ui/blocks";
 import { h, url } from "../ui/dom";
 import { reportLink } from "../ui/report";
-import { chapterHref, formulaCard, formulaHref } from "../ui/formula-card";
-import { isRead, markRead, readChapters, readingMinutes, setLast } from "../progress";
+import { shareButton } from "../ui/share";
+import { formulaCard } from "../ui/formula-card";
+import { chapterHref, formulaHref } from "../ui/hrefs";
+import { isRead, lastSpot, markOpen, markRead, openSections, readChapters, readingMinutes, setLast } from "../progress";
 import { site } from "../../content/site";
 import { chapterIcon } from "../ui/icons";
-import { layout, openRailNote, pager, progressBar, setRail } from "../ui/layout";
+import { inlineRail, layout, openInlineNote, openRailNote, pager, progressBar, railBeside, setRail } from "../ui/layout";
 import { railFor, termsIn } from "../ui/rail";
 import { para } from "../ui/terms";
 import { ctxAfterChapter, ctxAtSection } from "./terms-at";
@@ -21,9 +23,10 @@ export function chapterPage(t: Theory, slug: string): void {
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
   const notes = (c.footnotes ?? []).map((f, k) => ({ ...f, n: k + 1 }));
   let current = 0;
-  // 이미 읽은 장은 다 펼쳐 둔다. 아니면 절마다 답한 뒤에 열린다 (FR-P-04)
+  // 이미 읽은 장은 다 펼쳐 둔다. 아니면 절마다 답한 뒤에 열리고, 전에 연 절은 열려 있다 (FR-P-04, FR-C-06 0.37)
   const wasRead = readChapters(t.id).has(n);
-  const opened = c.sections.map(() => wasRead);
+  const before = openSections(t.id, n);
+  const opened = c.sections.map((_, i) => wasRead || before.has(i + 1));
   let atEnd = false;
   let drawCount = (): void => {};
   /** 끝까지 내려왔고 절을 모두 열었으면 읽은 장 (FR-C-06) */
@@ -31,26 +34,28 @@ export function chapterPage(t: Theory, slug: string): void {
     if (isRead(atEnd, opened)) markRead(t.id, n);
     drawCount();
   }
-  function showSection(i: number): void {
+  /** 이 절의 원리·수식·용어·주석 (FR-W-04) */
+  const railCards = (i: number, inline = false) => {
     const sec = c.sections[i];
     const known = ctxAtSection(t, n, i + 1);
+    return railFor(t, {
+      formulas: sec.formulas.length ? sec.formulas : c.formulas,
+      term: sec.term,
+      terms: termsIn(sec.blocks, known.entries.filter((e) => known.allowed.has(e.name))),
+      claims: sec.claims,
+      notes: notes.filter((x) => x.at === i + 1),
+      inline,
+    });
+  };
+  function showSection(i: number, save = true): void {
+    const sec = c.sections[i];
     const heading = `${i + 1}. ${sec.title}`;
-    setLast(t.id, n, i + 1);
+    if (save) setLast(t.id, n, i + 1);
     if (!opened[i]) {
       setRail(rail, [{ title: "답부터 보여 주지 않습니다", body: [h("p", {}, "예상을 하나 고르면 이 절의 원리와 수식이 여기에 나옵니다.")] }, ...railFor(t, { notes: notes.filter((x) => x.at === i + 1) })], heading);
       return;
     }
-    setRail(
-      rail,
-      railFor(t, {
-        formulas: sec.formulas.length ? sec.formulas : c.formulas,
-        term: sec.term,
-        terms: termsIn(sec.blocks, known.entries.filter((e) => known.allowed.has(e.name))),
-        claims: sec.claims,
-        notes: notes.filter((x) => x.at === i + 1),
-      }),
-      heading,
-    );
+    setRail(rail, railCards(i), heading);
   }
 
   const openAll = h("button", { type: "button", class: "text-btn open-all" }, "예측 건너뛰고 다 펼치기");
@@ -82,7 +87,7 @@ export function chapterPage(t: Theory, slug: string): void {
         "nav",
         { "aria-label": "이 장의 절" },
         h("ol", { class: "section-pills" }, c.sections.map((s, i) => h("li", {}, h("a", { href: `#s${i + 1}` }, `${i + 1}. ${s.title}`)))),
-        wasRead ? null : openAll,
+        opened.every(Boolean) ? null : openAll,
       ),
     ),
   );
@@ -92,6 +97,9 @@ export function chapterPage(t: Theory, slug: string): void {
       const f = byId.get(id)!;
       return { href: formulaHref(t.id, id), label: `수식 카드 ${f.code} ${f.name}` };
     });
+    // 좁은 화면의 해설은 이 절 끝에 (FR-W-04 0.37). 절을 열어야 보인다
+    const inline = inlineRail("이 절의 원리와 수식", () => railCards(i, true));
+    inline.hidden = !opened[i];
     main.append(
       h("h2", { class: "section-title", id: `s${i + 1}` }, h("span", { class: "sec-num" }, String(i + 1)), s.title),
       renderBlocks(s.blocks, {
@@ -100,13 +108,16 @@ export function chapterPage(t: Theory, slug: string): void {
         ctx: ctxAtSection(t, n, i + 1),
         term: s.term,
         links,
-        open: wasRead,
+        open: opened[i],
         onOpen: () => {
           opened[i] = true;
+          inline.hidden = false;
+          markOpen(t.id, n, i + 1);
           checkRead();
           if (i === current) showSection(i);
         },
       }),
+      inline,
     );
     // 주석 표시: 내용은 해설 칸에 (FR-W-04, C-18)
     for (const note of notes.filter((x) => x.at === i + 1)) {
@@ -115,14 +126,18 @@ export function chapterPage(t: Theory, slug: string): void {
         e.preventDefault();
         current = i;
         showSection(i);
-        openRailNote(rail, note.n);
+        if (railBeside()) return openRailNote(rail, note.n);
+        inline.hidden = false;
+        openInlineNote(inline, note.n);
       });
       main.append(h("p", { class: "fn-line" }, a));
     }
   });
 
   // 오른쪽 해설 칸: 지금 읽는 절을 따라 바뀐다 (FR-W-04)
-  showSection(0);
+  // 읽던 장을 다시 열기만 해서는 읽던 자리를 1절로 되돌리지 않는다
+  const spot = lastSpot();
+  showSection(0, !(spot?.theory === t.id && spot.chapter === n));
   const heads = c.sections.map((_, i) => main.querySelector<HTMLElement>(`#s${i + 1}`)).filter((e) => e !== null);
   const spy = new IntersectionObserver(
     () => {
@@ -215,6 +230,7 @@ export function chapterPage(t: Theory, slug: string): void {
 
   const prev = n > 1 ? { href: chapterHref(t, n - 1), label: `${n - 1}장 ${t.chapters[n - 2].title}` } : { href: url(`${t.id}/`), label: t.title };
   // 다음 장은 위 장 끝 띠가 맡는다 (C-37). 아래 줄은 이전 장과 수식집만
+  main.append(shareButton(site.share));
   main.append(h("p", { class: "report-line" }, site.chapterEnd.report, " ", reportLink()));
   main.append(pager(prev, undefined, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")));
 }

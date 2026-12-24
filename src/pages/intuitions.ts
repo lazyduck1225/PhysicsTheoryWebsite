@@ -5,7 +5,7 @@ import type { Blocks, Still, Theory } from "../../content/types";
 import { stillOf } from "../figures/stills";
 import { pairCells } from "../ui/blocks";
 import { h, url } from "../ui/dom";
-import { chapterHref } from "../ui/formula-card";
+import { chapterHref } from "../ui/hrefs";
 import { layout, setRail } from "../ui/layout";
 import { circled } from "../ui/math";
 import { basicsRail } from "../ui/rail";
@@ -33,7 +33,7 @@ function groupsOf(t: Theory): { id: string; pic: Still; title: string; cards: Ca
       id: `${t.id}-${c.slug}`,
       pic: stillOf(c.lead.scene),
       title: `${i + 1}장 ${c.title}`,
-      cards: c.sections.map((s, j) => ({ question: s.blocks.question, clash: s.blocks.clash, where: `${i + 1}장 ${j + 1}절 ${s.title}`, href: `${chapterHref(t, i + 1)}#s${j + 1}` })),
+      cards: c.sections.map((s, j) => ({ question: s.blocks.question, clash: s.blocks.clash, where: `${i + 1}장 ${j + 1}절 '${s.title}'`, href: `${chapterHref(t, i + 1)}#s${j + 1}` })),
     })),
   ];
 }
@@ -74,7 +74,7 @@ export function intuitionsPage(t?: Theory): void {
     h(
       "p",
       { class: "opening" },
-      `${t ? "이 이론" : "사이트의 이론들"}에서 상식과 부딪히는 곳 ${count}군데를 한곳에 모았습니다. 왼쪽은 흔히 하는 생각, 오른쪽은 실제로 재면 나오는 것, 아래 한 줄은 둘이 어디서 갈리는지입니다.`,
+      `${t ? "이 이론" : "사이트의 이론들"}에서 상식과 부딪히는 곳 ${count}군데를 한곳에 모았습니다. '흔한 생각'과 '실제로는'을 나란히 놓고, 그 아래에 둘이 어디서 갈리는지 한 줄로 적었습니다.`,
     ),
     ...(t ? [] : [theoryFilter(sections)]),
     ...sections.values(),

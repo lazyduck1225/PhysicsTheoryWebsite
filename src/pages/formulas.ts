@@ -2,7 +2,9 @@
 // 수식 지도는 데이터의 mapRow(줄)와 links(선)만 보고 그린다 (화면 코드는 이론 이름을 모른다, FR-X-01). 전역 v로 모든 노드가 같이 바뀐다 (FR-M-04). 손잡이는 지도 바로 위 속도 막대 (FR-S-14·FR-M-07 0.21, R-6 C-31).
 import type { Theory } from "../../content/types";
 import { h, s, url } from "../ui/dom";
-import { chapterHref, formulaCard, formulaHref, formulaSlug } from "../ui/formula-card";
+import { formulaCard } from "../ui/formula-card";
+import { chapterHref, formulaHref, formulaSlug } from "../ui/hrefs";
+import { copyLink } from "../ui/share";
 import { still } from "../figures/stills";
 import { layout, pager, setRail } from "../ui/layout";
 import { basicsRail, railFor } from "../ui/rail";
@@ -189,14 +191,7 @@ function speedBar(self: object, onChange: (v: number) => void): HTMLElement {
     range.value = String(nv);
     onChange(nv);
   });
-  copy.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      copied.textContent = "복사했습니다";
-    } catch {
-      copied.textContent = "주소창의 링크를 복사하세요";
-    }
-  });
+  copy.addEventListener("click", () => copyLink(location.href, copied));
   return h("div", { class: "speed-bar" }, h("span", { class: "sb-head" }, h("i", { class: "v-sym" }, "v"), " = ", num), range, h("span", { class: "sb-foot" }, copy, copied));
 }
 

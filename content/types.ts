@@ -255,6 +255,8 @@ export interface OverviewSection {
   heading: string;
   paras: string[];
   list?: string[];
+  /** 절 끝에 붙는 시뮬레이터 (R-5 FR-S의 SIM-n) */
+  sim?: string;
   /** 이 절의 물리·역사 진술이 기대는 R-4 ID (SR-P, SR-S, SR-H). 사이트 안내만 있는 절은 빈 배열 */
   claims: string[];
 }

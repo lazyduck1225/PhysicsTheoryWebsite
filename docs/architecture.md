@@ -38,9 +38,10 @@
 | `src/entry.ts` | 모든 페이지의 입구. `<body data-page>`를 보고 `src/pages/`의 페이지를 만든다 |
 | `src/pages/` | 페이지: 홈, 묶음 개요, 이론 배경·개요, 챕터, 수식집·수식 항목, 용어집, 직관 모음, 404. `about.ts`(검증 방식)는 내린 상태로 남김 |
 | `src/ui/` | 공통 컴포넌트: 6블록, 용어 팝오버, 수식 렌더(KaTeX)·항 브래킷, 수식 카드, 상단바·챕터 지도 |
-| `src/sims/` | 시뮬레이터 SIM-1~8과 공통 틀(`frame.ts`), 비교 그림(`compare.ts`), 3D 광원뿔(`sim4-cone.ts`). 데이터의 `sim` 글자를 `index.ts`가 읽어 고른다 |
+| `src/sims/` | 시뮬레이터 SIM-1~9과 공통 틀(`frame.ts`), 비교 그림(`compare.ts`), 3D 광원뿔(`sim4-cone.ts`). 데이터의 `sim` 글자를 `index.ts`가 읽어 고른다 |
 | `src/figures/` | 본문 그림(FIG-n)과 홈 체험 무대(`hero-clock.ts`), 묶음 개요 머리 그림(`curved-grid.ts`) |
 | `src/edit/` | 문장 편집 모드 `?edit=1` (R-5 FR-W-11). `source-index.ts`는 DOM 없는 순수 함수라 테스트가 검사한다 |
+| `src/build/` | 빌드 때만 쓰는 순수 함수: 페이지마다 설명과 본문 글(`page-text.ts`), 미리보기 그림 목록(`og.ts`). `vite.config.ts`가 부른다 (R-5 NFR-P-03·04) |
 | `content/site.ts`, `content/groups.ts` | 사이트 이름(`SITE_NAME`)·홈 문구, 이론 묶음(상대성이론 등) |
 | `content/about.ts` | 검증 방식 페이지(S-50) 글. 사이트 공통이라 이론 폴더 밖. 페이지는 내림(2026-12-08), 글과 `src/pages/about.ts`는 다시 열 때 쓰려고 남김. 푸터 한 줄 소개가 `about.lead`를 쓴다 |
 | `src/physics/` | 계산 함수 (이론별 파일: `special-relativity.ts`) |
@@ -51,6 +52,7 @@
 | `public/images/` | 사진(출처는 `sources/`) |
 | `public/prototype/` | 기획 단계 프로토타입 원본. 새 구조로 옮기면서 참고만 한다 |
 | `scripts/ai-tells.mjs` | 원고 AI 티 후보 찾기 (R-2 5-3절). CI 실행 요약에 적힌다 |
+| `scripts/og-images.mjs` | 링크 미리보기 그림 만들기 (`npm run build` 뒤에). 장·이론 제목이 바뀌면 다시 돌려 `public/og/`를 커밋한다. Playwright 필요 |
 | `docs/` | 기획·화면·사이트맵·수식 지도·이 문서 |
 | `docs/rules/` | 규칙 문서 (작성 규칙, 용어집, 이론 정의서, 개발 요건, 디자인 시스템, 검증). 목록은 `CLAUDE.md` |
 | `CLAUDE.md` | 규칙 문서 체계와 작업 방식 (R-1) |

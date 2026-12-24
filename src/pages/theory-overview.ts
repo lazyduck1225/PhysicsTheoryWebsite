@@ -3,8 +3,8 @@
 import type { Theory } from "../../content/types";
 import { renderBlocks } from "../ui/blocks";
 import { h, reducedMotion, url } from "../ui/dom";
-import { chapterHref, formulaHref } from "../ui/formula-card";
-import { layout, pager, setLinked, setRail } from "../ui/layout";
+import { chapterHref, formulaHref } from "../ui/hrefs";
+import { inlineRail, layout, pager, setLinked, setRail } from "../ui/layout";
 import { basicsRail, railFor, termsIn } from "../ui/rail";
 import { circled } from "../ui/math";
 import { chapterMap } from "../ui/chapter-map";
@@ -63,14 +63,19 @@ export function overviewPage(t: Theory): void {
     };
   });
 
+  const railCards = (k: number) => {
+    const p = t.pieces[k - 1];
+    const known = ctxAtPiece(t, k);
+    return railFor(t, { formulas: p.formulas, term: p.term, terms: termsIn(p.blocks, known.entries.filter((e) => known.allowed.has(e.name))), claims: p.claims, claimsTitle: "이 부분에 적용되는 원리", formulasTitle: "이 부분의 수식" });
+  };
+
   /** 조각 고르기: 문장 표시·왼쪽 메뉴 연결 장·해설 칸을 그 조각으로 */
   function select(k: number, go: boolean): void {
     const p = t.pieces[k - 1];
     buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === k - 1)));
     cards.forEach((c, j) => c.el.classList.toggle("on", j === k - 1));
     setLinked(map, p.chapters);
-    const known = ctxAtPiece(t, k);
-    setRail(rail, railFor(t, { formulas: p.formulas, term: p.term, terms: termsIn(p.blocks, known.entries.filter((e) => known.allowed.has(e.name))), claims: p.claims, claimsTitle: "이 부분에 적용되는 원리", formulasTitle: "이 부분의 수식" }), `${circled(k - 1)} ${p.text.trim()}`);
+    setRail(rail, railCards(k), `${circled(k - 1)} ${p.text.trim()}`);
     history.replaceState(null, "", `#piece-${k}`);
     if (go) scroll(cards[k - 1].el);
   }
@@ -99,6 +104,7 @@ export function overviewPage(t: Theory): void {
         });
       c.panel.append(
         renderBlocks(p.blocks, { id: `piece-${k}`, theoryId: t.id, ctx: ctxAtPiece(t, k), term: p.term, back: p.blocks.back, links }),
+        inlineRail("이 부분의 원리와 수식", () => railCards(k)),
         h("div", { class: "pager" }, h("span", { class: "muted" }, `${k} / ${t.pieces.length}`), next),
       );
     }
@@ -119,7 +125,7 @@ export function overviewPage(t: Theory): void {
       {},
       h("li", {}, "문장의 형광펜 부분을 누르면 그 부분의 풀이로 갑니다."),
       h("li", {}, "풀이의 \"실험해 보기\"를 펼치면 질문이 나옵니다. 답을 예상해 보면 결과와 설명이 이어집니다."),
-      h("li", {}, "오른쪽 해설 칸에서 원리와 수식을 읽습니다. 끝까지 읽으면 장으로 이어집니다."),
+      h("li", {}, "원리와 수식은 해설에 있습니다. 넓은 화면에서는 오른쪽 칸, 휴대폰에서는 실험 맨 끝의 접힌 줄입니다."),
     ),
     h("div", { class: "btn-row" }, okBtn),
   );

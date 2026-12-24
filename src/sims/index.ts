@@ -10,9 +10,10 @@ import { sim5 } from "./sim5-energy";
 import { sim6 } from "./sim6-light";
 import { sim7 } from "./sim7-add";
 import { sim8 } from "./sim8-twins";
+import { sim9 } from "./sim9-everyday";
 
 type Make = (spec: string, simplified?: string[]) => HTMLElement;
-const SIMS: Record<string, Make> = { 1: sim1, 2: sim2, 3: sim3, 4: sim4, 5: sim5, 6: sim6, 7: sim7, 8: sim8 };
+const SIMS: Record<string, Make> = { 1: sim1, 2: sim2, 3: sim3, 4: sim4, 5: sim5, 6: sim6, 7: sim7, 8: sim8, 9: sim9 };
 
 export function createSim(spec: string, o: { simplified?: string[] } = {}): HTMLElement {
   if (spec.includes("속도 더하기 계산기")) return sim7("계산기", o.simplified);

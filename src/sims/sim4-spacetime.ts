@@ -5,12 +5,15 @@ import { h, s } from "../ui/dom";
 import { fix } from "../ui/num";
 import { cell, type Frame, label, line, makeFrame, put, scenePoint, slider } from "./frame";
 import { sim4Cone } from "./sim4-cone";
+import { sim4Points } from "./sim4-points";
 
 const TR = 13; // t: 0 ~ 13 년
 
 export function sim4(spec: string, simplified?: string[]): HTMLElement {
   // 5장 광원뿔 절: 공간 둘 + 시간 3D 모드 (R-5 SIM-4 3D)
   if (spec.includes("광원뿔")) return sim4Cone(spec, simplified);
+  // 5장 첫 절: 축과 점만 (R-5 SIM-4 점 찍기)
+  if (spec.includes("점 찍기")) return sim4Points();
   const mini = spec.includes("축소판");
   const withDistance = spec.includes("거리");
   const showLorentz = spec.includes("수식 두 줄");
@@ -32,6 +35,9 @@ export function sim4(spec: string, simplified?: string[]): HTMLElement {
       const x = Number(f.opt.ex);
       const p = lorentz(t, x, f.v);
       const g = fix(gamma(f.v), 3);
+      // 좁은 화면은 결과를 다음 줄로 내린다 (R-5 FR-S-02 0.37)
+      if (showLorentz && f.compact)
+        return `\\begin{aligned} t' &= ${g}\\,(${fix(t, 2)} - ${fix(f.v, 3)}\\times ${fix(x, 2)}) \\\\ &= ${fix(p.t, 2)} \\\\ x' &= ${g}\\,(${fix(x, 2)} - ${fix(f.v, 3)}\\times ${fix(t, 2)}) \\\\ &= ${fix(p.x, 2)} \\end{aligned}`;
       if (showLorentz)
         return `\\begin{aligned} t' &= \\gamma(t - vx/c^2) = ${g}\\,(${fix(t, 2)} - ${fix(f.v, 3)}\\times ${fix(x, 2)}) = ${fix(p.t, 2)} \\\\ x' &= \\gamma(x - vt) = ${g}\\,(${fix(x, 2)} - ${fix(f.v, 3)}\\times ${fix(t, 2)}) = ${fix(p.x, 2)} \\end{aligned}`;
       if (showInterval) return `s^2 = (c\\Delta t)^2 - (\\Delta x)^2 = ${fix(t, 2)}^2 - ${fix(x, 2)}^2 = ${fix(interval(t, x), 2)}`;
@@ -75,7 +81,9 @@ function otherFrame(f: Frame, through?: { t: number; x: number }): void {
   const u = f.observer === "ground" ? f.v : -f.v; // 다른 사람이 보는 사람에 대해 움직이는 속도
   const cls = f.observer === "ground" ? "stroke-train" : "stroke-ground";
   f.svg.append(line(X(f, 0), T(f, 0), X(f, u * TR), T(f, TR), cls, 3));
-  f.svg.append(put(f, X(f, u * TR * 0.42) + (u > 0 === Math.abs(u) > 0.45 ? -8 : 8), T(f, TR * 0.42), f.observer === "ground" ? "기차의 길" : "땅의 길", "small", u > 0 === Math.abs(u) > 0.45 ? "end" : "start"));
+  // 이름은 선의 위쪽 끝, 시간 축 쪽에: 가운데 높이에서는 '같은 순간' 선과 겹친다
+  const inner = Math.abs(u) > 0.45; // 느리면 시간 축과 붙으므로 바깥쪽에
+  f.svg.append(put(f, X(f, u * TR * 0.86) + (u > 0 === inner ? -8 : 8), T(f, TR * 0.86), f.observer === "ground" ? "기차의 길" : "땅의 길", "small", u > 0 === inner ? "end" : "start"));
   if (through) {
     // 다른 사람의 '같은 순간' 선: 기울기 u (t = t0 + u(x − x0))
     const t1 = through.t + u * (-XR - through.x);
