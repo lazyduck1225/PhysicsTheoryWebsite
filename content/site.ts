@@ -48,7 +48,7 @@ export interface SitePage {
 
 export const site: SitePage = {
   headline: "움직이는 시계는 느리게 갑니다. 농담 아닙니다. 왜 그런지 따라가 봅시다.",
-  footerLead: "물리 이론을 문장으로 읽고 시뮬레이터로 확인하는 사이트입니다. 돈을 받지 않고 만듭니다.",
+  footerLead: "물리 이론을 문장으로 읽고 시뮬레이터로 확인하는 사이트입니다. 누구나 무료로 볼 수 있습니다.",
   definition: "수식을 직접 풀지는 못해도, 읽고 따라갈 수 있게.",
   lead: "내 시계로 재면, 나에 대해 달리는 시계는 정말로 느리게 갑니다. 어렵게만 느껴졌던 물리 이론을 문장과 시뮬레이터로 하나씩 따라가 봅니다.",
   exampleFormula: "gamma",
@@ -72,7 +72,7 @@ export const site: SitePage = {
     lookup: {
       formulas: "핵심 수식 {n}개를 기호부터 풀어 읽습니다.",
       glossary: "처음 보는 말 {n}개를 쉬운 말로 적었습니다.",
-      intuitions: "상식과 어긋나는 곳 {n}개를 모았습니다.",
+      intuitions: "상식과 어긋나는 곳 {n}군데를 모았습니다.",
     },
   },
   report: {
@@ -81,7 +81,7 @@ export const site: SitePage = {
     href: "https://github.com/lazyduck1225/PhysicsTheoryWebsite/issues/new",
     template: "어느 문장이나 그림이 이상한지 적어 주세요.",
   },
-  chapterEnd: { read: "장 읽음", left: (n) => `이 장에 열지 않은 질문이 ${n}개 있습니다`, next: "다음 장", last: "수식집에서 다섯 수식 다시 보기", report: "읽다가 이상한 데가 있었습니까?" },
+  chapterEnd: { read: "장 읽음", left: (n) => `이 장에 아직 열지 않은 질문이 ${n}개 있습니다`, next: "다음 장", last: "수식집에서 다섯 수식 다시 보기", report: "읽다가 이상한 데가 있었습니까?" },
   notFound: {
     title: "찾는 페이지가 없습니다",
     body: "주소가 바뀌었거나 잘못 입력된 것 같습니다. 아래에서 가고 싶은 곳을 골라 주세요.",
@@ -89,7 +89,7 @@ export const site: SitePage = {
     start: "처음부터 읽기",
     formulas: "수식집",
     chapters: "장 목록",
-    report: "사이트 안의 링크를 눌러 왔다면 끊어진 링크입니다.",
+    report: "사이트 안의 링크를 눌러서 왔다면 그 링크가 끊어진 것입니다.",
   },
   share: "이 장 링크 보내기",
   banner: {

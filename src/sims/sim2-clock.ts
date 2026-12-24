@@ -168,14 +168,14 @@ function muon(simplified?: string[]): HTMLElement {
           line(x, top, x, end, cls, 2),
           s("circle", { cx: x, cy: yKm(startKm - Math.min(reach, startKm) * f.t), r: 7, class: lands || f.t < 1 ? "fill-train" : "fill-muted" }),
           put(f, x + 14, top - 12, name, "small", "start"),
-          put(f, x + 14, y1, lands ? "땅에 닿습니다" : "여기서 사라집니다", "", "start"),
-          put(f, x + 14, y1 + 18, lands ? `${fix(reach, 1)} km까지 갈 수 있습니다` : `내려온 거리 ${reach < 1 ? `${plain(reach * 1000, 3)} m` : `${fix(reach, 1)} km`}`, "small", "start"),
+          put(f, x + 14, y1, lands ? "땅에 닿습니다" : "평균 여기까지 옵니다", "", "start"),
+          put(f, x + 14, y1 + 18, lands ? `${fix(reach, 1)} km까지 갑니다(평균)` : `내려온 거리 ${reach < 1 ? `${plain(reach * 1000, 3)} m` : `${fix(reach, 1)} km`}`, "small", "start"),
         );
       }
       f.readout.replaceChildren(
         cell("γ", plain(g, 3)),
-        cell("뮤온 자기 시계", "2.2마이크로초"),
-        cell("땅에서 잰 수명", `${fix(dilate(tau, f.v) * 1e6, 1)}마이크로초`),
+        cell("뮤온이 잰 평균 수명", "2.2마이크로초"),
+        cell("땅에서 잰 평균 수명", `${fix(dilate(tau, f.v) * 1e6, 1)}마이크로초`),
         cell("지연이 없다면", `${plain(noDilKm * 1000, 3)} m`),
         cell("실제", `${fix(lifeKm, 1)} km`),
       );

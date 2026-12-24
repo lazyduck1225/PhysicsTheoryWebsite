@@ -291,7 +291,7 @@ function footer(): HTMLElement {
       h(
         "div",
         { class: "footer-bottom" },
-        h("p", {}, `© ${year} ${SITE_NAME} · 돈을 받지 않고 만듭니다`),
+        h("p", {}, `© ${year} ${SITE_NAME} · 비영리 사이트입니다`),
         h("p", {}, "전공자 감수 전입니다."),
       ),
     ),

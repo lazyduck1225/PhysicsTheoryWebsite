@@ -154,7 +154,7 @@ export function homePage(): void {
     // ② 물리이론
     band("band-light", bandHead(`읽을 수 있는 이론 ${theories.length}개`, site.theoriesHeading, site.theoriesLead), theoryMap()),
     // ③ 읽는 법 (0.33, 옛 구성 특징 + 보는 방법)
-    band("band-gray", bandHead(`${first.title} 예`, site.home.guideHeading, site.home.guideLead), guideSteps(first), lookup()),
+    band("band-gray", bandHead(`${first.title}을 예로`, site.home.guideHeading, site.home.guideLead), guideSteps(first), lookup()),
     // 검증 띠는 S-50을 내린 동안 뺀다 (R-5 NFR-V-03 0.13 [보류]). 글은 content/site.ts verifyHeading·verifyText에 남김
   );
 }
