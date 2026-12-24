@@ -173,7 +173,7 @@ function ballToss(): HTMLElement {
       const landed = f.t >= 1;
       f.readout.replaceChildren(
         cell("기차", u === 0 ? "멈춤" : `시속 ${u} km`),
-        cell("속도", braking ? "던지는 동안 줍니다 (브레이크)" : "일정합니다"),
+        cell("속도", braking ? "던지는 동안 줄어듭니다 (브레이크)" : "일정합니다"),
         cell("공이 떨어진 곳", !landed ? "—" : braking ? "앞쪽으로 쏠렸습니다" : "던진 손"),
       );
     },
@@ -244,7 +244,7 @@ function twoCities(): HTMLElement {
         aria: "빛을 보내는 자리 (서울 0 ~ 부산 1)",
         onChange: () => f.reset(),
       }),
-      h("p", { class: "muted" }, "시간은 빛이 서울에서 부산까지 가는 시간을 1로 칩니다. 빛이 닿는 순간 그 도시 시계를 12시로 맞춥니다."),
+      h("p", { class: "muted" }, "빛이 서울에서 부산까지 가는 시간을 1로 놓고 잽니다. 빛이 닿는 순간 그 도시 시계를 12시로 맞춥니다."),
     ],
   }).root;
 }

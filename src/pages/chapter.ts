@@ -76,7 +76,7 @@ export function chapterPage(t: Theory, slug: string): void {
           c.sections[0] ? h("p", { class: "ch-band-q" }, c.sections[0].blocks.question) : null,
         ),
       ),
-      h("p", { class: "opening" }, c.opening, " ", h("a", { href: pieceHref(t, c.pieces[0]) }, "한 문장에서 보기")),
+      h("p", { class: "opening" }, c.opening, " ", h("a", { href: pieceHref(t, c.pieces[0]) }, "개요에서 이 문장 보기")),
       leadScene(c.lead),
       h(
         "nav",

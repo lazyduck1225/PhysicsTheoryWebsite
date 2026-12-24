@@ -43,7 +43,7 @@ function theorySection(t: Theory, siteLevel: boolean): HTMLElement {
   return h(
     "section",
     { class: "collection-theory", "aria-label": t.title },
-    siteLevel ? h("div", { class: "collection-head" }, h("h2", {}, t.title), h("a", { class: "btn", href: url(`${t.id}/intuitions/`) }, "이 이론 직관만")) : null,
+    siteLevel ? h("div", { class: "collection-head" }, h("h2", {}, t.title), h("a", { class: "btn", href: url(`${t.id}/intuitions/`) }, "이 이론의 직관만 보기")) : null,
     // 장별 바로가기 (FR-T-04 0.20): 알약 칩 줄
     h("nav", { class: "jump-row", "aria-label": `${t.title} 장별 바로가기` }, h("ul", {}, groups.map((g) => h("li", {}, h("a", { href: `#g-${g.id}` }, g.title, h("span", { class: "g-count" }, String(g.cards.length))))))),
     ...groups.flatMap((g) => [
