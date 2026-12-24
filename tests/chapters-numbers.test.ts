@@ -328,3 +328,30 @@ describe("홈 체험 무대 판독기 (R-4 FIG-05 0.10)", () => {
     expect(clockSeconds(run, 0.6).ground).toBeCloseTo(3.75, 9);
   });
 });
+
+describe("웹 출처 2차 대조에서 고친 문장의 수 (R-4 0.22)", () => {
+  const lag = (dx: number, v: number) => -lorentz(0, dx, v).t; // 땅에서 동시인 두 사건, 땅에서 잰 거리 dx
+
+  it("SR-S-32 어긋남은 땅에서 잰 거리에 비례하고, 속도에는 비례보다 가파르게 커진다", () => {
+    expect(lag(20, 0.6) / lag(10, 0.6)).toBeCloseTo(2, 12);
+    expect(lag(10, 0.002) / lag(10, 0.001)).toBeCloseTo(2, 4);
+    expect(lag(10, 0.9) / lag(10, 0.45)).toBeGreaterThan(4);
+  });
+
+  it("SR-S-13 느려도 아주 멀면 시각이 그대로가 아니다", () => {
+    expect(lag(6, 1e-6)).toBeLessThan(1e-5);
+    expect(lag(2_000_000, 0.001)).toBeCloseTo(2000, 0);
+  });
+
+  it("SR-S-23 같은 방향이면 그냥 더한 값보다 작고, 반대 방향이면 크다", () => {
+    expect(add(0.5, 0.3)).toBeLessThan(0.8);
+    expect(add(0.5, -0.3)).toBeGreaterThan(0.2);
+  });
+
+  it("SR-S-38 도중에 방향을 바꾼 시계는 간격보다 적게 잰다: 40 < 202", () => {
+    const v = 99 / 101;
+    expect(2 * Math.sqrt(interval(101, 99))).toBeCloseTo(40, 9);
+    expect(202 / gamma(v)).toBeCloseTo(40, 9);
+    expect(Math.sqrt(interval(202, 0))).toBe(202);
+  });
+});

@@ -23,7 +23,7 @@ export const symbols: SymbolEntry[] = [
   {
     sym: "s",
     read: "에스",
-    plain: "시공간 간격. s² = (cΔt)² − (Δx)². 두 사건을 모두 지나는 시계가 잰 시간과 같습니다",
+    plain: "시공간 간격. s² = (cΔt)² − (Δx)². 일정한 속도로 두 사건을 모두 지나는 시계가 잰 시간과 같습니다",
     unit: "년",
   },
   { sym: "y", read: "와이", plain: "x와 직각인 또 하나의 위치 방향", unit: "광년" },
