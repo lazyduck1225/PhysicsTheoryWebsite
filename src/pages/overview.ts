@@ -80,7 +80,7 @@ export function groupPage(id: string): void {
     h(
       "section",
       { class: "ov-section" },
-      h("h2", { id: "theories" }, `${g.name}에 든 이론`),
+      h("h2", { id: "theories" }, `${g.name}에 속한 이론`),
       h(
         "ul",
         { class: "theory-cards" },
