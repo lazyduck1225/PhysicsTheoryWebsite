@@ -1,4 +1,4 @@
-// 이어 읽기 (R-5 FR-C-06). 이론 배경 페이지와 사이트 홈 이론 카드(FR-X-05 ②)가 같이 쓴다.
+// 이어 읽기 (R-5 FR-C-06). 이론 배경 페이지에만 둔다. 사이트 홈에는 두지 않는다 (FR-X-05 0.40).
 import type { Theory } from "../../content/types";
 import { lastSpot, readChapters } from "../progress";
 import { chapterHref } from "./hrefs";
