@@ -66,7 +66,7 @@ export function pageText(data: PageData, base: string): PageText {
     case "home":
       return {
         description: `${site.headline} ${site.footerLead}`,
-        body: [h(1, site.headline), p(site.lead), ...theories.map((x) => h(2, x.title) + p(x.sentence) + link(`${x.id}/`, `${x.title} 배경`) + chapterList(x)), ...upcoming.map((u) => h(2, u.title) + p(`${u.teaser ?? ""} ${site.upcomingNote}`))].join(""),
+        body: [h(1, site.headline), p(site.lead), ...theories.map((x) => h(2, x.title) + p(x.sentence) + link(`${x.id}/`, `${x.title} 배경`) + chapterList(x)), ...upcoming.map((u) => h(2, u.title) + p(`준비 중입니다. ${u.teaser ?? ""}`))].join(""),
       };
     case "group": {
       const g = groups.find((x) => x.id === data.group)!;

@@ -185,7 +185,7 @@ export function formulaCard(f: Formula, t: Theory, o: { compact?: boolean } = {}
     "header",
     {},
     h("span", { class: "code" }, f.code),
-    h("h2", { class: "name" }, f.name),
+    h(o.compact ? "h3" : "h1", { class: "name" }, f.name),
     exprEl(f.expr, f.spoken, !o.compact),
     h("p", { class: "meaning" }, rich(f.meaning)),
   );

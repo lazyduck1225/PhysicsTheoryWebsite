@@ -143,6 +143,7 @@ export function makeFrame(o: FrameOpts): Frame {
     f.W = f.compact ? (o.compact.W ?? 340) : (o.W ?? 640);
     f.H = f.compact ? o.compact.H : (o.H ?? 300);
     svg.setAttribute("viewBox", `0 0 ${f.W} ${f.H}`);
+    svg.style.setProperty("--ar", String(f.W / f.H));
   };
   size();
   narrow?.addEventListener("change", () => {
@@ -196,12 +197,12 @@ export function makeFrame(o: FrameOpts): Frame {
       };
       tween = requestAnimationFrame(step);
     };
-    controls.append(h("div", { class: "v-label" }, label), range, limit);
+    controls.append(h("div", { class: "v-block" }, h("div", { class: "v-label" }, label), range, rangeEnds(...((o.lead ? [`${Math.round(min * 100)}%`, `${Math.round(max * 100)}%`] : [cText(min), cText(max)]) as [string, string])), limit));
     if (sp.presets !== false && !o.lead) {
       controls.append(
         h(
           "div",
-          { class: "btn-row", role: "group", "aria-label": "속도 프리셋" },
+          { class: "btn-row presets", role: "group", "aria-label": "속도 프리셋" },
           PRESETS.filter(([, v]) => v >= min && v <= max).map(([name, v]) =>
             h(
               "button",
@@ -297,8 +298,7 @@ export function makeFrame(o: FrameOpts): Frame {
   }
 
   const parts: (Node | null)[] = [
-    h("div", { class: "sim-title" }, title),
-    formulaBox,
+    h("div", { class: "sim-head" }, h("div", { class: "sim-title" }, title), formulaBox),
     // 어두운 무대 (R-6 C-09): 장면 → 안내 → 범례 → 조작 줄 → 이 시뮬레이터만의 조작 → 판독기. 막대가 그림 바로 밑에 있어야 둘을 같이 본다
     h(
       "div",
@@ -368,6 +368,12 @@ function enableGrab(f: Frame, g: Grab): void {
   f.svg.addEventListener("pointercancel", end);
 }
 
+/** 막대 양 끝의 최솟값·최댓값 (R-6 C-10 0.41). 화면 읽기 프로그램은 막대에서 바로 읽으므로 숨긴다 */
+export const rangeEnds = (min: string, max: string): HTMLElement => h("div", { class: "range-ends", "aria-hidden": "true" }, h("span", {}, min), h("span", {}, max));
+
+/** 끝값 표기: 0c, 0.95c, 0.999c */
+const cText = (v: number): string => `${Number(v.toFixed(3))}c`;
+
 /** 읽기 칸 하나: "이름 값" */
 export const cell = (name: string, value: string): HTMLElement => h("span", {}, `${name} `, h("b", {}, value));
 
@@ -387,7 +393,7 @@ export function toggle(label: string, f: Frame, key: string, onChange?: () => vo
 export function slider(
   f: Frame,
   key: string,
-  o: { min: number; max: number; step: number; text: (x: number) => string; aria: string; onChange?: () => void },
+  o: { min: number; max: number; step: number; text: (x: number) => string; /** 막대 양 끝에 적는 값 (R-6 C-10) */ end: (x: number) => string; aria: string; onChange?: () => void },
 ): HTMLElement {
   const out = h("span", {}, o.text(Number(f.opt[key])));
   const r = h("input", { type: "range", min: o.min, max: o.max, step: o.step, value: Number(f.opt[key]), "aria-label": o.aria });
@@ -397,7 +403,7 @@ export function slider(
     o.onChange?.();
     f.redraw();
   });
-  return h("div", { class: "controls" }, h("div", { class: "v-label" }, out), r);
+  return h("div", { class: "controls" }, h("div", { class: "v-block" }, h("div", { class: "v-label" }, out), r, rangeEnds(o.end(o.min), o.end(o.max))));
 }
 
 /** SVG 글자 */

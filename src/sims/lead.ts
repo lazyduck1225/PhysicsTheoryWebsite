@@ -32,7 +32,7 @@ function dial(f: Frame, cx: number, cy: number, r: number, sec: number, who: "gr
   f.svg.append(line(cx, cy, hx, hy, `stroke-${who}`, 4), s("circle", { cx, cy, r: 4, class: `fill-${who}` }));
 }
 
-// 1장: 공은 쫓아갈수록 느리게 재진다. 빛은 물음표 (FIG-07)
+// 1장: 공은 쫓아갈수록 느리게 측정된다. 빛은 물음표 (FIG-07)
 const BALL = 0.9;
 const chase: Scene = {
   H: 210,
@@ -126,7 +126,7 @@ const clocks: Scene = {
   },
 };
 
-// 4장: 짧게 재지는 기차 (FIG-10). 위 줄은 멈춰 있을 때, 아래 줄은 달릴 때. 겹치면 늘어나 보인다 (R-6 DS-46 0.37)
+// 4장: 짧게 측정되는 기차 (FIG-10). 위 줄은 멈춰 있을 때, 아래 줄은 달릴 때. 겹치면 늘어나 보인다 (R-6 DS-46 0.37)
 const P4 = (f: Frame) => (f.compact ? { mid: 170, L: 290 } : { mid: 320, L: 510 });
 const shorter: Scene = {
   H: 240,
@@ -138,7 +138,7 @@ const shorter: Scene = {
     at: (f) => [P4(f).mid + contract(P4(f).L, f.v) / 2, 194],
     // 재진 길이 → 속도: L/L₀ = √(1 − v²)
     to: (f, x) => f.toV(Math.sqrt(1 - clamp((2 * (x - P4(f).mid)) / P4(f).L, 0, 1) ** 2)),
-    hint: "앞코를 옆으로 끌면 그 길이로 재지는 속도가 됩니다.",
+    hint: "앞코를 옆으로 끌면 그 길이로 측정되는 속도가 됩니다.",
   },
   draw: (f) => {
     const { mid, L } = P4(f);

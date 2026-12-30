@@ -3,7 +3,7 @@
 import { add, additionShortfall } from "../physics/special-relativity";
 import { h, s } from "../ui/dom";
 import { fix, plain } from "../ui/num";
-import { C_KMH, cell, type Frame, label, line, makeFrame, put } from "./frame";
+import { C_KMH, cell, type Frame, label, line, makeFrame, put, rangeEnds } from "./frame";
 import { trainPath } from "./strobe";
 
 export function sim7(spec: string, simplified?: string[]): HTMLElement {
@@ -76,7 +76,7 @@ function uControl(f: Frame): HTMLElement {
     f.redraw();
   });
   sync();
-  return h("div", { class: "controls" }, h("div", { class: "v-label" }, out), r, h("div", { class: "btn-row" }, light));
+  return h("div", { class: "controls" }, h("div", { class: "v-block" }, h("div", { class: "v-label" }, out), r, rangeEnds("0c", "0.99c")), h("div", { class: "btn-row" }, light));
 }
 
 /** 조각 ①: 시속 300 km 기차 안에서 시속 5 km로 걷기. 앞/뒤 */

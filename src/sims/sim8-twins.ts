@@ -89,8 +89,8 @@ export function sim8(spec: string, simplified?: string[]): HTMLElement {
     draw: (f) => draw(f, nowLines),
     extra: (f) => {
       const out = [];
-      if (paths) out.push(slider(f, "T", { min: 0, max: 20, step: 0.5, text: (T) => `방향을 바꾸는 시간 (지구 시계로) ${fix(T, 1)}년`, aria: "방향을 바꾸는 시간 (년)" }));
-      if (!agesOnly && !paths) out.push(slider(f, "d", { min: 10, max: 99, step: 1, text: (d) => `반환점까지 ${d}광년`, aria: "반환점까지 거리 (광년)" }));
+      if (paths) out.push(slider(f, "T", { min: 0, max: 20, step: 0.5, text: (T) => `방향을 바꾸는 시간 (지구 시계로) ${fix(T, 1)}년`, end: (T) => `${T}년`, aria: "방향을 바꾸는 시간 (년)" }));
+      if (!agesOnly && !paths) out.push(slider(f, "d", { min: 10, max: 99, step: 1, text: (d) => `반환점까지 ${d}광년`, end: (d) => `${d}광년`, aria: "반환점까지 거리 (광년)" }));
       return out;
     },
   }).root;

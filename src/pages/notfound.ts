@@ -17,7 +17,7 @@ export function notFoundPage(): void {
       h(
         "div",
         { class: "band-inner" },
-        h("p", { class: "band-tag" }, "404"),
+        h("p", { class: "muted" }, "404"),
         h("h1", { class: "band-title" }, nf.title),
         h("p", { class: "band-lead" }, nf.body),
         h(

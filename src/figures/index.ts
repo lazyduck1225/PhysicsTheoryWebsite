@@ -55,7 +55,7 @@ function wrap(draw: (narrow: boolean) => SVGElement, caption: string, id: string
   return h("figure", { class: "fig", "data-fig": id }, el, h("figcaption", {}, caption));
 }
 
-// FIG-01 1장 4절: 공은 쫓아가며 재면 덜 빠르게 재지고, 빛은 쫓아가며 재도 c다.
+// FIG-01 1장 4절: 공은 쫓아가며 재면 덜 빠르게 측정되고, 빛은 쫓아가며 재도 c다.
 function chase(): HTMLElement {
   const row = (y: number, what: "공" | "빛", narrow: boolean): SVGElement[] => {
     const light = what === "빛";
@@ -81,7 +81,7 @@ function chase(): HTMLElement {
   };
   return wrap(
     (n) =>
-      svg(n ? 320 : 600, n ? 236 : 200, "공은 쫓아가며 재면 일상 속도에서 u − v로 덜 빠르게 재지고, 빛은 쫓아가며 재도 c로 재진다", ...row(n ? 42 : 50, "공", n), ...row(n ? 166 : 150, "빛", n)),
+      svg(n ? 320 : 600, n ? 236 : 200, "공은 쫓아가며 재면 일상 속도에서 u − v로 덜 빠르게 측정되고, 빛은 쫓아가며 재도 c로 측정된다", ...row(n ? 42 : 50, "공", n), ...row(n ? 166 : 150, "빛", n)),
     "공에는 일상의 빼기가 맞습니다. 빛에 같은 빼기를 쓰면 실험과 어긋납니다.",
     "FIG-01",
   );

@@ -171,7 +171,7 @@ const length: Formula = {
   name: "길이 수축",
   expr: "L = L₀/γ",
   spoken: "L은 L 영 나누기 감마",
-  meaning: "움직이는 물체는 움직이는 방향으로 ==γ분의 1로 짧게== 재집니다.",
+  meaning: "움직이는 물체는 움직이는 방향으로 ==γ분의 1로 짧게== 측정됩니다.",
   answers: "달리는 기차의 길이는 땅에서 재면 얼마나 짧아집니까?",
   symbols: [
     { sym: "L", plain: "바깥에서 잰 길이" },

@@ -81,9 +81,9 @@ function otherFrame(f: Frame, through?: { t: number; x: number }): void {
   const u = f.observer === "ground" ? f.v : -f.v; // 다른 사람이 보는 사람에 대해 움직이는 속도
   const cls = f.observer === "ground" ? "stroke-train" : "stroke-ground";
   f.svg.append(line(X(f, 0), T(f, 0), X(f, u * TR), T(f, TR), cls, 3));
-  // 이름은 선의 위쪽 끝, 시간 축 쪽에: 가운데 높이에서는 '같은 순간' 선과 겹친다
+  // 이름은 선의 맨 위, 시간 축 쪽에(사건 점 이름과 떨어지게): 가운데 높이에서는 '같은 순간' 선과 겹친다
   const inner = Math.abs(u) > 0.45; // 느리면 시간 축과 붙으므로 바깥쪽에
-  f.svg.append(put(f, X(f, u * TR * 0.86) + (u > 0 === inner ? -8 : 8), T(f, TR * 0.86), f.observer === "ground" ? "기차의 길" : "땅의 길", "small", u > 0 === inner ? "end" : "start"));
+  f.svg.append(put(f, X(f, u * TR * 0.97) + (u > 0 === inner ? -8 : 8), T(f, TR * 0.97), f.observer === "ground" ? "기차의 길" : "땅의 길", "small", u > 0 === inner ? "end" : "start"));
   if (through) {
     // 다른 사람의 '같은 순간' 선: 기울기 u (t = t0 + u(x − x0))
     const t1 = through.t + u * (-XR - through.x);
@@ -125,7 +125,7 @@ function drawLightning(f: Frame): void {
 }
 
 function distanceSlider(f: Frame): HTMLElement {
-  return slider(f, "d", { min: 0, max: 20, step: 0.5, text: (d) => `두 번개 사이 ${fix(d, 1)}광년`, aria: "두 번개 사이 거리 (광년)" });
+  return slider(f, "d", { min: 0, max: 20, step: 0.5, text: (d) => `두 번개 사이 ${fix(d, 1)}광년`, end: (d) => `${d}광년`, aria: "두 번개 사이 거리 (광년)" });
 }
 
 function drawEvent(f: Frame, fixedInterval: boolean): void {

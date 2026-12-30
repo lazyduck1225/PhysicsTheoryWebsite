@@ -1,6 +1,6 @@
 // 링크 미리보기 그림 목록 (R-5 NFR-P-03 0.38). 그림은 scripts/og-images.mjs가 이 목록으로 만들어 public/og/에 둔다.
 // 그림에 들어가는 글은 제목뿐이다. 본문을 고칠 때마다 그림을 다시 만들지 않기 위해서다.
-import { SITE_NAME, site } from "../../content/site";
+import { SITE_NAME } from "../../content/site";
 import { theories } from "../../content/theories";
 import type { PageData } from "./page-text";
 
@@ -18,7 +18,7 @@ export const OG_HEIGHT = 630;
 
 export function ogCards(): OgCard[] {
   // 이론 그림은 홈 머리 문구와 같은 장면(달리는 시계)을 쓴다
-  const [ch] = site.home.example;
+  const ch = 3;
   return [
     { file: "og/home.png", page: "", eyebrow: "움직이며 배우는 물리 이론", title: SITE_NAME },
     ...theories.flatMap((t) => [

@@ -137,7 +137,7 @@ export const chapter7: Chapter = {
             "멈춰 있으면 운동량이 0이라 E = mc²만 남습니다. 그러니 E = mc²는 이 식에서 멈춘 경우입니다. 질량이 없는 빛은 반대로 E = pc만 남습니다. 빛도 에너지와 운동량을 가집니다.",
           ],
           why: [
-            "식을 E² − (pc)² = (mc²)²로 옮겨 보세요. 5장의 시공간 간격처럼 빼기 꼴입니다. 에너지와 운동량은 재는 사람마다 다르게 재지지만, 빼고 남는 mc²는 누가 재도 같습니다. 질량이 속도에 따라 안 변하는 것도 이 때문입니다.",
+            "식을 E² − (pc)² = (mc²)²로 옮겨 보세요. 5장의 시공간 간격처럼 빼기 꼴입니다. 에너지와 운동량은 재는 사람마다 다르게 측정되지만, 빼고 남는 mc²는 누가 재도 같습니다. 질량이 속도에 따라 안 변하는 것도 이 때문입니다.",
           ],
         },
         analogy: {
@@ -162,5 +162,10 @@ export const chapter7: Chapter = {
       "질량은 멈춰 있을 때 잰 값이고 속도에 따라 변하지 않습니다. 빨라질수록 커지는 건 에너지와 운동량입니다. 둘 다 γ가 곱해져 있어서 빛 속도 가까이에서 치솟습니다. 그래서 속도를 조금 더 올리는 데 에너지가 점점 더 많이 들고, 빛의 속도에는 닿을 수 없습니다.",
   },
   back: "\"같을 수 없다.\"를 만든 γ는 에너지에도 붙어 있습니다. 빛 속도에 가까워지면 γ가 한없이 커져서, 질량이 있는 물체는 그 속도에 닿을 수 없습니다. 멈춰 있으면 γ가 1이라 에너지 mc²가 남습니다.",
-  sources: ["1905b 2쪽", "1905a §10", "대중서 §XV", "T&W 7.1·7.3"],
+  sources: [
+    "Einstein, Does the Inertia of a Body Depend upon its Energy-Content? (1905) 2쪽",
+    "Einstein, On the Electrodynamics of Moving Bodies (1905) 10절",
+    "Einstein, Relativity: The Special and General Theory (1924 개정판) 15절",
+    "Taylor·Wheeler, Spacetime Physics 2판 (1992, CC BY 4.0) 7.1절, 7.3절",
+  ],
 };

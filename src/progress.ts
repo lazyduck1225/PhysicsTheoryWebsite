@@ -53,6 +53,11 @@ export function readChapters(theory: string): Set<number> {
   return new Set(load().read?.[theory] ?? []);
 }
 
+/** 읽은 장 수를 적는 한 가지 말 (FR-C-06 0.41) */
+export function readCountText(total: number, done: number): string {
+  return `${total}개 장 중 ${done}개 읽음`;
+}
+
 export function markRead(theory: string, chapter: number): void {
   const s = load();
   const list = new Set(s.read?.[theory] ?? []);

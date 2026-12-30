@@ -3,7 +3,7 @@ import { groups } from "../../content/groups";
 import { theories, upcoming } from "../../content/theories";
 import type { Overview, Theory } from "../../content/types";
 import { h, url } from "../ui/dom";
-import { layout, pager, setRail } from "../ui/layout";
+import { inlineRail, layout, pager, tocFromHeads } from "../ui/layout";
 import { basicsRail } from "../ui/rail";
 import { figure, timeline } from "../figures";
 import { createSim } from "../sims";
@@ -71,13 +71,14 @@ export function overviewSections(t: Theory): HTMLElement[] {
 
 export function groupPage(id: string): void {
   const g = groups.find((x) => x.id === id)!;
-  const { main, rail } = layout({ group: g.name, nav: "group", here: "개요" });
+  const frame = layout({ group: g.name, nav: "group", here: "개요" });
+  const { main } = frame;
   const members = theories.filter((t) => t.group === g.name);
-  if (members[0]) setRail(rail, basicsRail(members[0], "overview"));
   main.append(
     h("header", { class: "page-head" }, h("h1", {}, `${g.name} 개요`)),
     // 머리 그림 (FR-X-08 0.25, R-6 C-29 ②): 제목 바로 아래
     ...(g.figure ? [figure(g.figure)].filter((x): x is HTMLElement => x !== null) : []),
+    ...(members[0] ? [inlineRail(`${members[0].title}의 출발점`, () => basicsRail(members[0], "overview"))] : []),
     ...body(g.overview),
     h(
       "section",
@@ -102,4 +103,5 @@ export function groupPage(id: string): void {
     ),
     ...(members[0] ? [pager(undefined, { href: url(`${members[0].id}/`), label: members[0].title })] : []),
   );
+  tocFromHeads(frame, main.querySelector(".page-head")!);
 }

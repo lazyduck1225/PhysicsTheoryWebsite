@@ -6,7 +6,7 @@ import { stillOf } from "../figures/stills";
 import { pairCells } from "../ui/blocks";
 import { h, url } from "../ui/dom";
 import { chapterHref } from "../ui/hrefs";
-import { layout, setRail } from "../ui/layout";
+import { inlineRail, layout } from "../ui/layout";
 import { circled } from "../ui/math";
 import { basicsRail } from "../ui/rail";
 import { rich } from "../ui/terms";
@@ -64,8 +64,7 @@ function theorySection(t: Theory, siteLevel: boolean): HTMLElement {
 
 /** t가 있으면 이론 층, 없으면 사이트 층 */
 export function intuitionsPage(t?: Theory): void {
-  const { main, rail } = t ? layout({ theory: t, nav: "intuitions", here: "직관 모음" }) : layout({ site: true, nav: "intuitions", here: "직관 모음" });
-  if (t) setRail(rail, basicsRail(t, "intuitions"));
+  const { main } = layout({ ...(t ? { theory: t } : { site: true }), nav: "intuitions", here: "직관 모음" });
   const list = t ? [t] : theories;
   const count = list.reduce((n, x) => n + groupsOf(x).reduce((m, g) => m + g.cards.length, 0), 0);
   const sections = new Map(list.map((x) => [x.id, theorySection(x, !t)]));
@@ -76,7 +75,7 @@ export function intuitionsPage(t?: Theory): void {
       { class: "opening" },
       `${t ? "이 이론" : "사이트의 이론들"}에서 상식과 부딪히는 곳 ${count}군데를 한곳에 모았습니다. '흔한 생각'과 '실제로는'을 나란히 놓고, 그 아래에 둘이 어디서 갈리는지 한 줄로 적었습니다.`,
     ),
-    ...(t ? [] : [theoryFilter(sections)]),
+    ...(t ? [inlineRail("직관이 어긋나는 이유", () => basicsRail(t, "intuitions"))] : [theoryFilter(sections)]),
     ...sections.values(),
   );
 }
