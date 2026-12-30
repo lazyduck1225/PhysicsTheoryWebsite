@@ -1,10 +1,10 @@
 // 이론 개요 (R-5 FR-X-09 ② 0.24, R-6 C-47): 뼈대 문장 → 조각마다 풀이 카드(짧은 풀이 + "실험해 보기" 접힘 6블록) → 장 지도.
-// 문장의 조각을 누르면 그 카드로 가고 해설 칸이 그 조각으로 바뀐다. 주소 #piece-n은 그 카드의 실험을 펼친 채 연다.
+// 문장의 조각을 누르면 그 카드로 간다. 원리·수식은 펼친 실험 끝의 접힌 줄에 있다 (FR-W-04 ②). 주소 #piece-n은 그 카드의 실험을 펼친 채 연다.
 import type { Theory } from "../../content/types";
 import { renderBlocks } from "../ui/blocks";
 import { h, reducedMotion, url } from "../ui/dom";
 import { chapterHref, formulaHref } from "../ui/hrefs";
-import { inlineRail, layout, pager, setLinked, setRail } from "../ui/layout";
+import { inlineRail, layout, pager, setLinked, tocFromHeads } from "../ui/layout";
 import { basicsRail, railFor, termsIn } from "../ui/rail";
 import { circled } from "../ui/math";
 import { chapterMap } from "../ui/chapter-map";
@@ -12,8 +12,8 @@ import { ctxAtPiece } from "./terms-at";
 import { guideSeen, setGuideSeen } from "../progress";
 
 export function overviewPage(t: Theory): void {
-  const { main, map, rail } = layout({ theory: t, nav: "overview", here: "개요" });
-  setRail(rail, basicsRail(t, "overview"));
+  const frame = layout({ theory: t, nav: "overview", here: "개요" });
+  const { main, map } = frame;
   const scroll = (el: Element) => el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
 
   // 조각 버튼: <button>은 큰 글자에서 줄바꿈이 안 돼 span + role="button" (R-6 DS-21)
@@ -69,13 +69,12 @@ export function overviewPage(t: Theory): void {
     return railFor(t, { formulas: p.formulas, term: p.term, terms: termsIn(p.blocks, known.entries.filter((e) => known.allowed.has(e.name))), claims: p.claims, claimsTitle: "이 부분에 적용되는 원리", formulasTitle: "이 부분의 수식" });
   };
 
-  /** 조각 고르기: 문장 표시·왼쪽 메뉴 연결 장·해설 칸을 그 조각으로 */
+  /** 조각 고르기: 문장 표시·왼쪽 메뉴 연결 장을 그 조각으로 */
   function select(k: number, go: boolean): void {
     const p = t.pieces[k - 1];
     buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === k - 1)));
     cards.forEach((c, j) => c.el.classList.toggle("on", j === k - 1));
     setLinked(map, p.chapters);
-    setRail(rail, railCards(k), `${circled(k - 1)} ${p.text.trim()}`);
     history.replaceState(null, "", `#piece-${k}`);
     if (go) scroll(cards[k - 1].el);
   }
@@ -125,7 +124,7 @@ export function overviewPage(t: Theory): void {
       {},
       h("li", {}, "문장의 형광펜 부분을 누르면 그 부분의 풀이로 갑니다."),
       h("li", {}, "풀이의 \"실험해 보기\"를 펼치면 질문이 나옵니다. 답을 예상해 보면 결과와 설명이 이어집니다."),
-      h("li", {}, "원리와 수식은 해설에 있습니다. 넓은 화면에서는 오른쪽 칸, 휴대폰에서는 실험 맨 끝의 접힌 줄입니다."),
+      h("li", {}, "원리와 수식은 실험 맨 끝의 접힌 줄에 있습니다."),
     ),
     h("div", { class: "btn-row" }, okBtn),
   );
@@ -151,11 +150,13 @@ export function overviewPage(t: Theory): void {
     ),
     guide,
     h("section", { class: "hero", "aria-label": "이론 한 문장" }, h("p", { class: "eyebrow" }, "이 이론을 한 문장으로 줄이면"), sentence, h("p", { class: "hint" }, "형광펜 부분을 누르면 아래 풀이로 갑니다. ", againBtn)),
+    inlineRail("이 이론의 출발점", () => basicsRail(t, "overview")),
     h("h2", { id: "pieces-h", class: "about-h" }, "부분마다 풀어 보면"),
     h("ol", { class: "piece-cards" }, cards.map((c) => c.el)),
     h("section", { class: "theory-chapters", "aria-labelledby": "chapters-h" }, h("h2", { id: "chapters-h", class: "about-h" }, `${t.chapters.length}장으로 따라가기`), chapterMap(t)),
     pager({ href: url(`${t.id}/`), label: `${t.title} 배경` }, { href: chapterHref(t, 1), label: `1장 ${t.chapters[0].title}` }),
   );
+  tocFromHeads(frame, main.querySelector(".page-head")!);
   const m = location.hash.match(/^#piece-(\d+)$/);
   if (m && Number(m[1]) >= 1 && Number(m[1]) <= t.pieces.length) {
     expand(Number(m[1]), true);

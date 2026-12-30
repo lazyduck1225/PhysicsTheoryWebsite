@@ -6,7 +6,7 @@ import { formulaCard } from "../ui/formula-card";
 import { chapterHref, formulaHref, formulaSlug } from "../ui/hrefs";
 import { copyLink } from "../ui/share";
 import { still } from "../figures/stills";
-import { layout, pager, setRail } from "../ui/layout";
+import { inlineRail, layout, pager, tocFromHeads } from "../ui/layout";
 import { basicsRail, railFor } from "../ui/rail";
 import { circled, exprStack, inlineMath, toTex } from "../ui/math";
 import { getV, onV, setV, V_MAX, vLabel } from "../ui/speed";
@@ -18,13 +18,13 @@ import { pieceHref } from "../ui/pieces";
 export function formulaPage(t: Theory, slug: string): void {
   const k = t.formulas.findIndex((f) => formulaSlug(f.id) === slug);
   const f = t.formulas[k];
-  const { main, rail } = layout({ theory: t, nav: "formulas", linked: f.chapters, here: `${f.code} ${f.name}` });
-  setRail(rail, railFor(t, { formulas: (f.links ?? []).map((l) => l.to), formulasTitle: "이 식과 이어지는 수식" }), `${f.code} ${f.name}`);
+  const { main } = layout({ theory: t, nav: "formulas", linked: f.chapters, here: `${f.code} ${f.name}` });
   const prev = t.formulas[k - 1];
   const next = t.formulas[k + 1];
   main.append(
     h("p", {}, h("a", { href: url(`${t.id}/formulas/`) }, "← 수식집")),
     formulaCard(f, t),
+    ...(f.links?.length ? [inlineRail("이 식과 이어지는 수식", () => railFor(t, { formulas: f.links!.map((l) => l.to), formulasTitle: "이 식과 이어지는 수식" }))] : []),
     pager(
       prev ? { href: formulaHref(t.id, prev.id), label: `${prev.code} ${prev.name}` } : undefined,
       next ? { href: formulaHref(t.id, next.id), label: `${next.code} ${next.name}` } : undefined,
@@ -33,8 +33,8 @@ export function formulaPage(t: Theory, slug: string): void {
 }
 
 export function formulaMapPage(t: Theory): void {
-  const { main, rail } = layout({ theory: t, nav: "formulas", wide: true, here: "수식집" });
-  setRail(rail, basicsRail(t, "formulas"));
+  const frame = layout({ theory: t, nav: "formulas", here: "수식집" });
+  const { main } = frame;
   const byId = new Map(t.formulas.map((f) => [f.id, f]));
   // 지도 값은 전역 v를 따르고, 지도 위 속도 막대로 바꾼다 (FR-S-14 0.21, C-31)
   let v = getV();
@@ -160,6 +160,7 @@ export function formulaMapPage(t: Theory): void {
       {},
       `핵심 수식 ${core.length}개와, 그 수식을 이해하는 데 함께 보는 식 ${extra.length}개를 모았습니다. 위 지도는 수식이 서로 어떻게 이어지는지, 아래 항목은 수식마다 무슨 질문에 답하는지 보여 줍니다. 지도 속 값은 바로 위 속도 막대의 v를 따릅니다.`,
     ),
+    inlineRail("수식을 읽는 순서", () => basicsRail(t, "formulas")),
     bar,
     clockNote(),
     map,
@@ -168,6 +169,7 @@ export function formulaMapPage(t: Theory): void {
     ...(extra.length ? [h("h2", { id: "entries-extra" }, `함께 보는 식 ${extra.length}개`)] : []),
     ...extra.map(entry),
   );
+  tocFromHeads(frame, main.querySelector("h1")!);
   update();
 }
 

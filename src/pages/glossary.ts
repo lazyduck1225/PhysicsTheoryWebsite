@@ -8,7 +8,7 @@ import { h, url } from "../ui/dom";
 import { formulaHref } from "../ui/hrefs";
 import { still, stillOf } from "../figures/stills";
 import { basicsRail } from "../ui/rail";
-import { layout, setRail } from "../ui/layout";
+import { inlineRail, layout } from "../ui/layout";
 import { inlineMath, toTex } from "../ui/math";
 import { theoryFilter } from "../ui/theory-filter";
 import { pieceHref } from "../ui/pieces";
@@ -114,8 +114,7 @@ function theorySection(t: Theory, state: { order: "appear" | "abc"; q: string; r
 
 /** t가 있으면 이론 층, 없으면 사이트 층 */
 export function glossaryPage(t?: Theory): void {
-  const { main, rail } = t ? layout({ theory: t, nav: "glossary", wide: true, here: "용어집" }) : layout({ site: true, nav: "glossary", wide: true, here: "용어집" });
-  if (t) setRail(rail, basicsRail(t, "glossary"));
+  const { main } = layout({ ...(t ? { theory: t } : { site: true }), nav: "glossary", here: "용어집" });
   const state = { order: "appear" as "appear" | "abc", q: "", reset: () => {} };
   const list = t ? [t] : theories;
   const sections = new Map(list.map((x) => [x.id, theorySection(x, state, !t)]));
@@ -142,7 +141,7 @@ export function glossaryPage(t?: Theory): void {
   main.append(
     h("h1", {}, t ? `용어집: ${t.title}` : "용어집"),
     h("p", { class: "opening" }, t ? "이 이론에서 이름을 붙여 쓰는 말입니다. 처음 나온 곳이나 수식을 누르면 그 자리로 갑니다." : "사이트의 모든 이론에서 이름을 붙여 쓰는 말을 모았습니다. 이론을 고르면 그 이론의 말만 보입니다."),
-    ...(t ? [] : [theoryFilter(sections)]),
+    ...(t ? [inlineRail("이 이론의 출발점", () => basicsRail(t, "glossary"))] : [theoryFilter(sections)]),
     h("div", { class: "g-tools" }, search, h("div", { class: "g-sort", role: "group", "aria-label": "정렬" }, sortBtns)),
     ...sections.values(),
   );
