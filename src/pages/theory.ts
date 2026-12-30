@@ -24,7 +24,7 @@ export function theoryPage(t: Theory): void {
       h("h1", {}, `${t.title} 배경`),
       h("p", { class: "opening" }, t.overview.lead),
       factsEl(t.overview, "facts compact"),
-      spot ? h("p", { class: "resume" }, h("a", { class: "btn", href: spot.href }, `이어 읽기: ${spot.label} →`)) : null,
+      spot ? h("p", { class: "resume" }, h("a", { class: "btn", href: spot.href }, `${spot.label} →`)) : null,
     ),
     ...overviewSections(t),
     pager(undefined, { href: url(`${t.id}/overview/`), label: `다음: ${t.title} 개요` }),

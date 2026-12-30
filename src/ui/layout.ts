@@ -292,7 +292,7 @@ function footer(): HTMLElement {
         "div",
         { class: "footer-bottom" },
         h("p", {}, `© ${year} ${SITE_NAME} · 비영리 사이트입니다`),
-        h("p", {}, "전공자 감수 전입니다."),
+        h("p", {}, site.reviewStatus),
       ),
     ),
   );
@@ -372,7 +372,7 @@ export function openRailNote(rail: HTMLElement, n: number): void {
   el.focus({ preventScroll: true });
 }
 
-/** 장 페이지 진행 막대 (FR-C-06, C-28): 상단바 바로 아래, 본문을 얼마나 읽었나 */
+/** 장 페이지 진행 막대 (FR-C-06, C-28): 상단바 아래쪽 안, 본문을 얼마나 읽었나 */
 export function progressBar(main: HTMLElement): void {
   const bar = h("div", { class: "read-progress", role: "progressbar", "aria-label": "이 장을 읽은 정도", "aria-valuemin": "0", "aria-valuemax": "100" });
   document.body.append(bar);
@@ -380,7 +380,7 @@ export function progressBar(main: HTMLElement): void {
     const r = main.getBoundingClientRect();
     const total = r.height - innerHeight;
     const p = total <= 0 ? 1 : Math.min(1, Math.max(0, -r.top / total));
-    bar.style.transform = `scaleX(${p})`;
+    bar.style.setProperty("--p", `${p * 100}%`);
     bar.setAttribute("aria-valuenow", String(Math.round(p * 100)));
   };
   addEventListener("scroll", update, { passive: true });

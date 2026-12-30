@@ -1,10 +1,11 @@
 // 처음 온 사람이 읽는 흐름 (R-5 FR-C-06·FR-S-02·SIM-4 점 찍기 0.37, IUSK-152)
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { theories } from "../content/theories";
-import { markOpen, markRead, openSections, setLast } from "../src/progress";
+import { markOpen, markRead, openSections, readCountText, setLast } from "../src/progress";
 import { addPoint, clockText, MAX_POINTS, snap, type Point } from "../src/sims/sim4-points";
 import { fitScale } from "../src/ui/math";
 import { resumeSpot } from "../src/ui/resume";
+import { activeIndex } from "../src/ui/spy";
 
 const t = theories[0];
 
@@ -26,21 +27,40 @@ describe("이어 읽기 (FR-C-06)", () => {
     expect(resumeSpot(t)).toBeNull();
   });
 
-  it("읽던 절로 간다", () => {
+  it("안 읽은 첫 장이 읽던 장이면 읽던 절로 간다", () => {
+    markRead(t.id, 1);
+    markRead(t.id, 2);
     setLast(t.id, 3, 2);
     const spot = resumeSpot(t)!;
     expect(spot.href).toMatch(/#s2$/);
-    expect(spot.label).toBe(`3장 2. ${t.chapters[2].sections[1].title}`);
+    expect(spot.label).toBe(`이어 읽기: 3장 2. ${t.chapters[2].sections[1].title}`);
   });
 
-  it("다 읽은 장이면 다음 장, 마지막 장까지 읽었으면 없다", () => {
-    setLast(t.id, 3, 2);
-    markRead(t.id, 3);
-    expect(resumeSpot(t)!.label).toBe(`4장 ${t.chapters[3].title}`);
-    const last = t.chapters.length;
-    setLast(t.id, last, 1);
-    markRead(t.id, last);
-    expect(resumeSpot(t)).toBeNull();
+  it("첫 번째 안 읽은 장으로 간다", () => {
+    for (const n of [1, 2, 5, 6, 7]) markRead(t.id, n);
+    for (const last of [1, 5, 7]) {
+      setLast(t.id, last, 2);
+      expect(resumeSpot(t)!.short).toBe("이어 읽기: 3장");
+      expect(resumeSpot(t)!.href).not.toContain("#");
+    }
+  });
+
+  it("모두 읽었으면 1장부터 다시 보기", () => {
+    t.chapters.forEach((_, i) => markRead(t.id, i + 1));
+    expect(resumeSpot(t)!.short).toBe("다시 보기");
+    expect(resumeSpot(t)!.href).toContain(t.chapters[0].slug);
+  });
+
+  it("읽은 장 수", () => {
+    expect(readCountText(7, 5)).toBe("7개 장 중 5개 읽음");
+  });
+});
+
+describe("지금 읽는 절 (FR-W-04 0.41)", () => {
+  it("제목이 화면을 스치지 않고 건너뛰어도 현재 위치로 정한다", () => {
+    expect(activeIndex([-900, 2000, 5000], 300)).toBe(0);
+    expect(activeIndex([-9000, -6000, -900], 300)).toBe(2);
+    expect(activeIndex([800, 2000, 5000], 300)).toBe(0);
   });
 });
 

@@ -20,6 +20,8 @@ export interface BlockOpts {
   open?: boolean;
   /** 답하거나 건너뛰어 나머지가 열릴 때 */
   onOpen?: () => void;
+  /** 다시 풀기를 누르면 불린다 (FR-P-04 0.41) */
+  onRetry?: () => void;
   /** 맨 아래 링크 버튼 (이 조각 더 보기, 수식 카드) */
   links?: { href: string; label: string }[];
 }
@@ -95,15 +97,36 @@ function quizBlock(b: Blocks, o: BlockOpts, rest: HTMLElement): HTMLElement {
     ex.choices.forEach((c, k) => {
       labels[k].classList.toggle("correct", !!c.correct);
       labels[k].classList.toggle("wrong", k === picked && !c.correct);
-      if (c.correct) labels[k].querySelector(".ch-text")!.append(" ✓ 맞는 답");
+      if (c.correct) labels[k].querySelector(".ch-text")!.append(h("span", { class: "ch-ok" }, " ✓ 맞는 답"));
       labels[k].querySelector("input")!.disabled = true;
     });
+    row.append(retry);
     if (!withVerdict || picked < 0) return;
     const c = ex.choices[picked];
     verdict.className = `verdict ${c.correct ? "ok" : "bad"}`;
     verdict.textContent = c.correct ? "맞았습니다." : "예상과 다릅니다.";
     if (!c.correct && c.misconception) verdict.append(h("span", { class: "misconception" }, ` 흔히 이렇게 생각합니다: "${c.misconception}"`));
   };
+  // 다시 풀기 (FR-P-04 0.41): 답과 판정을 지우고 처음처럼 가린다. 횟수는 세지 않는다
+  const retry = h("button", { type: "button", class: "text-btn skip retry" }, "다시 풀기");
+  retry.addEventListener("click", () => {
+    picked = -1;
+    rest.hidden = true;
+    verdict.className = "verdict";
+    verdict.textContent = "";
+    for (const l of labels) {
+      l.classList.remove("picked", "correct", "wrong");
+      l.querySelector(".ch-ok")?.remove();
+      const input = l.querySelector("input")!;
+      input.disabled = false;
+      input.checked = false;
+    }
+    reveal.disabled = true;
+    row.replaceChildren(reveal, skip, pickHint);
+    o.onRetry?.();
+    labels[0].querySelector("input")!.focus();
+  });
+  const row = h("div", { class: "btn-row" }, reveal, skip, pickHint);
   reveal.addEventListener("click", () => show(true));
   skip.addEventListener("click", () => show(false));
 
@@ -114,8 +137,8 @@ function quizBlock(b: Blocks, o: BlockOpts, rest: HTMLElement): HTMLElement {
     h("div", { class: "head" }, "먼저 예상해 보세요"),
     para(ex.prompt, o.ctx),
     h("fieldset", { class: "choices" }, h("legend", { class: "visually-hidden" }, "예상 고르기"), labels),
-    h("div", { class: "btn-row" }, reveal, skip, pickHint),
     verdict,
+    row,
   );
   quiz.addEventListener(OPEN_EVENT, () => show(false));
   if (o.open) show(false);

@@ -12,7 +12,9 @@ import { heroClock } from "../figures/hero-clock";
 import { pairCells } from "../ui/blocks";
 import { bracedTex, exprEl, mathEl, termLabel } from "../ui/math";
 import { rich } from "../ui/terms";
-import { readChapters } from "../progress";
+import { readChapters, readCountText } from "../progress";
+import { chapterHref } from "../ui/hrefs";
+import { resumeSpot } from "../ui/resume";
 
 /** 핵심 수식 (R-4 5절 F1~F5) */
 const core = (t: Theory) => t.formulas.filter((f) => /^F\d$/.test(f.code));
@@ -91,7 +93,7 @@ function theoryMap(): HTMLElement {
                 h("span", { class: "status on" }, "읽을 수 있음"),
                 h("h4", {}, h("a", { href: url(`${t.id}/`) }, t.title)),
                 h("p", { class: "sentence-quote" }, `“${t.sentence}”`),
-                h("p", { class: "muted" }, `${t.chapters.length}장 · 핵심 수식 ${core(t).length}개${done ? ` · ${done}장 읽음` : ""}`),
+                h("p", { class: "muted" }, `${done ? readCountText(t.chapters.length, done) : `${t.chapters.length}장`} · 핵심 수식 ${core(t).length}개`),
                 h("div", { class: "btn-row" }, h("a", { class: "btn primary", href: url(`${t.id}/`), "aria-label": `${t.title} 시작하기` }, "시작하기")),
               );
             }),
@@ -116,8 +118,9 @@ function theoryMap(): HTMLElement {
 export function homePage(): void {
   const { main } = layout({ home: true });
   const first = theories[0];
+  const spot = resumeSpot(first);
   const band = (cls: string, ...kids: Parameters<typeof h>[2][]) => h("section", { class: `band ${cls}` }, h("div", { class: "band-inner" }, ...kids));
-  // ① 머리 (FR-X-11, R-6 C-30): 머리 문구 + 리드 + 이론 바로가기 줄(0.24), 오른쪽 체험 무대
+  // ① 머리 (FR-X-11, R-6 C-30): 머리 문구 + 리드 + 시작 버튼 둘(0.41), 오른쪽 체험 무대
   const head = h(
     "section",
     { class: "home-head" },
@@ -132,9 +135,9 @@ export function homePage(): void {
         h("p", { class: "site-lead" }, site.lead),
         h(
           "nav",
-          { class: "btn-row theory-jump", "aria-label": "이론 바로가기" },
-          theories.map((t) => h("a", { class: "btn primary", href: url(`${t.id}/`) }, t.title)),
-          upcoming.map((u) => h("span", { class: "btn soon", "aria-disabled": "true" }, u.title, h("small", {}, " · 준비 중"))),
+          { class: "btn-row theory-jump", "aria-label": `${first.title} 시작` },
+          h("a", { class: "btn primary", href: spot?.href ?? chapterHref(first, 1) }, spot?.short ?? site.home.start),
+          h("a", { class: "btn ghost", href: url(`${first.id}/`) }, site.home.background),
         ),
       ),
       heroClock(),

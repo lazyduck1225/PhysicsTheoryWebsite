@@ -7,11 +7,12 @@ import { reportLink } from "../ui/report";
 import { shareButton } from "../ui/share";
 import { formulaCard } from "../ui/formula-card";
 import { chapterHref, formulaHref } from "../ui/hrefs";
-import { isRead, lastSpot, markOpen, markRead, openSections, readChapters, readingMinutes, setLast } from "../progress";
+import { isRead, lastSpot, markOpen, markRead, openSections, readChapters, readCountText, readingMinutes, setLast } from "../progress";
 import { site } from "../../content/site";
 import { chapterIcon } from "../ui/icons";
 import { inlineRail, layout, openInlineNote, openRailNote, pager, progressBar, railBeside, setRail } from "../ui/layout";
 import { railFor, termsIn } from "../ui/rail";
+import { watchSections } from "../ui/spy";
 import { para } from "../ui/terms";
 import { ctxAfterChapter, ctxAtSection } from "./terms-at";
 import { pieceHref } from "../ui/pieces";
@@ -27,6 +28,8 @@ export function chapterPage(t: Theory, slug: string): void {
   const wasRead = readChapters(t.id).has(n);
   const before = openSections(t.id, n);
   const opened = c.sections.map((_, i) => wasRead || before.has(i + 1));
+  // 다시 푸는 중인 절: 연 기록은 그대로 두고 답만 다시 가린다 (FR-P-04 0.41)
+  const retrying = new Set<number>();
   let atEnd = false;
   let drawCount = (): void => {};
   /** 끝까지 내려왔고 절을 모두 열었으면 읽은 장 (FR-C-06) */
@@ -51,7 +54,7 @@ export function chapterPage(t: Theory, slug: string): void {
     const sec = c.sections[i];
     const heading = `${i + 1}. ${sec.title}`;
     if (save) setLast(t.id, n, i + 1);
-    if (!opened[i]) {
+    if (!opened[i] || retrying.has(i)) {
       setRail(rail, [{ title: "답부터 보여 주지 않습니다", body: [h("p", {}, "예상을 하나 고르면 이 절의 원리와 수식이 여기에 나옵니다.")] }, ...railFor(t, { notes: notes.filter((x) => x.at === i + 1) })], heading);
       return;
     }
@@ -79,6 +82,7 @@ export function chapterPage(t: Theory, slug: string): void {
           h("p", { class: "eyebrow" }, h("span", { class: "ch-tag" }, `${n}장`), t.title, h("span", { class: "read-time" }, ` · 약 ${readingMinutes(c)}분`)),
           h("h1", {}, c.title),
           c.sections[0] ? h("p", { class: "ch-band-q" }, c.sections[0].blocks.question) : null,
+          h("p", { class: "review-status" }, site.reviewStatus),
         ),
       ),
       h("p", { class: "opening" }, c.opening, " ", h("a", { href: pieceHref(t, c.pieces[0]) }, "개요에서 이 문장 보기")),
@@ -111,9 +115,15 @@ export function chapterPage(t: Theory, slug: string): void {
         open: opened[i],
         onOpen: () => {
           opened[i] = true;
+          retrying.delete(i);
           inline.hidden = false;
           markOpen(t.id, n, i + 1);
           checkRead();
+          if (i === current) showSection(i);
+        },
+        onRetry: () => {
+          retrying.add(i);
+          inline.hidden = true;
           if (i === current) showSection(i);
         },
       }),
@@ -139,22 +149,10 @@ export function chapterPage(t: Theory, slug: string): void {
   const spot = lastSpot();
   showSection(0, !(spot?.theory === t.id && spot.chapter === n));
   const heads = c.sections.map((_, i) => main.querySelector<HTMLElement>(`#s${i + 1}`)).filter((e) => e !== null);
-  const spy = new IntersectionObserver(
-    () => {
-      // 화면 위쪽 1/3 선을 지난 마지막 절
-      const line = innerHeight / 3;
-      let k = 0;
-      heads.forEach((el, i) => {
-        if (el.getBoundingClientRect().top < line) k = i;
-      });
-      if (k !== current) {
-        current = k;
-        showSection(k);
-      }
-    },
-    { rootMargin: "0px 0px -66% 0px", threshold: [0, 1] },
-  );
-  heads.forEach((el) => spy.observe(el));
+  watchSections(heads, 0, (k) => {
+    current = k;
+    showSection(k);
+  });
 
   main.append(h("details", { class: "simplified-all" }, h("summary", {}, "이 장의 그림에서 단순화한 점"), h("ul", {}, c.simplified.map((x) => h("li", {}, x)))));
 
@@ -196,7 +194,7 @@ export function chapterPage(t: Theory, slug: string): void {
   const left = h("p", { class: "ch-end-left" });
   drawCount = () => {
     const done = readChapters(t.id);
-    count.textContent = `${done.size} / ${total}`;
+    count.textContent = readCountText(total, done.size);
     dots.forEach((d, k) => d.classList.toggle("on", done.has(k + 1)));
     const closed = opened.filter((x) => !x).length;
     left.hidden = closed === 0;
@@ -212,7 +210,6 @@ export function chapterPage(t: Theory, slug: string): void {
         "div",
         { class: "ch-end-count" },
         count,
-        h("span", {}, site.chapterEnd.read),
         h("ol", { class: "ch-end-dots", "aria-hidden": "true" }, dots),
         left,
       ),
