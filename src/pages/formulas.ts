@@ -174,7 +174,7 @@ export function formulaMapPage(t: Theory): void {
 }
 
 /** 시계 그림의 단순화 (R-5 FR-S-12 0.36) */
-const clockNote = (): HTMLElement => h("p", { class: "still-note" }, "막대를 밀면 그림이 모두 같이 바뀝니다. 움직이는 시계는 폭도 짧게 재지지만 그림에서는 그대로 그렸습니다.");
+const clockNote = (): HTMLElement => h("p", { class: "still-note" }, "막대를 밀면 그림이 모두 같이 바뀝니다. 움직이는 시계는 폭도 짧게 측정되지만 그림에서는 그대로 그렸습니다.");
 
 /** 속도 막대 (R-6 C-31, FR-S-14 0.21): 지금 v + 슬라이더 + 이 속도로 링크 복사 */
 function speedBar(self: object, onChange: (v: number) => void): HTMLElement {

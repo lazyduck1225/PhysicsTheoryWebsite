@@ -87,7 +87,7 @@ function draw(f: Frame, withBall: boolean): void {
     pulse = pulseSpeed(f) * t; // 공·빛 모두 0에서 출발 (승객이 손전등 옆을 지나는 곳)
     poleAt = (k) => k * 2;
   } else {
-    // 승객 기준: 승객은 멈춰 있고 땅이 움직인다. 땅의 기둥 사이는 1/γ로 재진다 (4장)
+    // 승객 기준: 승객은 멈춰 있고 땅이 움직인다. 땅의 기둥 사이는 1/γ로 측정된다 (4장)
     const groundMove = toward ? v : -v;
     rider = toward ? D : 0;
     lamp = groundMove * t;

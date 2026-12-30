@@ -250,7 +250,7 @@ function twoCities(): HTMLElement {
   }).root;
 }
 
-// 4장 섹션 2: 길이는 움직이는 방향으로만 짧게 재진다. 옆으로도 줄어든다고 치면 땅과 승객이 서로 다른 일을 말하게 된다.
+// 4장 섹션 2: 길이는 움직이는 방향으로만 짧게 측정된다. 옆으로도 줄어든다고 치면 땅과 승객이 서로 다른 일을 말하게 된다.
 function wheels(): HTMLElement {
   const G = 70; // 레일 간격 = 바퀴 간격 (px)
   return makeFrame({
