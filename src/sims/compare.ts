@@ -131,7 +131,7 @@ function stoneDrop(): HTMLElement {
       );
     },
     extra: (f) => [
-      slider(f, "u", { min: 0, max: 300, step: 10, text: kmh, aria: "기차 빠르기 (시속 km)", onChange: () => f.reset() }),
+      slider(f, "u", { min: 0, max: 300, step: 10, text: kmh, end: (x) => `시속 ${x} km`, aria: "기차 빠르기 (시속 km)", onChange: () => f.reset() }),
       h("p", { class: "muted" }, "작은 점은 같은 시간 간격마다 찍은 돌의 자리입니다."),
     ],
   }).root;
@@ -178,7 +178,7 @@ function ballToss(): HTMLElement {
       );
     },
     extra: (f) => [
-      slider(f, "u", { min: 0, max: 300, step: 10, text: kmh, aria: "기차 빠르기 (시속 km)", onChange: () => f.reset() }),
+      slider(f, "u", { min: 0, max: 300, step: 10, text: kmh, end: (x) => `시속 ${x} km`, aria: "기차 빠르기 (시속 km)", onChange: () => f.reset() }),
       h("div", { class: "btn-row" }, toggle("던지는 동안 브레이크 밟기", f, "brake", () => (f.t = 0))),
       h("p", { class: "muted" }, "멈춘 기차에서는 브레이크를 밟아도 속도가 안 바뀌니 공도 그대로입니다."),
     ],
@@ -241,6 +241,7 @@ function twoCities(): HTMLElement {
         max: 1,
         step: 0.05,
         text: (p) => (p === 0 ? "빛을 서울에서 보냅니다" : p === 1 ? "빛을 부산에서 보냅니다" : Math.abs(p - 0.5) < 1e-9 ? "빛을 한가운데서 보냅니다" : `빛을 서울에서 ${fix(p * 100, 0)}% 지점에서 보냅니다`),
+        end: (p) => (p ? "부산" : "서울"),
         aria: "빛을 보내는 자리 (서울 0 ~ 부산 1)",
         onChange: () => f.reset(),
       }),

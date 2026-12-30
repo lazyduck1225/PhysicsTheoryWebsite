@@ -24,6 +24,7 @@ export function sim5(spec: string, simplified?: string[]): HTMLElement {
     formula: (f) => {
       if (tri && f.opt.massless) return `E = pc \\quad (m = 0)`;
       const { E, pc } = energy(1, f.v);
+      if (tri && f.compact) return `\\begin{aligned} E^2 &= (pc)^2 + (mc^2)^2 \\\\ ${plain(E, 4)}^2 &= ${plain(pc, 4)}^2 + 1^2 \\end{aligned}`;
       if (tri) return `E^2 = (pc)^2 + (mc^2)^2 \\quad\\Rightarrow\\quad ${plain(E, 4)}^2 = ${plain(pc, 4)}^2 + 1^2`;
       return `\\underbrace{(\\gamma - 1)\\,mc^2}_{\\text{실제}} = ${plain(gammaMinusOne(f.v), 3)}\\,mc^2 \\qquad \\underbrace{\\tfrac{1}{2}mv^2}_{\\text{학교 식}} = ${plain(0.5 * f.v * f.v, 3)}\\,mc^2`;
     },
@@ -110,6 +111,8 @@ function rest(simplified?: string[]): HTMLElement {
     opt: { kg: 0.001 },
     formula: (f) => {
       const m = Number(f.opt.kg);
+      // 좁은 화면은 두 줄로 (R-6 C-09)
+      if (f.compact) return `\\begin{aligned} E = mc^2 &= ${m === 1 ? "1" : "0.001"}\\,\\text{kg} \\times (299{,}792{,}458\\,\\text{m/s})^2 \\\\ &\\approx \\text{${korean(m * C_MS * C_MS)} J} \\end{aligned}`;
       return `E = mc^2 = ${m === 1 ? "1" : "0.001"}\\,\\text{kg} \\times (299{,}792{,}458\\,\\text{m/s})^2 \\approx \\text{${korean(m * C_MS * C_MS)} J}`;
     },
     draw: (f) => {

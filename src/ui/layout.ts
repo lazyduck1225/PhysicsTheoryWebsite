@@ -1,10 +1,10 @@
 // 공통 틀 (R-5 FR-W, R-6 C-12·C-17~C-20·DS-50~54, screens.md 3절):
 // 상단바 두 줄 / [왼쪽 메뉴 │ 본문 │ 이 페이지 목차] / 푸터. 모바일은 왼쪽 메뉴가 서랍 (NFR-R-03).
-// 화면 코드는 이론 이름을 모른다: 메뉴는 content/theories.ts의 theories·upcoming에서 만든다 (FR-X-01, FR-X-07).
+// 화면 코드는 이론 이름을 모른다: 메뉴는 content/theories.ts의 theories에서 만든다. 준비 중 이론은 메뉴·푸터에 적지 않는다 (FR-X-01, FR-X-07).
 import { readChapters } from "../progress";
 import { SITE_NAME, site } from "../../content/site";
 import { groups as groupDefs } from "../../content/groups";
-import { theories, upcoming } from "../../content/theories";
+import { theories } from "../../content/theories";
 import type { Theory } from "../../content/types";
 import { h, url } from "./dom";
 import { dropdown } from "./dropdown";
@@ -100,7 +100,7 @@ export function layout(o: LayoutOpts): Frame {
 /** 상단바 사이트 메뉴 (FR-W-07 0.42, R-6 C-38·DS-54): 물리이론 ▾ · 수식집 · 용어집 · 직관 모음 */
 function siteMenu(o: LayoutOpts): Node[] {
   const cur = (on: boolean) => (on ? "page" : null);
-  const names = [...new Set([...theories.map((t) => t.group), ...upcoming.map((u) => u.group)])];
+  const names = [...new Set(theories.map((t) => t.group))];
   const panel = names.map((g) => {
     const gr = groupDefs.find((x) => x.name === g);
     return h(
@@ -115,7 +115,6 @@ function siteMenu(o: LayoutOpts): Node[] {
         theories
           .filter((t) => t.group === g)
           .map((t) => h("li", {}, h("a", { href: url(`${t.id}/`), "aria-current": cur(o.theory?.id === t.id) }, h("span", {}, t.title), h("span", { class: "th-meta" }, `${t.chapters.length}장`)))),
-        upcoming.filter((u) => u.group === g).map((u) => h("li", {}, h("span", { class: "th-soon" }, h("span", {}, u.title), h("span", { class: "badge" }, "준비 중")))),
       ),
     );
   });
@@ -129,7 +128,7 @@ function siteMenu(o: LayoutOpts): Node[] {
 /** 왼쪽 메뉴 (FR-W-02 0.42): 묶음 › 이론 › 배경, 개요, 챕터 */
 function sideNav(o: LayoutOpts): HTMLElement {
   const linked = new Set(o.linked ?? []);
-  const groups = [...new Set([...theories.map((t) => t.group), ...upcoming.map((u) => u.group)])];
+  const groups = [...new Set(theories.map((t) => t.group))];
   const item = (href: string, label: Node | string, current: boolean, cls?: string) =>
     h("li", {}, h("a", { href, class: cls ?? null, "aria-current": current ? "page" : null }, label));
   const tree = groups.map((g, gi) => {
@@ -176,9 +175,6 @@ function sideNav(o: LayoutOpts): HTMLElement {
               ),
             );
           }),
-        upcoming
-          .filter((u) => u.group === g)
-          .map((u) => h("li", { class: "theory-item soon" }, h("span", { class: "theory-name" }, u.title), h("span", { class: "badge" }, "준비 중"))),
       );
     btn.addEventListener("click", () => {
       const open = list.hidden;
@@ -207,6 +203,8 @@ function breadcrumb(o: LayoutOpts): HTMLElement | null {
     parts.push(h("li", {}, o.here ? h("a", { href: url(`${t.id}/`) }, t.title) : h("b", { "aria-current": "page" }, t.title)));
   }
   if (o.here) parts.push(h("li", {}, h("b", { "aria-current": "page" }, o.here)));
+  // 한 칸짜리 경로는 바로 아래 제목과 같은 말이라 만들지 않는다 (C-19)
+  if (parts.length < 2) return null;
   return h("nav", { class: "crumbs", "aria-label": "지금 위치" }, h("ol", {}, parts));
 }
 
@@ -237,7 +235,6 @@ function footer(): HTMLElement {
             "ul",
             {},
             theories.map((t) => h("li", {}, h("a", { href: url(`${t.id}/`) }, t.title))),
-            upcoming.map((u) => h("li", {}, h("span", { class: "soon" }, `${u.title} (준비 중)`))),
           ),
         ),
         // 모아 보기: 이론 안에서도 사이트 전체 모음으로 가는 길 (FR-W-05 0.33)
@@ -300,9 +297,9 @@ export function tocFromHeads(f: Frame, after: Element, sel = "h2[id]"): void {
 }
 
 /** 접힌 해설 (FR-W-04 ②, C-18): 절이나 실험 끝, 첫머리 아래의 접힌 줄 하나. 내용은 처음 펼칠 때 만든다 */
-export function inlineRail(title: string, cards: () => { title: string; body: Node[] }[]): HTMLDetailsElement {
+export function inlineRail(title: string, cards: () => { title: string; body: Node[] }[], links: { href: string; label: string }[] = []): HTMLDetailsElement {
   const body = h("div", { class: "rail-body" });
-  const box = h("details", { class: "rail-inline" }, h("summary", {}, title), body);
+  const box = h("details", { class: "fold rail-inline" }, h("summary", {}, title), body);
   box.addEventListener("toggle", () => {
     if (!box.open || body.childElementCount) return;
     body.append(
@@ -310,6 +307,7 @@ export function inlineRail(title: string, cards: () => { title: string; body: No
         .filter((s) => s.body.length)
         .map((s) => h("section", { class: "rail-card" }, h("h3", {}, s.title), ...s.body)),
     );
+    if (links.length) body.append(h("p", { class: "rail-links" }, links.map((l) => h("a", { href: l.href }, l.label))));
   });
   return box;
 }

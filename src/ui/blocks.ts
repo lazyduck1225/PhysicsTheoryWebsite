@@ -1,5 +1,5 @@
 // 6블록 카드 (R-2 3절·CW-26, R-5 FR-P, R-6 C-02~C-05, C-13, C-39). 화면에는 블록 번호를 찍지 않는다.
-// 순서: 질문 → 예측 → (답한 뒤 열린다) 결과·시뮬레이터 → 흔한 생각/실제로는 → 설명 → 정리 (FR-P-01·04). 조각과 챕터 섹션이 같이 쓴다 (FR-C-02).
+// 순서: 질문 → 예측 → (답한 뒤 열린다) 결과·시뮬레이터 → 흔한 생각/실제로는 → 설명 → 정리 → 접힌 줄 (FR-P-01·04, C-52). 조각과 챕터 섹션이 같이 쓴다 (FR-C-02).
 import { figure } from "../figures";
 import type { Blocks, Term, Unknown } from "../../content/types";
 import { createSim } from "../sims";
@@ -22,6 +22,12 @@ export interface BlockOpts {
   onOpen?: () => void;
   /** 다시 풀기를 누르면 불린다 (FR-P-04 0.41) */
   onRetry?: () => void;
+  /** 질문을 절 제목(h2)으로 따로 세웠으면 다시 적지 않는다 (R-6 C-02) */
+  titled?: boolean;
+  /** 접힌 줄: 이 절의 원리와 수식 (FR-W-04 ②) */
+  basis?: HTMLElement;
+  /** 접힌 줄: 이 절의 주석 (FR-W-04 ③) */
+  notes?: HTMLElement[];
   /** 맨 아래 링크 버튼 (이 조각 더 보기, 수식 카드) */
   links?: { href: string; label: string }[];
 }
@@ -51,12 +57,9 @@ export function josaRago(word: string): string {
 /** 선택지 앞 글자 (R-6 C-04 0.19) */
 const KEYS = ["가", "나", "다", "라", "마"];
 
-/** 블록 곁글 아이콘 (R-6 C-39): 장식, 뜻은 머리 글자가 말한다 */
-const icon = (t: string): HTMLElement => h("span", { class: "b-icon", "aria-hidden": "true" }, t);
-
 /** 블록 하나. 머리가 빈 문자열이면 머리 줄을 만들지 않는다 (R-2 CW-26: 번호를 찍지 않고, 블록마다 다르게) */
 function block(cls: string, head: string, ...kids: (Node | null)[]): HTMLElement {
-  return h("section", { class: `block ${cls}` }, head ? h("div", { class: "head" }, head) : null, ...kids);
+  return h("section", { class: `block ${cls}` }, head ? h("h3", { class: "head" }, head) : null, ...kids);
 }
 
 /** 답한 뒤 열리는 자리를 가리키는 표시. "다 펼치기"가 이 이벤트로 연다 (FR-P-04) */
@@ -130,11 +133,11 @@ function quizBlock(b: Blocks, o: BlockOpts, rest: HTMLElement): HTMLElement {
   reveal.addEventListener("click", () => show(true));
   skip.addEventListener("click", () => show(false));
 
-  // 예측 칸 = 어두운 면 (R-6 C-04 0.19): 질문·선택지·버튼·판정. 결과는 칸 밖
+  // 예측 칸 = 밝은 면 (R-6 C-04 0.41): 질문·선택지·버튼·판정. 결과는 칸 밖
   const quiz = h(
     "div",
     { class: "quiz" },
-    h("div", { class: "head" }, "먼저 예상해 보세요"),
+    h("h3", { class: "head" }, "먼저 예상해 보세요"),
     para(ex.prompt, o.ctx),
     h("fieldset", { class: "choices" }, h("legend", { class: "visually-hidden" }, "예상 고르기"), labels),
     verdict,
@@ -183,7 +186,7 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
   const ctx = o.ctx;
   const fresh = () => ctx && ctx.used.clear();
   fresh();
-  const q = block("question", "", h("p", {}, rich(b.question, ctx)));
+  const q = o.titled ? null : block("question", "", h("p", {}, rich(b.question, ctx)));
   fresh();
   const out = outcome(b, o);
   fresh();
@@ -203,7 +206,6 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
     "explain",
     "",
     h("div", {}, b.explain.what.map((t) => para(t, ctx))),
-    b.explain.why.length ? h("details", { class: "why-more" }, h("summary", {}, "왜 그렇게 되는지"), h("div", { class: "why" }, b.explain.why.map((t) => para(t, ctx)))) : null,
     b.analogy
       ? h(
           "div",
@@ -217,43 +219,44 @@ export function renderBlocks(b: Blocks, o: BlockOpts): HTMLElement {
   const keep = block(
     "keep",
     "정리",
-    icon("✓"),
     h("ul", {}, b.keep.map((k) => h("li", {}, k))),
     // 새로 나온 말은 정리 칸 안 한 줄 (R-6 C-39 0.31, 상현 결정)
     o.term
       ? h(
           "div",
           { class: "new-term" },
-          h("div", { class: "head" }, "새로 나온 말"),
+          h("p", { class: "term-head" }, "새로 나온 말"),
           h("p", {}, o.term.plain, " 이걸 ", h("b", {}, o.term.name), `${josaRago(o.term.name)} 부릅니다.`),
           o.term.more ? h("p", { class: "muted" }, o.term.more) : null,
         )
       : null,
+  );
+  // 접는 것은 이 셋과 주석뿐 (FR-P-01 0.43, R-6 C-52)
+  const folds = h(
+    "div",
+    { class: "folds" },
+    b.explain.why.length ? h("details", { class: "fold why-more" }, h("summary", {}, "왜 그렇게 되는지"), h("div", { class: "why" }, b.explain.why.map((t) => para(t, ctx)))) : null,
+    o.basis ?? null,
     b.unknowns.length
       ? h(
-          "div",
-          {},
-          h("div", { class: "head" }, "지금은 몰라도 됩니다"),
+          "details",
+          { class: "fold" },
+          h("summary", {}, "지금은 몰라도 됩니다"),
           h(
             "ul",
             { class: "unknowns" },
             b.unknowns.map((u) => {
               const k = KIND[u.kind];
-              return h(
-                "li",
-                {},
-                h("span", { class: k.cls }, `${k.icon} ${k.label}`),
-                u.text,
-                u.where ? [" (", whereLink(u.where, o.theoryId), ")"] : null,
-              );
+              return h("li", {}, h("span", { class: k.cls }, `${k.icon} ${k.label}`), u.text, u.where ? [" (", whereLink(u.where, o.theoryId), ")"] : null);
             }),
           ),
         )
       : null,
+    o.notes ?? null,
   );
   const back = o.back ? h("p", { class: "back" }, o.back) : null;
   const links = o.links?.length ? h("div", { class: "links" }, o.links.map((l) => h("a", { class: "btn", href: l.href }, l.label))) : null;
-  const rest = h("div", { class: "after-answer", hidden: true, tabindex: -1 }, out, clash, explain, keep, back, links);
+  const rest = h("div", { class: "after-answer", hidden: true, tabindex: -1 }, out, clash, explain, keep, folds, back, links);
   fresh();
   const wrap = h("div", { class: "blocks" }, q, quizBlock(b, o, rest), rest);
   colorWords(wrap); // R-6 DS-39

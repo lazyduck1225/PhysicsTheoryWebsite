@@ -50,7 +50,7 @@ export function overviewPage(t: Theory): void {
         "li",
         { class: "piece-card", id: `piece-${k}` },
         h("h3", {}, h("span", { class: "piece-num" }, circled(i)), ` ${p.topic}`),
-        h("p", { class: "piece-quote" }, h("mark", { class: "hl" }, p.text.trim())),
+        h("p", { class: "piece-quote" }, p.text.trim()),
         h("p", { class: "piece-gist" }, p.gist),
         h(
           "div",
@@ -122,7 +122,7 @@ export function overviewPage(t: Theory): void {
     h(
       "ol",
       {},
-      h("li", {}, "문장의 형광펜 부분을 누르면 그 부분의 풀이로 갑니다."),
+      h("li", {}, "문장의 밑줄 친 부분을 누르면 그 부분의 풀이로 갑니다."),
       h("li", {}, "풀이의 \"실험해 보기\"를 펼치면 질문이 나옵니다. 답을 예상해 보면 결과와 설명이 이어집니다."),
       h("li", {}, "원리와 수식은 실험 맨 끝의 접힌 줄에 있습니다."),
     ),
@@ -144,12 +144,11 @@ export function overviewPage(t: Theory): void {
     h(
       "header",
       { class: "page-head theory-head" },
-      h("p", { class: "eyebrow" }, `${t.group} · 개요`),
       h("h1", {}, `${t.title} 개요`),
       h("p", { class: "opening" }, `${t.title}이 말하는 것을 한 문장에 담았습니다. 문장을 ${t.pieces.length}부분으로 나눠, 부분마다 짧은 풀이와 실험을 하나씩 붙였습니다.`),
     ),
     guide,
-    h("section", { class: "hero", "aria-label": "이론 한 문장" }, h("p", { class: "eyebrow" }, "이 이론을 한 문장으로 줄이면"), sentence, h("p", { class: "hint" }, "형광펜 부분을 누르면 아래 풀이로 갑니다. ", againBtn)),
+    h("section", { class: "hero", "aria-label": "이론 한 문장" }, h("p", { class: "eyebrow" }, "이 이론을 한 문장으로 줄이면"), sentence, h("p", { class: "hint" }, "밑줄 친 부분을 누르면 아래 풀이로 갑니다. ", againBtn)),
     inlineRail("이 이론의 출발점", () => basicsRail(t, "overview")),
     h("h2", { id: "pieces-h", class: "about-h" }, "부분마다 풀어 보면"),
     h("ol", { class: "piece-cards" }, cards.map((c) => c.el)),

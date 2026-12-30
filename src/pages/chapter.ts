@@ -1,4 +1,4 @@
-// S-1x 챕터 (R-5 FR-C, screens.md 6절): 첫머리 → 만지는 장면 → 섹션(6블록) → 단순화한 점 → 수식 카드 요약 → 자기 말로 설명 → 이전/다음.
+// S-1x 챕터 (R-5 FR-C, screens.md 6절): 머리 → 만지는 장면 → 절(6블록) → 친구에게 설명 → 처음 문장 → 접힌 줄(수식·단순화한 점·출처) → 이전/다음.
 import type { Theory } from "../../content/types";
 import { leadScene } from "../sims/lead";
 import { OPEN_EVENT, renderBlocks } from "../ui/blocks";
@@ -10,7 +10,7 @@ import { chapterHref, formulaHref } from "../ui/hrefs";
 import { isRead, lastSpot, markOpen, markRead, openSections, readChapters, readCountText, readingMinutes, setLast } from "../progress";
 import { site } from "../../content/site";
 import { chapterIcon } from "../ui/icons";
-import { inlineRail, layout, pager, progressBar, setToc } from "../ui/layout";
+import { inlineRail, layout, progressBar, setToc } from "../ui/layout";
 import { railFor, termsIn } from "../ui/rail";
 import { para } from "../ui/terms";
 import { ctxAfterChapter, ctxAtSection } from "./terms-at";
@@ -50,24 +50,16 @@ export function chapterPage(t: Theory, slug: string): void {
     openAll.replaceWith(h("span", { class: "open-all", role: "status" }, "다 펼쳤습니다."));
   });
 
-  // 장 머리 (FR-W-06, R-6 C-20 0.17): 라임 칸 안에 장 아이콘 · 장 번호 · 제목 · 그 장 첫 절의 질문
+  // 장 머리 (FR-W-06 0.43, R-6 C-20 0.41): 장 번호·제목 → 첫 절의 질문 → 시간·읽음·감수 → 첫머리 → 만지는 장면.
+  // 핵심 문장 자리에 질문을 둔다: 답을 적으면 퀴즈보다 먼저 정답이 샌다 (FR-P-04)
+  const readState = h("span", {});
   main.append(
     h(
       "header",
       { class: "page-head" },
-      h(
-        "div",
-        { class: "ch-band" },
-        chapterIcon(c.icon, 56),
-        h(
-          "div",
-          {},
-          h("p", { class: "eyebrow" }, h("span", { class: "ch-tag" }, `${n}장`), t.title, h("span", { class: "read-time" }, ` · 약 ${readingMinutes(c)}분`)),
-          h("h1", {}, c.title),
-          c.sections[0] ? h("p", { class: "ch-band-q" }, c.sections[0].blocks.question) : null,
-          h("p", { class: "review-status" }, site.reviewStatus),
-        ),
-      ),
+      h("div", { class: "ch-title" }, chapterIcon(c.icon, 48), h("h1", {}, `${n}장 ${c.title}`)),
+      c.sections[0] ? h("p", { class: "ch-q" }, c.sections[0].blocks.question) : null,
+      h("p", { class: "ch-meta" }, h("span", { class: "read-time" }, `약 ${readingMinutes(c)}분`), readState, h("span", { class: "review-status" }, site.reviewStatus)),
       h("p", { class: "opening" }, c.opening, " ", h("a", { href: pieceHref(t, c.pieces[0]) }, "개요에서 이 문장 보기")),
       leadScene(c.lead),
       opened.every(Boolean) ? null : h("p", { class: "open-all-line" }, openAll),
@@ -79,33 +71,30 @@ export function chapterPage(t: Theory, slug: string): void {
       const f = byId.get(id)!;
       return { href: formulaHref(t.id, id), label: `수식 카드 ${f.code} ${f.name}` };
     });
-    // 해설은 이 절 끝에 접힌 줄로 (FR-W-04 ②). 답한 뒤에 보이고, 다시 푸는 동안에는 다시 가린다 (FR-P-04)
-    const inline = inlineRail("이 절의 원리와 수식", () => railCards(i));
-    inline.hidden = !opened[i];
+    // 접힌 해설 (FR-W-04 ②): 답한 뒤에 열리는 자리 안에 있어서 다시 푸는 동안에도 같이 가려진다 (FR-P-04)
+    const basis = inlineRail("이 절의 원리와 수식", () => railCards(i), links);
+    // 주석 (FR-W-04 ③): 누르면 그 자리에 펼쳐진다
+    const secNotes = notes
+      .filter((x) => x.at === i + 1)
+      .map((note) => h("details", { class: "fold fn-line", id: `fn-${note.n}` }, h("summary", {}, h("sup", {}, `주 ${note.n}`), ` ${note.text.split(":")[0]}`), h("p", {}, note.text)));
     main.append(
-      h("h2", { class: "section-title", id: `s${i + 1}` }, h("span", { class: "sec-num" }, String(i + 1)), s.title),
+      h("h2", { class: "section-title", id: `s${i + 1}` }, h("span", { class: "sec-topic" }, `${i + 1}. ${s.title}`), h("span", { class: "sec-q" }, s.blocks.question)),
       renderBlocks(s.blocks, {
         id: `s${i + 1}`,
         theoryId: t.id,
         ctx: ctxAtSection(t, n, i + 1),
         term: s.term,
-        links,
+        titled: true,
+        basis,
+        notes: secNotes,
         open: opened[i],
         onOpen: () => {
           opened[i] = true;
-          inline.hidden = false;
           markOpen(t.id, n, i + 1);
           checkRead();
         },
-        onRetry: () => {
-          inline.hidden = true;
-        },
       }),
-      inline,
     );
-    // 주석 (FR-W-04 ③): 누르면 그 자리에 펼쳐진다
-    for (const note of notes.filter((x) => x.at === i + 1))
-      main.append(h("details", { class: "fn-line", id: `fn-${note.n}` }, h("summary", {}, h("sup", {}, `주 ${note.n}`), ` ${note.text.split(":")[0]}`), h("p", {}, note.text)));
   });
 
   // 이 페이지 목차 (FR-W-04 ①). 읽던 장을 다시 열기만 해서는 읽던 자리를 1절로 되돌리지 않는다
@@ -113,19 +102,10 @@ export function chapterPage(t: Theory, slug: string): void {
   if (!(spot?.theory === t.id && spot.chapter === n)) setLast(t.id, n, 1);
   setToc(
     toc,
-    main.querySelector(".ch-band")!,
+    main.querySelector(".ch-meta")!,
     c.sections.map((s, i) => ({ head: main.querySelector<HTMLElement>(`#s${i + 1}`)!, label: `${i + 1}. ${s.title}` })),
     (k) => setLast(t.id, n, k + 1),
   );
-
-  main.append(h("details", { class: "simplified-all" }, h("summary", {}, "이 장의 그림에서 단순화한 점"), h("ul", {}, c.simplified.map((x) => h("li", {}, x)))));
-
-  if (c.formulas.length) {
-    main.append(
-      h("h2", {}, "이 장의 수식"),
-      ...c.formulas.map((id) => formulaCard(byId.get(id)!, t, { compact: true })),
-    );
-  }
 
   // 친구에게 한 문장으로 설명한다면? 저장하지 않고 접힌 모범 답과 비교한다. 채점하지 않는다 (FR-C-03, D-17)
   const ctx = ctxAfterChapter(t, n);
@@ -149,9 +129,18 @@ export function chapterPage(t: Theory, slug: string): void {
   }).observe(eb);
   progressBar(main);
 
-  if (c.sources.length) main.append(h("details", { class: "footnotes" }, h("summary", {}, `이 장의 출처 ${c.sources.length}개`), h("ul", {}, c.sources.map((s) => h("li", {}, s)))));
+  // 장 끝의 접힌 줄 (R-6 C-52)
+  main.append(
+    h(
+      "div",
+      { class: "folds end-folds" },
+      c.formulas.length ? h("details", { class: "fold" }, h("summary", {}, `이 장의 수식 ${c.formulas.length}개`), ...c.formulas.map((id) => formulaCard(byId.get(id)!, t, { compact: true }))) : null,
+      h("details", { class: "fold" }, h("summary", {}, "그림에서 단순화한 점"), h("ul", {}, c.simplified.map((x) => h("li", {}, x)))),
+      c.sources.length ? h("details", { class: "fold footnotes" }, h("summary", {}, `출처 ${c.sources.length}개`), h("ul", {}, c.sources.map((s) => h("li", {}, s)))) : null,
+    ),
+  );
 
-  // 장 끝 띠 (FR-C-04, R-6 C-37): 읽은 장 수 + 다음 장 첫 절의 질문
+  // 장 끝 (FR-C-04 0.43, R-6 C-37 0.41): 읽은 장 수 → [이전 장] [다음 장으로 잇는 질문 + 버튼]
   const total = t.chapters.length;
   const count = h("b", {});
   const dots = t.chapters.map(() => h("li", {}));
@@ -159,6 +148,7 @@ export function chapterPage(t: Theory, slug: string): void {
   drawCount = () => {
     const done = readChapters(t.id);
     count.textContent = readCountText(total, done.size);
+    readState.textContent = done.has(n) ? "✓ 읽음" : "아직 안 읽음";
     dots.forEach((d, k) => d.classList.toggle("on", done.has(k + 1)));
     const closed = opened.filter((x) => !x).length;
     left.hidden = closed === 0;
@@ -166,32 +156,24 @@ export function chapterPage(t: Theory, slug: string): void {
   };
   drawCount();
   const nextCh = t.chapters[n];
+  const prev = n > 1 ? { href: chapterHref(t, n - 1), label: `${n - 1}장 ${t.chapters[n - 2].title}` } : { href: url(`${t.id}/overview/`), label: `${t.title} 개요` };
   main.append(
     h(
       "section",
-      { class: "ch-end", "aria-label": "다음으로" },
-      h(
-        "div",
-        { class: "ch-end-count" },
-        count,
-        h("ol", { class: "ch-end-dots", "aria-hidden": "true" }, dots),
-        left,
-      ),
+      { class: "ch-end", "aria-label": "이전과 다음" },
+      h("div", { class: "ch-end-count" }, count, h("ol", { class: "ch-end-dots", "aria-hidden": "true" }, dots), left),
+      h("div", { class: "ch-end-prev" }, h("span", { class: "ch-end-label" }, n > 1 ? "이전 장" : "이전"), h("a", { href: prev.href, rel: "prev" }, prev.label)),
       nextCh
         ? h(
             "div",
             { class: "ch-end-next" },
             h("span", { class: "ch-end-label" }, site.chapterEnd.next),
             h("p", {}, nextCh.sections[0]?.blocks.question ?? ""),
-            h("a", { class: "btn primary", href: chapterHref(t, n + 1) }, `${n + 1}장 ${nextCh.title} →`),
+            h("a", { class: "btn primary", href: chapterHref(t, n + 1), rel: "next" }, `${n + 1}장 ${nextCh.title} →`),
           )
         : h("div", { class: "ch-end-next" }, h("a", { class: "btn primary", href: url(`${t.id}/formulas/`) }, `${site.chapterEnd.last} →`)),
     ),
   );
-
-  const prev = n > 1 ? { href: chapterHref(t, n - 1), label: `${n - 1}장 ${t.chapters[n - 2].title}` } : { href: url(`${t.id}/`), label: t.title };
-  // 다음 장은 위 장 끝 띠가 맡는다 (C-37). 아래 줄은 이전 장과 수식집만
   main.append(shareButton(site.share));
-  main.append(h("p", { class: "report-line" }, site.chapterEnd.report, " ", reportLink()));
-  main.append(pager(prev, undefined, h("a", { href: url(`${t.id}/formulas/`) }, "수식집")));
+  main.append(h("p", { class: "report-line" }, site.chapterEnd.report, " ", reportLink(), " · ", h("a", { href: url(`${t.id}/formulas/`) }, "수식 지도 보기")));
 }

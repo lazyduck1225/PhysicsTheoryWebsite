@@ -20,7 +20,6 @@ export function theoryPage(t: Theory): void {
     h(
       "header",
       { class: "page-head theory-head" },
-      h("p", { class: "eyebrow" }, `${t.group} · 배경`),
       h("h1", {}, `${t.title} 배경`),
       h("p", { class: "opening" }, t.overview.lead),
       factsEl(t.overview, "facts compact"),

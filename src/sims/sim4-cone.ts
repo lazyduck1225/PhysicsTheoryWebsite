@@ -34,7 +34,11 @@ export function sim4Cone(_spec: string, simplified?: string[]): HTMLElement {
     formula: (f) => {
       const p = shown(f);
       const sq = (n: number) => (n < 0 ? `(${fix(n, 2)})^2` : `${fix(n, 2)}^2`); // 음수는 괄호: −1.67²로 읽히지 않게
-      return `s^2 = (ct)^2 - x^2 - y^2 = ${sq(p.t)} - ${sq(p.x)} - ${sq(p.y)} = ${fix(interval3(p.t, p.x, p.y), 2)}`;
+      const nums = `${sq(p.t)} - ${sq(p.x)} - ${sq(p.y)}`;
+      const out = fix(interval3(p.t, p.x, p.y), 2);
+      // 좁은 화면은 두 줄로 (R-6 C-09)
+      if (f.compact) return `\\begin{aligned} s^2 &= (ct)^2 - x^2 - y^2 \\\\ &= ${nums} = ${out} \\end{aligned}`;
+      return `s^2 = (ct)^2 - x^2 - y^2 = ${nums} = ${out}`;
     },
     draw,
     extra: (f) => [viewButtons(f), exampleButtons(f)],

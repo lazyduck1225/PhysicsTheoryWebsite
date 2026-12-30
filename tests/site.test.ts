@@ -1,23 +1,10 @@
 // 사이트 홈·메뉴·알리기 (R-5 FR-X-05, FR-W-07, FR-W-12)
 import { describe, expect, it } from "vitest";
 import { site } from "../content/site";
-import { theories } from "../content/theories";
 import { reportHref } from "../src/ui/report";
 import reportSource from "../src/ui/report.ts?raw";
 
-describe("홈 읽는 법 (R-5 FR-X-05 ③, R-6 C-45)", () => {
-  it("세 칸이고 설명은 두 문장까지", () => {
-    expect(site.home.steps).toHaveLength(3);
-    for (const s of site.home.steps) expect(s.body.match(/[.?!]/g)!.length).toBeLessThanOrEqual(2);
-  });
-
-  it("예로 뽑는 절과 수식이 실제로 있다", () => {
-    const [ch, sec] = site.home.example;
-    expect(theories[0].chapters[ch - 1]?.sections[sec - 1]).toBeDefined();
-    const f = theories[0].formulas.find((x) => x.id === site.exampleFormula);
-    expect(f?.groups?.some((g) => g.part === site.exampleGroup)).toBe(true);
-  });
-
+describe("홈 다시 찾아볼 곳 (R-5 FR-X-05 ③, R-6 C-46)", () => {
   it("모음 설명에는 개수 자리가 있다 (숫자는 데이터에서 센다)", () => {
     for (const s of Object.values(site.home.lookup)) expect(s).toContain("{n}");
   });

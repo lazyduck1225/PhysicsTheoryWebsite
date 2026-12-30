@@ -1,7 +1,5 @@
-// S-H 사이트 홈 (R-5 FR-X-05 0.33, R-6 DS-53·C-30·C-45·C-46, screens.md 3-1). 이론이 하나여도 바로 보내지 않는다.
-// 홈은 사이트 전체의 입구다: 머리(라임, 이론 바로가기) / 물리이론(흰) / 읽는 법(회청).
-// 특정 이론의 내용을 펼치지 않는다. 예로 쓰는 조각은 첫 이론에서 뽑고 이름표에 이론 이름을 단다. 숫자는 모두 콘텐츠 데이터에서 센다.
-import { groups } from "../../content/groups";
+// S-H 사이트 홈 (R-5 FR-X-05 0.44, R-6 DS-53·C-30·C-33·C-46, screens.md 3-1).
+// 머리 배너(라임) → 장 목록(흰) → 다시 찾아볼 곳(회청). 숫자는 모두 콘텐츠 데이터에서 센다.
 import { site } from "../../content/site";
 import { theories, upcoming } from "../../content/theories";
 import type { Theory } from "../../content/types";
@@ -9,9 +7,7 @@ import { glossary } from "../glossary";
 import { h, url } from "../ui/dom";
 import { layout } from "../ui/layout";
 import { heroClock } from "../figures/hero-clock";
-import { pairCells } from "../ui/blocks";
-import { bracedTex, exprEl, mathEl, termLabel } from "../ui/math";
-import { rich } from "../ui/terms";
+import { chapterMap } from "../ui/chapter-map";
 import { readChapters, readCountText } from "../progress";
 import { chapterHref } from "../ui/hrefs";
 import { resumeSpot } from "../ui/resume";
@@ -21,39 +17,8 @@ const core = (t: Theory) => t.formulas.filter((f) => /^F\d$/.test(f.code));
 /** 직관 충돌 수 (조각 + 장의 절) */
 const clashCount = (t: Theory) => t.pieces.length + t.chapters.reduce((n, c) => n + c.sections.length, 0);
 
-/** 띠 머리 (DS-53): 라임 꼬리표 + 제목 + 첫머리 */
-function bandHead(tag: string, title: string, lead: string): HTMLElement {
-  return h("div", { class: "band-head" }, h("div", {}, tag ? h("span", { class: "band-tag" }, tag) : null, h("h2", { class: "band-title" }, title), lead ? h("p", { class: "band-lead" }, lead) : null));
-}
-
-/** 읽는 법 세 칸 (FR-X-05 ③, C-45): 같은 장면 하나로 질문 → 확인 → 식. 조각은 보기용이라 누를 수 없다 */
-function guideSteps(t: Theory): HTMLElement {
-  const [ch, s] = site.home.example;
-  const b = t.chapters[ch - 1].sections[s - 1].blocks;
-  const f = t.formulas.find((x) => x.id === site.exampleFormula) ?? t.formulas[0];
-  const k = f.groups ? f.groups.findIndex((g) => g.part === site.exampleGroup) : -1;
-  const shots: (Node | null)[][] = [
-    [h("p", { class: "sample-q" }, rich(b.experiment.prompt)), h("ul", { class: "sample-choices" }, b.experiment.choices.map((c) => h("li", {}, c.text)))],
-    [h("div", { class: "clash" }, ...pairCells(rich(b.clash.intuition), rich(b.clash.theory)))],
-    [
-      k >= 0 ? mathEl(bracedTex(f.expr, [f.groups![k].part], 0).tex, { display: true, spoken: f.spoken }) : exprEl(f.expr, f.spoken, true),
-      k >= 0 ? h("p", {}, h("b", {}, `${termLabel(0)} `), f.groups![k].plain) : null,
-    ],
-  ];
-  return h(
-    "ol",
-    { class: "guide-steps" },
-    site.home.steps.map((x, i) =>
-      h(
-        "li",
-        { class: "guide-step" },
-        h("div", { class: "guide-head" }, h("span", { class: "guide-n", "aria-hidden": "true" }, String(i + 1)), h("h3", {}, x.title)),
-        h("p", { class: "guide-body" }, x.body),
-        h("div", { class: "sample", inert: "" }, ...shots[i]),
-      ),
-    ),
-  );
-}
+/** 띠 머리 (DS-53): 제목 + 한 줄 소개 */
+const bandHead = (title: string, ...lead: (Node | string)[]): HTMLElement => h("div", { class: "band-head" }, h("h2", {}, title), lead.length ? h("p", { class: "band-lead" }, ...lead) : null);
 
 /** 다시 찾아볼 곳 (FR-X-05 ③, C-46): 사이트 전체 모음 셋. 개수는 데이터에서 센다 */
 function lookup(): HTMLElement {
@@ -63,56 +28,25 @@ function lookup(): HTMLElement {
   return h(
     "div",
     { class: "lookup" },
-    h("h3", {}, site.home.lookupHeading),
     h("ul", {}, row("formulas", "수식집", sum((t) => core(t).length)), row("glossary", "용어집", sum((t) => glossary(t).length)), row("intuitions", "직관 모음", sum(clashCount))),
   );
 }
 
-/** 물리이론 (FR-X-05 0.24 ②, 옛 이론 지도): 묶음마다 이론 카드. 읽을 수 있는 이론과 준비 중인 이론을 같은 줄에 */
-function theoryMap(): HTMLElement {
-  const names = [...new Set([...theories.map((t) => t.group), ...upcoming.map((u) => u.group)])];
-  return h(
-    "div",
-    { id: "theories", class: "theory-map" },
-    names.map((g) => {
-      const gr = groups.find((x) => x.name === g);
+/** 장 목록 (FR-X-05 ② 0.44, C-33): 읽을 수 있는 이론마다. 준비 중 이론은 맨 아래 한 줄로 한 번만 */
+function chapterLists(): Node[] {
+  return [
+    ...theories.map((t) => {
+      const done = readChapters(t.id).size;
       return h(
         "section",
-        { class: "theory-group" },
-        h("div", { class: "theory-group-head" }, h("h3", {}, g), gr ? h("a", { href: url(`${gr.id}/`) }, `${g} 개요 →`) : null),
-        h(
-          "ul",
-          { class: "theory-cards home-theories" },
-          theories
-            .filter((t) => t.group === g)
-            .map((t) => {
-              const done = readChapters(t.id).size;
-              return h(
-                "li",
-                { class: "theory-card" },
-                h("span", { class: "status on" }, "읽을 수 있음"),
-                h("h4", {}, h("a", { href: url(`${t.id}/`) }, t.title)),
-                h("p", { class: "sentence-quote" }, `“${t.sentence}”`),
-                h("p", { class: "muted" }, `${done ? readCountText(t.chapters.length, done) : `${t.chapters.length}장`} · 핵심 수식 ${core(t).length}개`),
-                h("div", { class: "btn-row" }, h("a", { class: "btn primary", href: url(`${t.id}/`), "aria-label": `${t.title} 시작하기` }, "시작하기")),
-              );
-            }),
-          upcoming
-            .filter((u) => u.group === g)
-            .map((u) =>
-              h(
-                "li",
-                { class: "theory-card soon" },
-                h("span", { class: "status" }, "준비 중"),
-                h("h4", {}, u.title),
-                u.teaser ? h("p", { class: "sentence-quote" }, u.teaser) : null,
-                h("p", { class: "muted" }, site.upcomingNote),
-              ),
-            ),
-        ),
+        { class: "home-theory" },
+        bandHead(t.title, t.sentence),
+        h("p", { class: "home-count" }, done ? readCountText(t.chapters.length, done) : `${t.chapters.length}개 장`, " · ", h("a", { href: url(`${t.id}/overview/`) }, "이 문장을 부분마다 풀어 보기")),
+        chapterMap(t),
       );
     }),
-  );
+    ...upcoming.map((u) => h("p", { class: "home-soon" }, h("span", { class: "badge" }, "준비 중"), h("b", {}, u.title), u.teaser ? ` ${u.teaser}` : "")),
+  ];
 }
 
 export function homePage(): void {
@@ -145,10 +79,10 @@ export function homePage(): void {
   );
   main.append(
     head,
-    // ② 물리이론
-    band("band-light", bandHead(`읽을 수 있는 이론 ${theories.length}개`, site.theoriesHeading, site.theoriesLead), theoryMap()),
-    // ③ 읽는 법 (0.33, 옛 구성 특징 + 보는 방법)
-    band("band-gray", bandHead(`${first.title}을 예로`, site.home.guideHeading, site.home.guideLead), guideSteps(first), lookup()),
+    // ② 장 목록
+    band("band-light", ...chapterLists()),
+    // ③ 다시 찾아볼 곳
+    band("band-gray", bandHead(site.home.lookupHeading), lookup()),
     // 검증 띠는 S-50을 내린 동안 뺀다 (R-5 NFR-V-03 0.13 [보류]). 글은 content/site.ts verifyHeading·verifyText에 남김
   );
 }
